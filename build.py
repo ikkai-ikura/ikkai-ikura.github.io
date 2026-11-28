@@ -8,7 +8,7 @@ import html
 from calc_page import render_calc
 from features import FEATURES, HUBS, HUB_OF, feature_cards, render_feature
 from monthly import PAGES as MONTHLY, render_monthly
-from room import pick_day, render_room
+from room import pick_day, pick_new, render_room
 from cooccur import BRANDS as KYOKI_BRANDS, brand_of
 import json
 import os
@@ -2160,6 +2160,13 @@ SIM_PLANS = [
      "tiers": [(5, 1210), (14, 1650), (30, 1980), (40, 2970), (50, 4400)],
      "note": "30GBが安い。初期費用無料、余ったデータは翌月に繰り越し", "link": ""},
 ]
+# ahamo は 2026-12-01 から使った量に応じた3段階制（公式 https://ahamo.com/new-ahamo/ 、2026-11-29確認）。
+# 毎月2日のSIM確認タスクより先に、12/1朝のビルドから自動で新料金に切り替える
+if datetime.now(JST).strftime("%Y-%m-%d") >= "2026-12-01":
+    for _p in SIM_PLANS:
+        if _p["name"] == "ahamo":
+            _p.update(tiers=[(40, 3135), (60, 4125), (120, 5115)], step=True,
+                      note="5分以内の国内通話無料。2026年12月1日から使った量に応じた3段階制（〜40GB／〜60GB／〜120GB）")
 SIM_USES = [1, 3, 5, 10, 20, 30, 50, 100]
 
 
@@ -2709,7 +2716,14 @@ def main():
     (OUT / "about.html").write_text(render_about(), encoding="utf-8")
     # 楽天ROOMのネタ帳（本人用・検索エンジンには載せない）: 毎日1〜2件投稿するので、報酬の目安が大きい順に日替わりで2件（漫画は除く）
     rest = sorted([c for c in room_cands if c["kind"] != "manga"], key=lambda c: -c["fee"])
-    picks = pick_day(rest, 2, datetime.now(JST))  # Actionsは UTC。朝8時台のビルドが前日扱いになり同じ2件が続いていた
+    # まだ出したことのない商品だけを出す（日替わり順送りだと投稿済みの商品が戻ってきた）。出した記録は docs/room_shown.json
+    shown_path = OUT / "room_shown.json"
+    try:
+        shown = json.loads(shown_path.read_text(encoding="utf-8"))
+    except Exception:
+        shown = {}
+    picks = pick_new(rest, shown, datetime.now(JST).strftime("%Y-%m-%d"))  # Actionsは UTC なので日本時間の日付で
+    shown_path.write_text(json.dumps(shown, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
     (OUT / "room-picks.html").write_text(render_room(picks, updated), encoding="utf-8")
     activate_pending_links()
     (OUT / "sim.html").write_text(render_sim(updated), encoding="utf-8")

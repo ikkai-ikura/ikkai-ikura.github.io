@@ -21,6 +21,31 @@ def pick_day(cands, n=2, today=None):
     return [cands[(start + i) % len(cands)] for i in range(min(n, len(cands)))]
 
 
+def pick_new(cands, shown, today, n=2):
+    """まだネタ帳に出したことのない商品から n 件（候補は報酬の目安が大きい順）。
+    shown = {商品コード: 最後に出した日}。同じ日に2回ビルドしても同じ商品になるよう、今日出した分を先に使う。
+    新しい商品が足りない日は、出したのがいちばん古い商品で埋める（2026-11-29 本人「もう投稿したやつ」で日替わり順送りから変更）"""
+    if not cands:
+        return []
+    picked = [c for c in cands if shown.get(c["code"]) == today][:n]
+    seen = {c["code"] for c in picked}
+    for c in cands:
+        if len(picked) >= n:
+            break
+        if c["code"] not in shown and c["code"] not in seen:
+            picked.append(c)
+            seen.add(c["code"])
+    for c in sorted(cands, key=lambda c: shown.get(c["code"], "")):
+        if len(picked) >= n:
+            break
+        if c["code"] not in seen:
+            picked.append(c)
+            seen.add(c["code"])
+    for c in picked:
+        shown[c["code"]] = today
+    return picked
+
+
 def pick_week(cands, n=10, today=None):
     """候補（報酬の目安が大きい順）を週ごとにずらして n 件選ぶ。同じ週は同じ10件"""
     if not cands:
