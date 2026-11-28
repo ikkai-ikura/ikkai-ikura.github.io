@@ -2416,14 +2416,21 @@ def render_index(summary, updated, drops=None, history=None):
                 f"<p class=b>最安 <b>{s['unit_price']:.1f}円</b><small>/{e(c['unit'])}</small></p>"
                 f"<p class=s>{len(mem)}種類を1ページで比較</p></div></a>")
 
-    deals = sorted((c for c in CATEGORIES if c["slug"] in buy and not c.get("manga") and summary.get(c["slug"])),
-                   key=lambda c: (buy[c["slug"]], -summary[c["slug"]].get("fee", 0)))[:6]
+    # 季節の先頭固定（2026-11-29 本人了承）: 11月の成果9件中 カイロ3件・ふるさと納税TP2件。買い時でなくても先頭に出す
+    m = datetime.now(timezone(timedelta(hours=9))).month
+    pins = [(sl, lb) for sl, lb, ms in (("kairo", "冬の定番", (11, 12, 1, 2)),
+                                        ("furusato-toilet-paper-double", "控除は12/31の寄付まで", (10, 11, 12)))
+            if m in ms and sl in by_slug and summary.get(sl)]
+    pin_lb = dict(pins)
+    deals = [by_slug[sl] for sl, _ in pins] + sorted(
+        (c for c in CATEGORIES if c["slug"] in buy and c["slug"] not in pin_lb and not c.get("manga") and summary.get(c["slug"])),
+        key=lambda c: (buy[c["slug"]], -summary[c["slug"]].get("fee", 0)))[:6 - len(pins)]
     # 「今が買い時」: カードはジャンルのページへ、下のボタンはそのジャンルの最安商品（楽天）へ直接
     deal_html = "".join(f"""<div class=deal><a class=dlk href='{c['slug']}.html'>
 <span class=rank>{i}</span><img src='{e(summary[c['slug']].get('img', ''))}' alt='' loading=lazy>
 <span class=dn>{e(short(c))}</span>
 <span class=dp><b class=up data-u='{summary[c['slug']]['unit_price']:.4f}' data-pt='{summary[c['slug']].get('pt', 1)}'>{summary[c['slug']]['unit_price']:.1f}円</b>/{e(c['unit'])}</span>
-<span class=dd><strong>{BUY_LABEL(buy[c['slug']])}</strong></span></a>"""
+<span class=dd><strong>{BUY_LABEL(buy[c['slug']]) if c['slug'] in buy else e(pin_lb.get(c['slug'], ''))}</strong></span></a>"""
                         + (f"<a class=dgo href='{e(summary[c['slug']]['url'])}' rel='sponsored noopener' target=_blank>楽天で見る</a>"
                            if summary[c['slug']].get('url') else "") + "</div>"
                         for i, c in enumerate(deals, 1))
