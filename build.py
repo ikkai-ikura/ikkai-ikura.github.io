@@ -86,7 +86,7 @@ GOOGLE_KEEP = {
     "kitchen-paper", "cat-litter", "mobile-battery", "rice", "sonicare-brush-head", "garbage-bag-45l", "softener-refill",
     "cat-food-dry", "toilet-paper-single",
     # 成果が出た
-    "laundry-gelball", "kairo", "baby-formula",
+    "laundry-gelball", "kairo", "baby-formula", "ariel-gelball",
     # 運営者が使っている物（実体験のあるページ）
     "stick-latte", "curel-milk", "cosrx-bha", "obagi-x-lotion",
 }
@@ -207,6 +207,24 @@ CATEGORIES = [
         "words": ["個入り", "個入", "個", "コ入", "粒", "回分"],
         "min_reviews": 5, "range": (10, 3000),
         "ng": ["ケース", "ボトル", "ホルダー"],
+    },
+    {
+        "slug": "ariel-gelball",
+        "title": "アリエール ジェルボール 1個あたり単価ランキング",
+        "keyword": "アリエール ジェルボール",
+        "keywords": ["アリエール ジェルボール", "アリエール ジェルボール 部屋干し", "アリエール ジェルボール つめかえ 超ジャンボ",
+                     "アリエール ジェルボール プロクリーン", "アリエール ジェルボール 本体", "アリエール ジェルボール ケース買い"],
+        "unit": "個", "base": "個",
+        "words": ["個入り", "個入", "個", "コ入", "粒"],
+        "min_reviews": 0, "range": (10, 3000), "group": False,
+        "must": ["ジェルボール", "ジェル ボール", "ジェルボール4D", "ジェルボール4Ｄ"], "must_all": ["アリエール"],
+        "ng": ["ホルダー", "ボールド", "アタック", "さらさ", "柔軟剤", "レノア", "お試し", "サンプル", "選べる", "よりどり"],
+        # 「どの種類・何個入りがいちばん安い？」の表（商品名に含む語で種類分け。どれにも当たらない物が「ふつうの」）
+        "variants": [("部屋干し用", ["部屋干し"]), ("プロ（プロクリーン・プロパワーなど）", ["ジェルボールプロ", "ジェルボール プロ", "プロパワー", "プロクリーン", "PRO"]), ("ふつうの", [])],
+        "tips": ["基本は1回1個。洗濯物が多い日に2個使うと1回あたりは倍になる",
+                 "つめかえ用は個数が多い袋ほど1個あたりが安い。本体（容器入り）は最初の1回だけで十分",
+                 "部屋干し用は、においの原因菌を抑える成分を加えたタイプ。干す場所や天気で使い分ける人も多い"],
+        "memo": "運営者は洗濯にアリエールのジェルボールを使っています。ふだんはふつうのもの、天気が悪くて外に干せない日は部屋干し用です。",
     },
     {
         "slug": "cat-litter",
@@ -886,7 +904,7 @@ PROMOS = {
 # 運営者が実際に使っている物（本人から聞いた事実だけを書く。効き目の表現は書かない）
 OWNER_MEMO = {
     "body-soap-refill": "運営者はボタニストのボディソープ（クリアクレンズ）を使っています。",
-    "laundry-gelball": "運営者は洗濯にジェルボールを使っています。",
+    "laundry-gelball": "運営者は洗濯にアリエールのジェルボール（ふつうのものと、外に干せない日用の部屋干し用）を使っています。",
     "toothpaste": "運営者はコンクールの「ジェルコートF」を使っています。",
 }
 
@@ -1464,7 +1482,8 @@ def rank(items, cat):
 RELATED = {
     "dishwasher-tablet": ["dish-soap-refill", "kitchen-paper", "food-wrap"],
     "dish-soap-refill": ["dishwasher-tablet", "hand-soap-refill", "kitchen-paper"],
-    "laundry-gelball": ["liquid-laundry-refill", "softener-refill", "oxygen-bleach"],
+    "laundry-gelball": ["ariel-gelball", "liquid-laundry-refill", "softener-refill", "oxygen-bleach"],
+    "ariel-gelball": ["laundry-gelball", "liquid-laundry-refill", "softener-refill", "oxygen-bleach"],
     "liquid-laundry-refill": ["softener-refill", "laundry-gelball", "oxygen-bleach", "furusato-liquid-laundry-refill"],
     "softener-refill": ["liquid-laundry-refill", "laundry-gelball", "oxygen-bleach", "furusato-softener-refill"],
     "oxygen-bleach": ["liquid-laundry-refill", "softener-refill", "dishwasher-tablet"],
@@ -1582,6 +1601,28 @@ def typical_avg(rows):
     med = us[len(us) // 2]
     keep = [u for u in us if u <= med * 3] or us
     return sum(keep) / len(keep)
+
+
+def variant_table(cat, rows):
+    """同じ商品の「種類×入り数」ごとの最安。どのサイズ・種類を買えばいちばん安いかを1つの表で答える"""
+    vs = cat.get("variants")
+    if not vs or not rows:
+        return []
+    def kind(name):
+        # 商品名の後ろには検索用の語（「部屋干し」など別の種類の名前）が並ぶことが多いので、【】の宣伝を除いた先頭40文字だけで判定。
+        # 上に書いた種類ほど優先（「4D 部屋干し用」は部屋干し用）
+        head = re.sub(r"【[^】]*】|［[^］]*］|\[[^\]]*\]", "", name)[:40]
+        return next((lb for lb, ws in vs if ws and any(w in head for w in ws)), next(lb for lb, ws in vs if not ws))
+    out = []
+    for label, ws in vs:
+        rs = [r for r in rows if kind(r["name"]) == label]
+        by = {}
+        for r in rs:
+            k = round(r["count"])
+            if k not in by or r["unit_price"] < by[k]["unit_price"]:
+                by[k] = r
+        out += [(label, k, by[k]) for k in sorted(by)]
+    return out
 
 
 def median_unit(rows):
@@ -1748,6 +1789,13 @@ def faq_items(cat, rows, updated):
            f"（{best['price']:,}円・{best['count']:,.0f}{base}）。"),
           (f"{name}の{per_text_of(cat)}の相場（平均価格）は？",
            f"掲載している{len(rows)}商品の中央値は{median_unit(rows):.1f}円/{unit}です。最安の商品は相場より{(1 - best['unit_price'] / median_unit(rows)) * 100:.0f}%安くなっています。")]
+    vt = variant_table(cat, rows)
+    if vt:  # 「どのサイズがいちばん安い？」に答える
+        lb, k, r = min(vt, key=lambda x: x[2]["unit_price"])
+        others = sorted({x[0] for x in vt} - {lb})
+        qa.append((f"{name}はどの種類・何個入りがいちばん安い？",
+                   f"{updated[:10].replace('-', '/')}時点では「{lb}」の{k:,}{base}入りが{r['unit_price']:.1f}円/{unit}でいちばん安いです（{r['price']:,}円）。"
+                   + (f"{'・'.join(others)}の最安はページ上の表で比べられます。" if others else "")))
     qa += baby_month_qa(cat, rows)
     free = next((r for r in rows if r["free_ship"]), None)
     if free:
@@ -1943,8 +1991,15 @@ def render(cat, rows, updated, hist=None):
 <span class=pu><b>{r['unit_price']:.1f}円</b>/{e(unit)}</span>
 <span class=pm>{(e(r['note']) + '・') if r.get('note') else ''}{r['price']:,}円・{r['count']:,.0f}{e(base)}・★{r['rating']:.2f}（{r['reviews']:,}件）{'・送料無料' if r['free_ship'] else ''}</span>
 <span class=btn>楽天で見る</span></a>""" for label, r in pick_rows(rows, cat))
+        vt = variant_table(cat, rows)
+        vmin = min((x[2]["unit_price"] for x in vt), default=0)
+        vhtml = ("<div class=vt><h3>種類・入り数ごとの最安</h3><div class=tw><table><tr><th>種類</th><th>入り数</th><th>1" + e(unit) + "あたり</th><th>価格</th><th></th></tr>"
+                 + "".join(f"<tr{' class=vbest' if r['unit_price'] == vmin else ''}><td>{e(lb)}</td><td>{k:,}{e(base)}</td><td><b>{r['unit_price']:.1f}円</b></td>"
+                           f"<td>{r['price']:,}円{'・送料無料' if r['free_ship'] else ''}</td>"
+                           f"<td><a href='{e(r['url'])}' rel='sponsored noopener' target=_blank>楽天で見る</a></td></tr>" for lb, k, r in vt)
+                 + "</table></div></div>") if vt else ""
         hero = (f"<section class=hero><h2>結論：{e(short(cat))}はこれが安い</h2>{saving}{trend_html(hist or [], unit)}"
-                f"<div class=picks>{cards}</div></section>")
+                f"<div class=picks>{cards}</div>{vhtml}</section>")
     insights = data_insights(cat, rows, hist or [])
     tips_html = (f"<section class=tips><h2>データで見る{e(short(cat))}</h2><ul>" + "".join(f"<li>{e(t)}</li>" for t in insights)
                  + "</ul></section>" if insights else "") + tips_html
@@ -2064,6 +2119,9 @@ ol.list{{list-style:none;margin:0;padding:0;display:grid;gap:8px}}
 small{{display:block;color:var(--mut);font-size:.72rem}}
 .rp{{text-align:right;display:grid;gap:4px;justify-items:end}} .rp b{{font-size:1.2rem;color:var(--acc);white-space:nowrap;font-variant-numeric:tabular-nums}} .rp i{{font-style:normal;font-size:.75rem;color:var(--mut);font-weight:400}}
 @media(max-width:560px){{.row{{grid-template-columns:1.8em 52px minmax(0,1fr)}} .ri img{{width:52px;height:52px}} .rp{{grid-column:2/-1;grid-template-columns:auto 1fr auto;align-items:center;text-align:left}} .rp small{{justify-self:start}}}}
+.vt{{margin-top:14px}} .vt h3{{font-size:1rem;margin:0 0 6px}} .tw{{overflow-x:auto}} .vt table{{border-collapse:collapse;width:100%;font-size:.88rem}}
+.vt th,.vt td{{border-bottom:1px solid var(--line);padding:6px;text-align:right;white-space:nowrap}} .vt th:first-child,.vt td:first-child{{text-align:left}}
+.vt tr.vbest td{{background:var(--acc-soft)}}
 .tips,.promo{{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}}
 .tips ul{{margin:0;padding-left:1.2em}} .promo .pr{{margin:0}}
 .pi{{display:grid;gap:2px;padding:8px 0;border-top:1px dashed var(--line)}} .pi span{{color:var(--mut);font-size:.85rem}} .pi a{{color:var(--acc);font-weight:600}}
@@ -2384,7 +2442,7 @@ POPULAR = ["toilet-paper-double", "diaper-pants-m", "rice", "laundry-gelball", "
            "baby-formula", "contact-1day", "cat-litter", "tissue", "protein"]
 
 GROUPS = [
-    ("laundry", "洗濯・キッチン", ["dishwasher-tablet", "dish-soap-refill", "laundry-gelball", "liquid-laundry-refill", "softener-refill",
+    ("laundry", "洗濯・キッチン", ["dishwasher-tablet", "dish-soap-refill", "laundry-gelball", "ariel-gelball", "liquid-laundry-refill", "softener-refill",
                                "oxygen-bleach", "kitchen-paper", "food-wrap"]),
     ("paper", "紙・生活用品", ["toilet-paper-double", "toilet-paper-single", "tissue", "garbage-bag-45l", "mask",
                           "disinfect-wipes", "cotton-swab", "aa-battery", "kairo", "kairo-mini"]),
