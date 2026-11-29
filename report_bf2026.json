@@ -1,0 +1,13 @@
+{
+ "n": 1371,
+ "same": 1274,
+ "down1": 80,
+ "down5": 56,
+ "up1": 17,
+ "med": 0.0,
+ "g_med": 0.0,
+ "g_n": 50,
+ "g_down": 5,
+ "g_up": 6,
+ "note": "2026-11-29に docs/items_history.json（漫画588商品を除外）と docs/history.json から集計。items_historyは14日分しか残らないので固定値として保存"
+}

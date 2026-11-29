@@ -8,6 +8,7 @@ import html
 from calc_page import render_calc
 from features import FEATURES, HUBS, HUB_OF, feature_cards, render_feature
 from monthly import PAGES as MONTHLY, render_monthly
+from report import SLUG as REPORT_SLUG, render_report
 from room import pick_day, pick_new, render_room
 from cooccur import BRANDS as KYOKI_BRANDS, brand_of
 import json
@@ -74,6 +75,28 @@ MIN_INDEX = 5  # 掲載がこれ未満のページは中身が薄いので検索
 MANGA_INDEXED = {"kaguya", "dandadan", "sakamoto", "slamdunk", "komisan", "chainsaw", "medalist", "dragonball", "drstone",
                  "kingdom", "hagaren", "shingeki", "kamuy", "dungeon-meshi", "kenshin", "frieren", "neverland", "spy-family",
                  "oshinoko", "lion", "hunter", "yowapeda", "kusuriya", "conan", "kimetsu", "onepunch", "jujutsu", "haikyu", "kaiju8"}
+
+
+# 2026-11-29 Googleに出すページを絞る（本人了承）。SCで115ページ中18しか登録されず「クロール済み未登録」83＝似た自動ページが多すぎる評価。
+# Googleには「表示実績がある・売れた・運営者が使っている」ページだけを出し、ほかは googlebot だけ noindex にする。
+# Bing（ChatGPT検索の元）には全ページ残す＝いまの主な流入（ChatGPT経由）は減らさない。
+GOOGLE_KEEP = {
+    # SC 28日で表示3回以上（2026-11-29時点）
+    "cotton-swab", "coffee-beans", "mask", "toothpaste", "water-2l", "soy-sauce", "canola-oil", "body-soap-refill",
+    "kitchen-paper", "cat-litter", "mobile-battery", "rice", "sonicare-brush-head", "garbage-bag-45l", "softener-refill",
+    "cat-food-dry", "toilet-paper-single",
+    # 成果が出た
+    "laundry-gelball", "kairo", "baby-formula",
+    # 運営者が使っている物（実体験のあるページ）
+    "stick-latte", "curel-milk", "cosrx-bha", "obagi-x-lotion",
+}
+
+
+def google_ok(cat):
+    """Googleに出すか（indexable を満たしたうえで）。ふるさと納税は12月が本番なので全部出す"""
+    if cat.get("manga"):
+        return cat["slug"].removeprefix("manga-") in MANGA_INDEXED
+    return cat.get("furusato") or cat["slug"] in GOOGLE_KEEP
 
 
 def indexable(cat, count):
@@ -1995,7 +2018,7 @@ def render(cat, rows, updated, hist=None):
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>{e(seo_title)}</title>
 <meta name=description content="{e(desc)}">
-<link rel=canonical href="{url}">{"" if indexable(cat, len(rows)) else "<meta name=robots content='noindex,follow'>"}
+<link rel=canonical href="{url}">{("" if google_ok(cat) else "<meta name=googlebot content='noindex,follow'>") if indexable(cat, len(rows)) else "<meta name=robots content='noindex,follow'>"}
 <meta property=og:title content="{e(seo_title)}"><meta property=og:description content="{e(desc)}">
 <meta property=og:url content="{url}"><meta property=og:type content=article><meta property=og:site_name content="TANKA">
 <meta property=og:image content="{e(rows[0]['img'] if rows else '')}"><meta name=twitter:card content=summary>
@@ -2561,7 +2584,7 @@ a:focus-visible,input:focus-visible{{outline:2px solid var(--acc);outline-offset
 <li><b>毎朝更新・値下がりも</b>価格の推移と今日の値下がりを表示</li></ul>
 <div class=spu><label for=spu>あなたの楽天ポイント倍率（SPU）</label><select id=spu><option value=0>未設定</option>""" + "".join(f"<option value={k}>{k}倍</option>" for k in range(1, 21)) + f"""</select>
 <a href="https://event.rakuten.co.jp/campaign/point-up/everyday/point/" rel="noopener" target=_blank>自分の倍率を確認</a><span id=spumsg></span></div>
-<p class=tools><a href="calc.html">単価計算ツール</a><a href="sim.html">格安SIM料金比較</a></p>
+<p class=tools><a href="report-blackfriday-2026.html">調査：ブラックフライデーで日用品は安くなった？</a><a href="calc.html">単価計算ツール</a><a href="sim.html">格安SIM料金比較</a></p>
 <div class=stats><span><b>{len(CATEGORIES)}</b> ジャンル</span><span><b>{n_items:,}</b> 商品を比較</span><span>毎日自動更新（最終更新 {updated[5:10].replace('-', '/')} {updated[11:]}）</span></div>
 </section>
 <div class=bar><input id=q type=search placeholder="さがす（例：洗剤、猫、トイレットペーパー、キュキュット、呪術廻戦）" aria-label="ジャンルをさがす" autocomplete=off>
@@ -2727,6 +2750,9 @@ def main():
     (OUT / "room-picks.html").write_text(render_room(picks, updated), encoding="utf-8")
     activate_pending_links()
     (OUT / "sim.html").write_text(render_sim(updated), encoding="utf-8")
+    rep = render_report(site_url(), ROOT / "report_bf2026.json")  # 調査レポート（ブラックフライデー・集計は固定）
+    if rep:
+        (OUT / f"{REPORT_SLUG}.html").write_text(rep, encoding="utf-8")
     (OUT / "calc.html").write_text(render_calc(site_url(), GROUPS, CATEGORIES_BY_SLUG, short, per_text_of), encoding="utf-8")
     for f in FEATURES + HUBS:
         (OUT / f"{f['slug']}.html").write_text(render_feature(f, summary, CATEGORIES_BY_SLUG, site_url(), updated, short, per_text_of),
@@ -2743,7 +2769,7 @@ def main():
     # 検索エンジン向けのサイトマップ
     site = site_url()
     day = updated[:10]
-    urls = [site, f"{site}about.html", f"{site}sim.html", f"{site}calc.html"] + [f"{site}{f['slug']}.html" for f in FEATURES + HUBS + MONTHLY] + [f"{site}{c['slug']}.html" for c in CATEGORIES
+    urls = [site, f"{site}about.html", f"{site}sim.html", f"{site}calc.html", f"{site}{REPORT_SLUG}.html"] + [f"{site}{f['slug']}.html" for f in FEATURES + HUBS + MONTHLY] + [f"{site}{c['slug']}.html" for c in CATEGORIES
                                                               if indexable(c, summary.get(c["slug"], {}).get("count", 0))]
     xml = "".join(f"<url><loc>{u}</loc><lastmod>{day}</lastmod></url>" for u in urls)
     (OUT / "sitemap.xml").write_text(
