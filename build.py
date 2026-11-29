@@ -702,6 +702,8 @@ CATEGORIES = [
                  "ドラッグストアの楽天店は「お一人様○個まで」の制限があることがある。まとめ買いはセット販売の出品で",
                  "医薬部外品（有効成分あり）。肌に合うかは使って確かめる"],
         "memo": "運営者はキュレルの乳液を使っています（化粧品の合う・合わないは人によります）。",
+        # 種類（つめかえ用／本体）×セット数ごとの最安表（2026-11-30 検索改善: 「キュレル 乳液 つめかえ 何個セットが安い」に答える）
+        "variants": [("つめかえ用", ["つめかえ", "詰め替え", "詰替", "替え用", "リフィル"]), ("本体（ボトル）", [])],
     },
     {
         "slug": "cosrx-bha",
@@ -1997,8 +1999,8 @@ def render(cat, rows, updated, hist=None):
 <span class=btn>楽天で見る</span></a>""" for label, r in pick_rows(rows, cat))
         vt = variant_table(cat, rows)
         vmin = min((x[2]["unit_price"] for x in vt), default=0)
-        vhtml = ("<div class=vt><h3>種類・入り数ごとの最安</h3><div class=tw><table><tr><th>種類</th><th>入り数</th><th>1" + e(unit) + "あたり</th><th>価格</th><th></th></tr>"
-                 + "".join(f"<tr{' class=vbest' if r['unit_price'] == vmin else ''}><td>{e(lb)}</td><td>{k:,}{e(base)}</td><td><b>{r['unit_price']:.1f}円</b></td>"
+        vhtml = ("<div class=vt><h3>種類・入り数ごとの最安</h3><div class=tw><table><tr><th>種類</th><th>入り数</th><th>" + e(cat.get("per_text") or ("1" + unit + "あたり")) + "</th><th>価格</th><th></th></tr>"
+                 + "".join(f"<tr{' class=vbest' if r['unit_price'] == vmin else ''}><td>{e(lb)}</td><td>{k:,}{e(base)}</td><td><b>{(f"{r['unit_price']:,.0f}" if r['unit_price'] >= 100 else f"{r['unit_price']:.1f}")}円</b></td>"
                            f"<td>{r['price']:,}円{'・送料無料' if r['free_ship'] else ''}</td>"
                            f"<td><a href='{e(r['url'])}' rel='sponsored noopener' target=_blank>楽天で見る</a></td></tr>" for lb, k, r in vt)
                  + "</table></div></div>") if vt else ""
