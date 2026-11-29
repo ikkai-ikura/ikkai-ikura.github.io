@@ -72,7 +72,7 @@ ONE = {
 
 def one_liner(c):
     """商品ごとに決まった1つを選ぶ（同じ日は同じ文。日が変わると入れ替わる）"""
-    pool = ONE["manga"] if c["kind"] == "manga" else ONE["furusato"] if c["furusato"] else ONE.get(c["group"], ONE[""])
+    pool = ONE["manga"] if c["kind"] == "manga" or c.get("manga") else ONE["furusato"] if c["furusato"] else ONE.get(c["group"], ONE[""])
     h = sum(ord(ch) for ch in c["code"]) + datetime.now().toordinal()
     return pool[h % len(pool)]
 
@@ -80,6 +80,12 @@ def one_liner(c):
 def comment(c):
     """ROOMの紹介文（本人の言葉に直してもらう前提の下書き）"""
     tags = "#楽天ROOM #コスパ " + TAGS.get(c["group"], "#まとめ買い")
+    if c["kind"] == "sold":  # 夜の売れ筋枠（実際にTANKAから買われたジャンル。商品そのものが売れたとは書かない）
+        per = f"1冊あたり{c['unit_price']:,.0f}円" if c.get("manga") else (
+            f"寄付{c['price']:,}円で{c['count']:,.0f}{c['base']}" if c["furusato"] else f"{c['unit_price']:,.1f}円/{c['unit']}")
+        rank = "いまの最安です。" if c["rank"] == 0 else f"安い順で{c['rank'] + 1}番目です。"
+        return (f"【売れ筋：{c['genre']}】比較サイトTANKAで、実際によく買われているジャンルです。{per}。"
+                f"毎日値段をチェックしていて、{rank}" + one_liner(c) + " " + tags + " #売れ筋")
     if c["furusato"]:
         head = f"【{c['genre']}】寄付{c['price']:,}円で{c['count']:,.0f}{c['base']}。寄付額あたりの量で比べるとこれが多くもらえます。"
     elif c["kind"] == "cospa":
@@ -97,8 +103,9 @@ def render_room(picks, updated):
     cards = ""
     for i, c in enumerate(picks, 1):
         txt = comment(c)
+        when = "🌙 夜の1件（売れ筋）" if c["kind"] == "sold" else "☀ 朝の1件（コスパ）"
         cards += (f"<li class=c data-id='{e(c['code'])}'><img src='{e(c['img'])}' alt='' loading=lazy>"
-                  f"<div><b>{i}. {e(c['genre'])}</b><p class=n>{e(c['name'][:70])}</p>"
+                  f"<div><p class=w>{when}</p><b>{e(c['genre'])}</b><p class=n>{e(c['name'][:70])}</p>"
                   f"<textarea readonly rows=4>{e(txt)}</textarea>"
                   f"<p class=b><button type=button class=go data-u='https://room.rakuten.co.jp/mix?itemcode={e(c['code'])}&amp;scid=we_room_upc60'>コピーしてROOMの投稿画面を開く</button>"
                   f"<button type=button class=cp>紹介文だけコピー</button>"
@@ -116,9 +123,9 @@ ol{{list-style:none;padding:0;display:grid;gap:12px}}.c{{display:flex;gap:10px;b
 .b{{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0 0;font-size:.9rem}}
 .go{{font:inherit;font-weight:700;padding:8px 14px;border:0;border-radius:8px;background:var(--acc);color:#fff;cursor:pointer}}
 .cp{{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);cursor:pointer}}
-.c.done{{opacity:.5}}a{{color:var(--acc);font-weight:600}}</style></head><body><main>
+.w{{margin:0;font-size:.8rem;font-weight:700;color:var(--acc)}}.c.done{{opacity:.5}}a{{color:var(--acc);font-weight:600}}</style></head><body><main>
 <h1>楽天ROOM ネタ帳</h1>
-<p class=mut>あなた専用のページです（検索エンジンには載せていません）。毎朝2商品が入れ替わります（1日1〜2件の投稿用）。値段も毎日更新されます（最終更新 {e(updated)}）。</p>
+<p class=mut>あなた専用のページです（検索エンジンには載せていません）。毎朝2商品が入れ替わります。<b>朝に☀の1件、夜に🌙の1件</b>を投稿してください（🌙はTANKAから実際に買われたジャンルの商品です）。値段も毎日更新されます（最終更新 {e(updated)}）。</p>
 <p class=mut>使い方：①「コピーしてROOMの投稿画面を開く」を押す ② 開いた投稿画面のコメント欄に貼り付け（Ctrl＋V／スマホは長押し→ペースト）③「投稿」④ この画面に戻って「投稿した」にチェック。投稿画面が開かないときは「紹介文だけコピー」→「商品ページ」→</p><p class=mut> 商品ページの「ROOMに投稿」を押して貼り付けて投稿（最後のひとことも自動で入っています。実際に使っている商品なら、自分の感想に変えるとさらに良いです）。商品ページのリンクはアフィリエイトではないので、押しても問題ありません。</p>
 <ol>{cards}</ol></main>
 <script>

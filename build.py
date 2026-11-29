@@ -71,6 +71,10 @@ def DIAPER(kind, size):
         "tips": DIAPER_TIPS[kind],
     }
 MIN_INDEX = 5  # 掲載がこれ未満のページは中身が薄いので検索エンジンに載せない（サイトマップからも外す）
+try:  # TANKA経由で売れたジャンル（13時のアフィ集計で追記）。ROOMの夜の売れ筋枠に使う
+    SOLD = {k: v for k, v in json.loads((ROOT / "sold.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
+except (OSError, ValueError):
+    SOLD = {}
 # 漫画で検索に載せる作品（2026-11-21 Search Console で表示があった作品）。ほかの作品はページは残すが検索には出さない
 MANGA_INDEXED = {"kaguya", "dandadan", "sakamoto", "slamdunk", "komisan", "chainsaw", "medalist", "dragonball", "drstone",
                  "kingdom", "hagaren", "shingeki", "kamuy", "dungeon-meshi", "kenshin", "frieren", "neverland", "spy-family",
@@ -2694,6 +2698,7 @@ def main():
     updated = datetime.now(JST).strftime("%Y-%m-%d %H:%M")
     failed = 0
     room_cands = []  # 楽天ROOMのネタ帳の候補
+    sold_cands = []  # 夜の「売れ筋」枠の候補
     # トップページ用の「各ジャンルの最安」。取得に失敗したジャンルは前回の値を使う
     try:
         summary = json.loads((OUT / "summary.json").read_text(encoding="utf-8"))
@@ -2786,7 +2791,14 @@ def main():
                                    "kind": "manga" if cat.get("manga") else ("cospa" if r is cospa_row(rows, cat) else "best"),
                                    "unit_price": r["unit_price"], "unit": cat["unit"], "base": cat.get("base", cat["unit"] + "分"),
                                    "count": r["count"], "price": r["price"], "rating": r["rating"], "reviews": r["reviews"],
-                                   "fee": r["price"] * r["rate"] / 100})
+                                   "fee": r["price"] * r["rate"] / 100, "slug": cat["slug"]})
+                if cat["slug"] in SOLD:  # 夜の「売れ筋」枠: 実際にTANKAから売れたジャンルの安い順5件（同じ商品ばかりにならないよう）
+                    for rk, r2 in enumerate(sorted([x for x in rows if not x.get("biz") and x.get("item_url")],
+                                                     key=lambda x: x["unit_price"])[:5]):
+                        sold_cands.append({**room_cands[-1], "code": r2["code"], "name": r2["name"], "img": r2["img"],
+                                           "item_url": r2["item_url"], "kind": "sold", "rank": rk, "manga": bool(cat.get("manga")),
+                                           "unit_price": r2["unit_price"], "count": r2["count"], "price": r2["price"],
+                                           "rating": r2["rating"], "reviews": r2["reviews"], "sold": len(SOLD[cat["slug"]])})
         print(f"{cat['slug']}: 取得{len(items)}件 → 掲載{len(rows)}件 ({'本番' if live else 'サンプル'})")
     (OUT / "summary.json").write_text(json.dumps(summary, ensure_ascii=False), encoding="utf-8")
     (OUT / "history.json").write_text(json.dumps(history, ensure_ascii=False), encoding="utf-8")
@@ -2803,7 +2815,11 @@ def main():
         shown = json.loads(shown_path.read_text(encoding="utf-8"))
     except Exception:
         shown = {}
-    picks = pick_new(rest, shown, datetime.now(JST).strftime("%Y-%m-%d"))  # Actionsは UTC なので日本時間の日付で
+    today = datetime.now(JST).strftime("%Y-%m-%d")  # Actionsは UTC なので日本時間の日付で
+    # 朝=コスパ最強1件、夜=実際にTANKAから売れたジャンルの1件（2026-11-29 本人「朝と夜の投稿・片方は売れ筋」）
+    sold_cands.sort(key=lambda c: (c["rank"], -c["sold"]))  # ジャンルを1日ずつ順番に（各ジャンルの1位→2位…）
+    night = pick_new(sold_cands, shown, today, n=1)
+    picks = pick_new([c for c in rest if c["code"] not in {x["code"] for x in night}], shown, today, n=1) + night
     shown_path.write_text(json.dumps(shown, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
     (OUT / "room-picks.html").write_text(render_room(picks, updated), encoding="utf-8")
     activate_pending_links()
