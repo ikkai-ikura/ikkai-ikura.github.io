@@ -129,6 +129,7 @@ CATEGORIES = [
         "lines": {"フィニッシュ": [("オールインワン", r"オールインワン|パワーボール"), ("ウルトラ", r"ウルトラ|ジェル"),
                                   ("パワーキューブL", r"キューブ\s*l(?![a-z])|(?<![a-z])l\s*[(（]|lサイズ"),
                                   ("パワーキューブ", r".")]},
+        "line_head": 60,  # 2026-12-02: パワーキューブ150個が名前の後ろの「パワーボール」でオールインワン扱い・試供品のオールインワンで同じ誤り
     },
     {
         "slug": "garbage-bag-45l",
@@ -1227,6 +1228,7 @@ def parse_count(name, words, lo=5, hi=3000):
         words = {w: 1 for w in words}
     s = RK24.sub(lambda m: f" {m[4]}{m[5]}x{int(m[1]) * int(m[3])} " if m[5] in words else m[0],
                  name.translate(ZEN).replace(",", ""))
+    s = re.sub(r"(\d{1,4}\s*個入り?\s*[x*]\s*\d{1,2})\s*個(?!入)", r"\1 ", s)  # 「58個入×3個」の「3個」はセット数
     # 「1袋～3袋 選べる」のようなバリエーション商品は価格と数量が対応しないので除外
     if re.search(r"選べる|選択|単品.*セット|セット.*単品|\d\s*[~～〜]\s*\d", s) or is_variant_list(s):
         return None
@@ -1282,13 +1284,16 @@ def parse_count(name, words, lo=5, hi=3000):
             k = int(k.group(1))
         else:
             k = next(iter(ks_set), None)
+            if not k and "入" in m.group(2):  # 「94個入り 6袋」: 1袋あたりの量（入り）のすぐ後ろの袋数
+                kb = re.match(r"\s*(\d{1,2})\s*(?:袋|箱|パック)(?!\s*(?:入|セット))", s[m.end():m.end() + 8])
+                k = int(kb.group(1)) if kb else None
             own_total = m.group(2) in own and m.group(2) in ("本", "缶")  # 「本入り」でなく「48本」
             case_only = k and not re.search(rf"{k}\s*(?:{pack})\s*セット", s) and re.search(rf"{k}\s*ケース", s)
             if own_total and case_only:
                 return n if lo <= n <= hi else None
         if k:
             n *= k
-        elif re.search(r"(?<![x*\d])\s*\d\s*(?:袋|箱|冊|パック|ケース|缶)(?!\s*(?:入|セット))", s):
+        elif re.search(r"(?<![x*\d])\s*[2-9]\s*(?:袋|箱|冊|パック|ケース|缶)(?!\s*(?:入|セット))", s):
             return None  # 「112枚 4袋」のように袋数の掛け方が読めない
     return n if lo <= n <= hi else None
 
@@ -1328,10 +1333,13 @@ def similar(a, b, th=0.35):
 def product_line(name, cat):
     """カテゴリ設定の lines（ブランド→[(シリーズ名, 正規表現)]）で決まるシリーズ名。該当なしは None"""
     low = name.translate(ZEN).lower()
+    head = low
+    if cat.get("line_head"):  # シリーズは商品名の先頭だけで判定（後ろの検索用の語・試供品の説明で別シリーズにしない）
+        head = re.sub(r"【[^】]*】|\[[^\]]*\]|[+＋]?\s*[(（]?\s*試供品.*", " ", low)[:cat["line_head"]]
     for brand, aliases in cat.get("brands", {}).items():
         if any(a in low for a in aliases):
             for label, pat in cat.get("lines", {}).get(brand, []):
-                if re.search(pat, low):
+                if re.search(pat, head):
                     return f"{brand} {label}"
             return brand
     return None
