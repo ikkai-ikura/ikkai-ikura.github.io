@@ -122,6 +122,7 @@ CATEGORIES = [
         "unit": "回",
         "words": ["個入り", "個入", "個", "回分", "回", "錠", "粒", "P", "包", "本入り", "本入"],
         "min_reviews": 3,  # 大手の定番（キュキュット・フィニッシュL等）も出品ごとのレビューは数件。5だと5件しか残らない（2026-11-23）
+        "min_reviews_brand": 0,  # 2026-12-02: キュキュット・ジョイの出品はほぼレビュー0件で1件も載っていなかった。brands に入っているメーカーだけ条件を外す
         "ng": ["クリーナー", "工事", "本体", "分岐水栓", "庫内強力洗浄", "庫内クリーナー"],
         "brands": {"フィニッシュ": ["finish", "フィニッシュ", "フィニッフシュ"], "キュキュット": ["キュキュット"],
                    "ジョイ": ["ジョイ", "joy"], "ミーレ": ["miele", "ミーレ"], "SAMKYO": ["samkyo"]},
@@ -1433,7 +1434,10 @@ def rank(items, cat):
                 note = "選べる商品・いちばん少ない量で計算" if n else ""
         if not n and cat.get("default_n"):
             n = cat["default_n"]
-        if not n or it.get("reviewCount", 0) < cat["min_reviews"]:
+        _minr = cat["min_reviews"]
+        if cat.get("min_reviews_brand") is not None and any(x in it["itemName"].translate(ZEN).lower() for al in cat.get("brands", {}).values() for x in al):
+            _minr = cat["min_reviews_brand"]  # 大手ブランドの定番は出品ごとのレビューが0件のことが多い（キュキュット・ジョイ）
+        if not n or it.get("reviewCount", 0) < _minr:
             continue
         if cat.get("compat"):  # 替えブラシ: 純正と互換で値段の桁が違うので印を付ける
             note = "互換品" if re.search(r"互換|交換用|対応", it["itemName"]) else ("純正" if re.search(r"純正|正規品", it["itemName"]) else "")
