@@ -1229,6 +1229,11 @@ def parse_count(name, words, lo=5, hi=3000):
     if re.search(r"選べる|選択|単品.*セット|セット.*単品|\d\s*[~～〜]\s*\d", s) or is_variant_list(s):
         return None
     w = "|".join(map(re.escape, sorted(words, key=len, reverse=True)))
+    # 「4本セット（4セット合計16本）」「計180枚」: 合計と書いてあればそれが総数（4本×16と掛けない）
+    tot = re.search(rf"(?:合計|総計|計)\s*(\d{{1,5}}(?:\.\d{{1,2}})?)\s*({w})", s)
+    if tot:
+        n = float(tot.group(1)) * words[tot.group(2)]
+        return n if lo <= n <= hi else None
     # 「3個セット」のセット数を拾わないよう、直後がセットの数字は除く。一番大きい量を内容量とみなす
     ms = [(float(m.group(1)) * words[m.group(2)], m)
           for m in re.finditer(rf"(?<!\d)(\d{{1,5}}(?:\.\d{{1,2}})?)\s*({w})(?!\s*セット)", s)]

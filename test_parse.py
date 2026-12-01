@@ -168,6 +168,13 @@ if __name__ == "__main__":
     if _vt != [("ジェルコートF", 90), ("ジェルコートF", 540)]:
         bad.append(("variant_table その他なし", _vt, "ジェルコートFの90と540だけ"))
     CASES = CASES + [None]
+    # 「合計16本」と書いてあればそれが総数（2026-12-02 オーラルB互換「4本セット（4セット合計16本）」を64本と読んでいた）
+    _oc = build.CATEGORIES_BY_SLUG["oralb-brush-head"]
+    _on = "ブラウン オーラルB EB20 パーフェクトクリーン 対応 互換 電動歯ブラシ用 替えブラシ 4本セット Braun oral b オーラルb 交換 (4セット合計16本) 【M】"
+    _got = build.parse_count(_on, _oc["words"])
+    if _got != 16:
+        bad.append((_on, _got, 16))
+    CASES = CASES + [None]
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
