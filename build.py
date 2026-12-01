@@ -483,7 +483,11 @@ CATEGORIES = [
         "slug": "toothpaste",
         "title": "歯磨き粉 100gあたり単価ランキング",
         "keyword": "歯磨き粉",
-        "keywords": ["歯磨き粉 まとめ買い", "クリニカ 歯磨き粉", "シュミテクト", "クリアクリーン 歯磨き粉", "システマ ハミガキ", "生葉 歯磨き"],
+        "keywords": ["歯磨き粉 まとめ買い", "クリニカ 歯磨き粉", "シュミテクト", "クリアクリーン 歯磨き粉", "システマ ハミガキ", "生葉 歯磨き",
+                     "コンクール ジェルコートF"],
+        # 運営者が使っているジェルコートFの「何本セットが安い？」表（2026-12-02 検索改善）。ほかの歯磨き粉は表に入れない（種類が多すぎて表が60行になる）
+        "variants": [("コンクール ジェルコートF", ["ジェルコート"])],
+        "variant_rows": 300,
         "unit": "100g", "base": "g", "per": 100, "per_text": "100gあたり",
         "words": {"g": 1},
         "min_reviews": 10, "range": (50, 5000),
@@ -1629,7 +1633,8 @@ def variant_table(cat, rows):
         # 商品名の後ろには検索用の語（「部屋干し」など別の種類の名前）が並ぶことが多いので、【】の宣伝を除いた先頭40文字だけで判定。
         # 上に書いた種類ほど優先（「4D 部屋干し用」は部屋干し用）
         head = re.sub(r"【[^】]*】|［[^］]*］|\[[^\]]*\]", "", name)[:40]
-        return next((lb for lb, ws in vs if ws and any(w in head for w in ws)), next(lb for lb, ws in vs if not ws))
+        # 語の無い種類（その他）が無ければ、どれにも当たらない出品は表に入れない
+        return next((lb for lb, ws in vs if ws and any(w in head for w in ws)), next((lb for lb, ws in vs if not ws), None))
     out = []
     for label, ws in vs:
         rs = [r for r in rows if kind(r["name"]) == label]
@@ -1810,9 +1815,13 @@ def faq_items(cat, rows, updated):
     if vt:  # 「どのサイズがいちばん安い？」に答える
         lb, k, r = min(vt, key=lambda x: x[2]["unit_price"])
         others = sorted({x[0] for x in vt} - {lb})
-        qa.append((f"{name}はどの種類・何個入りがいちばん安い？",
-                   f"{updated[:10].replace('-', '/')}時点では「{lb}」の{k:,}{base}入りが{r['unit_price']:.1f}円/{unit}でいちばん安いです（{r['price']:,}円）。"
-                   + (f"{'・'.join(others)}の最安はページ上の表で比べられます。" if others else "")))
+        if all(ws for _, ws in cat["variants"]) and not others:  # 1商品だけの表（歯磨き粉のジェルコートFなど）
+            qa.append((f"{lb}は何本（何個）セットがいちばん安い？",
+                       f"{updated[:10].replace('-', '/')}時点では{k:,}{base}入り（{clean_name(r['name'], 40)}）が{r['unit_price']:,.0f}円/{unit}でいちばん安いです（{r['price']:,}円）。"))
+        else:
+            qa.append((f"{name}はどの種類・何個入りがいちばん安い？",
+                       f"{updated[:10].replace('-', '/')}時点では「{lb}」の{k:,}{base}入りが{r['unit_price']:.1f}円/{unit}でいちばん安いです（{r['price']:,}円）。"
+                       + (f"{'・'.join(others)}の最安はページ上の表で比べられます。" if others else "")))
     qa += baby_month_qa(cat, rows)
     free = next((r for r in rows if r["free_ship"]), None)
     if free:
@@ -2010,7 +2019,8 @@ def render(cat, rows, updated, hist=None):
 <span class=btn>楽天で見る</span></a>""" for label, r in pick_rows(rows, cat))
         vt = variant_table(cat, rows)
         vmin = min((x[2]["unit_price"] for x in vt), default=0)
-        vhtml = ("<div class=vt><h3>種類・入り数ごとの最安</h3><div class=tw><table><tr><th>種類</th><th>入り数</th><th>" + e(cat.get("per_text") or ("1" + unit + "あたり")) + "</th><th>価格</th><th></th></tr>"
+        vtitle = (vt[0][0] + "の入り数ごとの最安") if vt and all(ws for _, ws in cat["variants"]) and len({x[0] for x in vt}) == 1 else "種類・入り数ごとの最安"
+        vhtml = ("<div class=vt><h3>" + e(vtitle) + "</h3><div class=tw><table><tr><th>種類</th><th>入り数</th><th>" + e(cat.get("per_text") or ("1" + unit + "あたり")) + "</th><th>価格</th><th></th></tr>"
                  + "".join(f"<tr{' class=vbest' if r['unit_price'] == vmin else ''}><td>{e(lb)}</td><td>{k:,}{e(base)}</td><td><b>{(f"{r['unit_price']:,.0f}" if r['unit_price'] >= 100 else f"{r['unit_price']:.1f}")}円</b></td>"
                            f"<td>{r['price']:,}円{'・送料無料' if r['free_ship'] else ''}</td>"
                            f"<td><a href='{e(r['url'])}' rel='sponsored noopener' target=_blank>楽天で見る</a></td></tr>" for lb, k, r in vt)

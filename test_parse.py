@@ -159,6 +159,15 @@ if __name__ == "__main__":
     LIMIT_CASES = LIMIT_CASES + [(None, n, e) for n, e in NAME_CASES]
     VOL_CASES = VOL_CASES + LIMIT_CASES
     CASES = CASES + PRODUCT_CASES + VOL_CASES
+    # 種類の表: 語の無い種類（その他）が無ければ、どれにも当たらない出品は表に入れない（歯磨き粉のジェルコートF表）
+    _vc = {"slug": "_vt_test", "variants": [("ジェルコートF", ["ジェルコート"])]}
+    _vr = [{"name": "クリニカ 130g", "count": 130, "unit_price": 400.0},
+           {"name": "コンクール ジェルコートF 90g×6本", "count": 540, "unit_price": 1129.3},
+           {"name": "ジェルコートF 90g", "count": 90, "unit_price": 1344.4}]
+    _vt = [(lb, k) for lb, k, _ in build.variant_table(_vc, _vr)]
+    if _vt != [("ジェルコートF", 90), ("ジェルコートF", 540)]:
+        bad.append(("variant_table その他なし", _vt, "ジェルコートFの90と540だけ"))
+    CASES = CASES + [None]
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
