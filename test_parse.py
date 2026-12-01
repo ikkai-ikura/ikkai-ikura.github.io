@@ -175,6 +175,13 @@ if __name__ == "__main__":
     if _got != 16:
         bad.append((_on, _got, 16))
     CASES = CASES + [None]
+    # 名前の「○円ぽっきり」と価格が合わない出品は除外（2026-12-02 オーラルB互換「12本1000円ぽっきり」が369円＝30.75円/本で2位）
+    for _n, _p, _e in [("【12本1000円ぽっきり】ブラウン オーラルb 替えブラシ 互換", 369, True),
+                       ("ブラウン オーラルB 替えブラシ 互換 EB25-X 【12本セット】 4本入×3セット 送料無料 1000円ポッキリ", 1000, False),
+                       ("アタック 詰め替え 900g×9個", 3645, False)]:
+        if build.price_mismatch(_n, _p) != _e:
+            bad.append((_n, _p, _e))
+    CASES = CASES + [None] * 3
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]

@@ -1379,6 +1379,12 @@ def plain_item_url(u):
     return pc if pc.startswith("https://item.rakuten.co.jp/") else ""
 
 
+def price_mismatch(name, price):
+    """商品名に「1000円ぽっきり」とあるのに価格が2割以上安い出品は、数量を選ぶ商品の最低価格（名前の数量と価格が合わない）"""
+    ms = [int(x) for x in re.findall(r"(\d{3,5})円\s*(?:ぽっきり|ポッキリ)", name.translate(ZEN).replace(",", ""))]
+    return bool(ms) and all(price < m * 0.8 for m in ms)
+
+
 def rank(items, cat):
     rows = []
     for it in items:
@@ -1434,6 +1440,8 @@ def rank(items, cat):
             note = "・".join(lb for pat, lb in cat["tags"] if re.search(pat, it["itemName"]))
         price = it["itemPrice"]
         if price < cat.get("min_price", 0):  # 全巻セットで数百円は1冊だけの出品などの読み違い
+            continue
+        if price_mismatch(it["itemName"], price):  # 「12本1000円ぽっきり」なのに369円＝本数を選ぶ出品の最低価格
             continue
         rows.append({
             "name": it["itemName"], "shop": it.get("shopName", ""),
