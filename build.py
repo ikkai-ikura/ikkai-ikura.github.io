@@ -1451,8 +1451,6 @@ def rank(items, cat):
     # 1単位あたりが上限を超える出品は載せない（例: ちいかわ8巻セット 64,580円=1冊8,000円超。新品でも1冊3,000円は超えない）
     if cat.get("max_unit"):
         rows = [r for r in rows if r["unit_price"] <= cat["max_unit"]]
-    if cat.get("variants"):  # 種類×入り数の表は、同じ商品をまとめる前の出品から作る（まとめると入り数違いが消える）
-        VARIANT_ROWS[cat["slug"]] = rows
     if not cat.get("group", True):  # 全巻セットのようにショップ・状態違いを比べたいジャンル
         seen, uniq, kept = set(), [], {}
         for r in rows:  # 同じショップが同じ値段・冊数で二重に出品しているもの、系列店の同じ文面・同じ値段の出品は1行に
@@ -1470,6 +1468,8 @@ def rank(items, cat):
                 kept[key3] = r
                 uniq.append(r)
         return add_scores(uniq[:30])
+    if cat.get("variants"):  # 種類×入り数の表は、同じ商品をまとめる前の出品（安い順40件）から作る（まとめると入り数違いが消える）
+        VARIANT_ROWS[cat["slug"]] = rows[:40]
     # 同じ商品（ショップ違い・袋数違い）は1行にまとめ、1回あたり最安の出品だけを載せる
     groups = []
     for r in rows:  # rows は単価の安い順なので、各グループの先頭が最安
