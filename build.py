@@ -2240,9 +2240,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{{outline:2px solid var(
 </script></body></html>"""
 
 
-# 格安SIM（音声通話つき・税込・月額）。2026年11月2日に各社公式サイトで確認。料金改定があれば更新する
-# tiers: [(GB上限, 月額)]。None は上限なし（無制限）。step=True は「使った分だけ」の段階制（楽天モバイル・LINEMO）
-SIM_CHECKED = "2026年11月2日"
+# 格安SIM（音声通話つき・税込・月額）。2026年12月2日に各社公式サイトで確認。料金改定があれば更新する
+# tiers: [(GB上限, 月額)]。None は上限なし（無制限）。step=True は「使った分だけ」の段階制（楽天モバイル・LINEMO・ahamo など）
+SIM_CHECKED = "2026年12月2日"
 SIM_PLANS = [
     {"name": "IIJmio", "plan": "ギガプラン", "url": "https://www.iijmio.jp/hdc/spec/",
      "tiers": [(2, 850), (5, 950), (10, 1400), (15, 1600), (25, 2000), (35, 2400), (45, 3300), (55, 3900)],
@@ -2259,8 +2259,8 @@ SIM_PLANS = [
      "tiers": [(3, 990), (10, 2090), (30, 2970)], "step": True,
      "note": "LINEのトーク・通話はデータ消費ゼロ。30GBは5分以内の通話無料つき", "link": ""},  # VC提携は2026-11-10却下。再承認されたら "pending" に新しいリンクを入れる
     {"name": "ahamo", "plan": "ahamo", "url": "https://ahamo.com/plan/",
-     "tiers": [(30, 2970), (110, 4950)],
-     "note": "5分以内の国内通話無料。2026年12月1日から40GB 3,135円〜120GB 5,115円の段階制に改定予定", "link": "",
+     "tiers": [(40, 3135), (60, 4125), (120, 5115)], "step": True,
+     "note": "5分以内の国内通話無料。使った量に応じた3段階制（〜40GB／〜60GB／〜120GB、2026年12月1日改定）", "link": "",
      "pending": "https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=3787377&pid=892748398"},
     {"name": "UQ mobile", "plan": "トクトクプラン2", "url": "https://www.uqwimax.jp/mobile/plan/tokutoku2/",
      "tiers": [(5, 2948), (30, 4048)], "step": True,
@@ -2280,27 +2280,20 @@ SIM_PLANS = [
     {"name": "ロケットモバイル", "plan": "Dプラン 通話プラン", "url": "https://rokemoba.co.jp/price",
      "tiers": [(1, 765), (2, 850), (3, 985), (5, 1430), (7, 1980), (20, 4400)],
      "note": "ドコモ回線。月額料金は初月無料。小容量向け", "link": ""},
-    # 以下3社は2026年11月10日に確認（povo・日本通信は公式、ワイモバイルは2026年6月2日改定後の割引前料金）
-    {"name": "povo2.0", "checked": "2026年11月10日", "plan": "データトッピング", "url": "https://povo.jp/spec/",
+    {"name": "povo2.0", "plan": "データトッピング", "url": "https://povo.jp/spec/",
      "tiers": [(3, 990), (30, 2780)],
      "note": "基本料0円で、使う月だけデータを買うトッピング制。120GB(365日)21,600円のまとめ買いなら月あたり1,800円", "link": ""},
-    {"name": "日本通信SIM", "checked": "2026年11月10日", "plan": "合理的シンプル290／みんなのプラン／50GBプラン", "url": "https://www.nihontsushin.com/",
+    {"name": "日本通信SIM", "plan": "合理的シンプル290／みんなのプラン／50GBプラン", "url": "https://www.nihontsushin.com/",
      "tiers": [(1, 290), (2, 510), (3, 730), (4, 950), (5, 1170), (20, 1390), (50, 2178)],
      "note": "ドコモ回線。1GBなら290円で、超えた分は1GBごと220円。20GB・50GBは5分かけ放題か月70分の無料通話つき", "link": ""},
-    {"name": "ワイモバイル", "checked": "2026年11月10日", "plan": "シンプル3 S/M/L", "url": "https://www.ymobile.jp/plan/",
+    # ワイモバイルは2026年6月2日改定後の割引前料金
+    {"name": "ワイモバイル", "plan": "シンプル3 S/M/L", "url": "https://www.ymobile.jp/plan/",
      "tiers": [(5, 3278), (30, 4378), (35, 5478)],
      "note": "ソフトバンク回線のサブブランド。表示は割引前。家族割・おうち割・PayPayカード割で大きく下がる", "link": ""},
     {"name": "BB.exciteモバイル", "plan": "Flatプラン", "url": "https://bb.excite.co.jp/exmb/sim/plan/",
      "tiers": [(5, 1210), (14, 1650), (30, 1980), (40, 2970), (50, 4400)],
      "note": "30GBが安い。初期費用無料、余ったデータは翌月に繰り越し", "link": ""},
 ]
-# ahamo は 2026-12-01 から使った量に応じた3段階制（公式 https://ahamo.com/new-ahamo/ 、2026-11-29確認）。
-# 毎月2日のSIM確認タスクより先に、12/1朝のビルドから自動で新料金に切り替える
-if datetime.now(JST).strftime("%Y-%m-%d") >= "2026-12-01":
-    for _p in SIM_PLANS:
-        if _p["name"] == "ahamo":
-            _p.update(tiers=[(40, 3135), (60, 4125), (120, 5115)], step=True,
-                      note="5分以内の国内通話無料。2026年12月1日から使った量に応じた3段階制（〜40GB／〜60GB／〜120GB）")
 SIM_USES = [1, 3, 5, 10, 20, 30, 50, 100]
 
 
