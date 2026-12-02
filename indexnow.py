@@ -4,7 +4,7 @@ from pathlib import Path
 
 KEY = "6192421a66bd4fffb27b0a7bca777d35"
 HOST = "tankahikaku.com"
-urls = re.findall(r"<loc>([^<]+)</loc>", Path("docs/sitemap.xml").read_text(encoding="utf-8"))
+urls = re.findall(r"<loc>([^<]+)</loc>", Path("docs/sitemap-all.xml" if Path("docs/sitemap-all.xml").exists() else "docs/sitemap.xml").read_text(encoding="utf-8"))
 body = json.dumps({"host": HOST, "key": KEY, "keyLocation": f"https://{HOST}/{KEY}.txt", "urlList": urls[:10000]}).encode()
 req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body,
                              headers={"Content-Type": "application/json; charset=utf-8"})

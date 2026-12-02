@@ -1614,6 +1614,9 @@ def related_html(cat):
         links.append('<a href="hitorigurashi-nichiyouhin.html">一人暮らしの日用品は月いくら？</a>')
     if any(me in sls for g, _, sls in GROUPS if g == "baby") and not me.startswith("sanitary"):
         links.append('<a href="akachan-shoumouhin.html">赤ちゃんの消耗品は月いくら？</a>')
+    if not cat.get("furusato") and not cat.get("manga"):
+        # 2026-12-02 検索対策: 独自データの調査記事がサイト内から1か所しかリンクされていなかった。日用品の全ページから張る
+        links.append(f'<a href="{REPORT_SLUG}.html">調査：ブラックフライデーで日用品は安くなった？</a>')
     if not links:
         return ""
     return "<nav class=\"oth rel\"><h2>あわせて比べたい</h2>" + "".join(links) + "</nav>"
@@ -2885,12 +2888,15 @@ def main():
     # 検索エンジン向けのサイトマップ
     site = site_url()
     day = updated[:10]
-    urls = [site, f"{site}about.html", f"{site}sim.html", f"{site}calc.html", f"{site}{REPORT_SLUG}.html"] + [f"{site}{f['slug']}.html" for f in FEATURES + HUBS + MONTHLY] + [f"{site}{c['slug']}.html" for c in CATEGORIES
-                                                              if indexable(c, summary.get(c["slug"], {}).get("count", 0))]
-    xml = "".join(f"<url><loc>{u}</loc><lastmod>{day}</lastmod></url>" for u in urls)
-    (OUT / "sitemap.xml").write_text(
-        '<?xml version="1.0" encoding="UTF-8"?>' + chr(10)
-        + f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{xml}</urlset>' + chr(10), encoding="utf-8")
+    base = [site, f"{site}about.html", f"{site}sim.html", f"{site}calc.html", f"{site}{REPORT_SLUG}.html"] + [f"{site}{f['slug']}.html" for f in FEATURES + HUBS + MONTHLY]
+    idx = [c for c in CATEGORIES if indexable(c, summary.get(c["slug"], {}).get("count", 0))]
+    # 2026-12-02 検索対策: Google用の sitemap.xml には googlebot noindex のページを入れない（38件が混ざり矛盾した合図になっていた）。
+    # Bing（IndexNow）は全部に出すので、全ページの一覧は sitemap-all.xml に分ける（robots.txt には載せない）
+    for name, cats in (("sitemap.xml", [c for c in idx if google_ok(c)]), ("sitemap-all.xml", idx)):
+        xml = "".join(f"<url><loc>{u}</loc><lastmod>{day}</lastmod></url>" for u in base + [f"{site}{c['slug']}.html" for c in cats])
+        (OUT / name).write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>' + chr(10)
+            + f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{xml}</urlset>' + chr(10), encoding="utf-8")
     (OUT / "robots.txt").write_text(chr(10).join(["User-agent: *", "Allow: /", f"Sitemap: {site}sitemap.xml", ""]),
                                     encoding="utf-8")
     add_analytics()
