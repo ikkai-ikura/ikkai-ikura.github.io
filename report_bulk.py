@@ -1,0 +1,115 @@
+"""調査記事: まとめ買いは本当に安い？（毎朝のランキングから集計し、毎日作り直す）。
+2026-12-02 本人「検索流入はしっかり対策して」→ 独自データの調査記事を毎月1本の1本目。"""
+import html
+import json
+import statistics as st
+
+SLUG = "report-matomegai"
+PUBLISHED = "2026-12-02"
+
+
+def bulk_stat(rows):
+    """内容量の少ない半分と多い半分の、1単位あたりの平均。8件未満は比べない"""
+    if len(rows) < 8:
+        return None
+    by_n = sorted(rows, key=lambda r: r["count"])
+    half = len(by_n) // 2
+    small = sum(r["unit_price"] for r in by_n[:half]) / half
+    large = sum(r["unit_price"] for r in by_n[-half:]) / half
+    if small <= 0:
+        return None
+    best = min(rows, key=lambda r: r["unit_price"])
+    return {"small": small, "large": large, "diff": large / small - 1, "n": len(rows),
+            "best_count": best["count"], "med_count": st.median(r["count"] for r in rows)}
+
+
+def render_bulk(site, data, cats, short, per_text_of, updated):
+    """data: {slug: bulk_stat}。ふるさと納税・漫画は呼び出し側で除く"""
+    e = html.escape
+    rows = sorted(((s, d) for s, d in data.items() if d and s in cats), key=lambda x: x[1]["diff"])
+    if len(rows) < 10:
+        return None
+    url = f"{site}{SLUG}.html"
+    n_g = len(rows)
+    n_items = sum(d["n"] for _, d in rows)
+    cheap = [x for x in rows if x[1]["diff"] <= -0.05]
+    flat = [x for x in rows if abs(x[1]["diff"]) < 0.05]
+    dear = [x for x in rows if x[1]["diff"] >= 0.05]
+    med = st.median(d["diff"] for _, d in rows)
+    big_best = sum(1 for _, d in rows if d["best_count"] >= d["med_count"])
+    day = updated[:10].replace("-", "/")
+    title = f"まとめ買いは本当に安い？楽天の日用品{n_g}ジャンル・{n_items:,}商品の「1回あたりの値段」で調べた"
+    desc = (f"楽天市場の日用品{n_g}ジャンルで、内容量の多い商品と少ない商品の1回あたりの値段を比べました。"
+            f"まとめ買いが5%以上安かったのは{len(cheap)}ジャンル、逆に割高だったのは{len(dear)}ジャンル。毎日自動で更新しています。")
+    name = lambda s: short(cats[s])
+    li = lambda xs: "、".join(f'<a href="{s}.html">{e(name(s))}</a>' for s, _ in xs)
+    table = "".join(
+        f"<tr><td><a href=\"{s}.html\">{e(name(s))}</a></td><td>{d['small']:,.1f}円</td><td>{d['large']:,.1f}円</td>"
+        f"<td class={'dn' if d['diff'] <= -0.05 else ('up' if d['diff'] >= 0.05 else '')}>{d['diff'] * 100:+.0f}%</td>"
+        f"<td>{e(per_text_of(cats[s]))}</td></tr>" for s, d in rows)
+    faq = [("日用品はまとめ買いしたほうが安い？",
+            f"TANKAが比べた{n_g}ジャンルでは、内容量の多い半分の商品が少ない半分より5%以上安かったのは{len(cheap)}ジャンルで、"
+            f"1回あたりの値段の差の中央値は{med * 100:+.0f}%でした。多くのジャンルでまとめ買いは割安ですが、"
+            f"{len(dear)}ジャンルでは大容量のほうが割高でした。買う前に1回あたりの値段で比べるのが確実です。"),
+           ("まとめ買いで損をしやすいのはどんな物？",
+            "大容量のほうが割高になったジャンルや、差がほとんどないジャンルでは、まとめ買いしても得になりません。"
+            "置き場所を取る物や、使い切るまでに時間がかかる物は、無理に大容量を選ばず、1回あたりが安いサイズを選ぶのがおすすめです。")]
+    ld = json.dumps([
+        {"@context": "https://schema.org", "@type": "Article", "headline": title, "datePublished": PUBLISHED,
+         "dateModified": updated[:10], "author": {"@type": "Organization", "name": "TANKA"},
+         "publisher": {"@type": "Organization", "name": "TANKA"}, "mainEntityOfPage": url},
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
+    ], ensure_ascii=False).replace("</", "<\\/")
+    return f"""<!doctype html><html lang=ja><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>{e(title)}｜TANKA</title>
+<meta name=description content="{e(desc)}">
+<link rel=canonical href="{url}"><meta property=og:type content=article><meta property=og:title content="{e(title)}">
+<meta property=og:description content="{e(desc)}"><meta property=og:url content="{url}"><meta property=og:site_name content="TANKA">
+<script type="application/ld+json">{ld}</script>
+<style>
+:root{{--bg:#f5f5f7;--card:#fff;--fg:#1d1d1f;--mut:#6e6e73;--line:#e5e5ea;--acc:#bf0000;--ok:#1a7f4b}}
+@media(prefers-color-scheme:dark){{:root{{--bg:#111;--card:#1c1c1e;--fg:#f2f2f7;--mut:#a1a1a6;--line:#333;--acc:#ff6b6b;--ok:#4cd28a}}}}
+body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 system-ui,sans-serif}} main{{max-width:760px;margin:auto;padding:16px}}
+h1{{font-size:1.4rem;line-height:1.5;margin:.3em 0}} h2{{font-size:1.12rem;margin:1.6em 0 .4em}} .pr,.bc,.mut{{color:var(--mut);font-size:.82rem}} .bc a{{color:inherit}}
+.sum{{background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:12px 16px}} .sum ul{{margin:.3em 0;padding-left:1.2em}}
+.box{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}}
+.tw{{overflow-x:auto}} table{{border-collapse:collapse;width:100%;font-size:.88rem}} th,td{{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}}
+th:first-child,td:first-child{{text-align:left;white-space:normal}} td.dn{{color:var(--ok);font-weight:700}} td.up{{color:var(--acc);font-weight:700}}
+a{{color:var(--acc)}} details{{border-top:1px solid var(--line);padding:8px 0}} summary{{cursor:pointer;font-weight:600}}
+</style></head><body><main>
+<p class=bc><a href="./">TANKA</a> › 調査レポート</p>
+<h1>{e(title)}</h1>
+<p class=mut>公開 {PUBLISHED}・{day} 更新（毎朝自動で集計し直しています）・TANKA（楽天の日用品を1回あたりの値段で毎日比較しているサイト）</p>
+<section class=sum><b>結論</b><ul>
+<li>まとめ買い（内容量の多い商品）が<b>5%以上安かったのは{n_g}ジャンル中{len(cheap)}ジャンル</b>。1回あたりの差の中央値は{med * 100:+.0f}%</li>
+<li>差が5%未満でほぼ変わらないのが{len(flat)}ジャンル、<b>大容量のほうが割高だったのが{len(dear)}ジャンル</b>ありました</li>
+<li>各ジャンルの最安の商品は、{n_g}ジャンル中{big_best}ジャンルで「内容量が真ん中以上」の商品でした</li></ul></section>
+
+<h2>調べ方</h2>
+<p>TANKAは楽天市場の日用品の値段と内容量を毎朝読み取り、1枚・1回・100mlなどあたりの値段に直して比べています。
+今回は、掲載が8商品以上ある日用品{n_g}ジャンル（ふるさと納税・漫画の全巻セットは除く）について、商品を内容量の順に並べ、
+<b>少ない半分</b>と<b>多い半分</b>の1回あたりの値段の平均を比べました。同じ商品のショップ違いは、最安の出品1つにまとめています。</p>
+
+<h2>まとめ買いが安いジャンル</h2>
+<p>{li(cheap[:12]) or "なし"}{"など" if len(cheap) > 12 else ""}</p>
+
+<h2>まとめ買いしても安くならない・割高なジャンル</h2>
+<p>{li(dear) or "なし"}</p>
+<p class=mut>大容量のほうが割高になるのは、少量の商品に安い定番品が多い、大容量はギフト向け・業務向けで別の価格帯になっている、などの理由が考えられます（ここは記録からの推測です）。</p>
+
+<h2>全ジャンルの結果</h2>
+<div class="box tw"><table><thead><tr><th>ジャンル</th><th>少ない半分</th><th>多い半分</th><th>差</th><th>単位</th></tr></thead><tbody>{table}</tbody></table>
+<p class=mut>「差」がマイナスなら、まとめ買いのほうが1回あたり安いという意味です。値段はポイント・送料を含まない商品価格です。</p></div>
+
+<h2>どう使うか</h2>
+<div class=box><ul>
+<li>まとめ買いが安いジャンルは、楽天スーパーセールや買い回りの時期に大容量を選ぶと得をしやすい</li>
+<li>差がないジャンルは、置き場所や使い切るまでの期間で選んでよい</li>
+<li>どのジャンルでも、最後は<b>1回あたりの値段</b>で比べるのが確実です（<a href="calc.html">単価計算ツール</a>）</li></ul></div>
+
+<section class=box><h2 style="margin-top:0">よくある質問</h2>{''.join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faq)}</section>
+<p class=mut>注意: 毎朝1回の記録で、タイムセール・クーポン・ショップごとのポイントアップは含みません。対象はTANKAが掲載している商品だけです。</p>
+<p class=pr style="margin-top:16px">PR：このサイトは楽天アフィリエイトなどの広告で運営しています。<a href="./">トップへ戻る</a>・<a href="report-blackfriday-2026.html">調査：ブラックフライデーで日用品は安くなった？</a>・<a href="about.html">このサイトについて</a></p>
+</main></body></html>"""

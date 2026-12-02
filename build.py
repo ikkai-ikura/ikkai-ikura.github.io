@@ -9,6 +9,7 @@ from calc_page import render_calc
 from features import FEATURES, HUBS, HUB_OF, feature_cards, render_feature
 from monthly import PAGES as MONTHLY, render_monthly
 from report import SLUG as REPORT_SLUG, render_report
+from report_bulk import SLUG as BULK_SLUG, bulk_stat, render_bulk
 from room import pick_day, pick_new, render_room
 from cooccur import BRANDS as KYOKI_BRANDS, brand_of
 import json
@@ -1616,6 +1617,7 @@ def related_html(cat):
         links.append('<a href="akachan-shoumouhin.html">赤ちゃんの消耗品は月いくら？</a>')
     if not cat.get("furusato") and not cat.get("manga"):
         # 2026-12-02 検索対策: 独自データの調査記事がサイト内から1か所しかリンクされていなかった。日用品の全ページから張る
+        links.append(f'<a href="{BULK_SLUG}.html">調査：まとめ買いは本当に安い？</a>')
         links.append(f'<a href="{REPORT_SLUG}.html">調査：ブラックフライデーで日用品は安くなった？</a>')
     if not links:
         return ""
@@ -2691,7 +2693,7 @@ a:focus-visible,input:focus-visible{{outline:2px solid var(--acc);outline-offset
 <li><b>毎朝更新・値下がりも</b>価格の推移と今日の値下がりを表示</li></ul>
 <div class=spu><label for=spu>あなたの楽天ポイント倍率（SPU）</label><select id=spu><option value=0>未設定</option>""" + "".join(f"<option value={k}>{k}倍</option>" for k in range(1, 21)) + f"""</select>
 <a href="https://event.rakuten.co.jp/campaign/point-up/everyday/point/" rel="noopener" target=_blank>自分の倍率を確認</a><span id=spumsg></span></div>
-<p class=tools><a href="report-blackfriday-2026.html">調査：ブラックフライデーで日用品は安くなった？</a><a href="calc.html">単価計算ツール</a><a href="sim.html">格安SIM料金比較</a></p>
+<p class=tools><a href="report-matomegai.html">調査：まとめ買いは本当に安い？</a><a href="report-blackfriday-2026.html">調査：ブラックフライデーで日用品は安くなった？</a><a href="calc.html">単価計算ツール</a><a href="sim.html">格安SIM料金比較</a></p>
 <div class=stats><span><b>{len(CATEGORIES)}</b> ジャンル</span><span><b>{n_items:,}</b> 商品を比較</span><span>毎日自動更新（最終更新 {updated[5:10].replace('-', '/')} {updated[11:]}）</span></div>
 </section>
 <div class=bar><input id=q type=search placeholder="さがす（例：洗剤、猫、トイレットペーパー、キュキュット、呪術廻戦）" aria-label="ジャンルをさがす" autocomplete=off>
@@ -2759,6 +2761,7 @@ def main():
         item_hist = json.loads((OUT / "items_history.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         item_hist = {}
+    bulk = {}  # 調査記事「まとめ買い」用（ジャンル→bulk_stat）
     drops = []  # トップの「今日値下がりした商品」
     today = updated[:10]
     for cat in CATEGORIES:
@@ -2804,6 +2807,8 @@ def main():
             history[cat["slug"]] = (h + [[today, round(best_row(rows)["unit_price"], 2)]])[-90:]
         (OUT / f"{cat['slug']}.html").write_text(render(cat, rows, updated, history.get(cat["slug"], [])),
                                                  encoding="utf-8")
+        if rows and not cat.get("furusato") and not cat.get("manga"):
+            bulk[cat["slug"]] = bulk_stat(rows)  # 調査記事「まとめ買いは本当に安い？」用
         if rows:
             top = best_row(rows)
             # 上位10件の「価格×報酬率」の中央値＝このジャンルで1件売れたときの報酬の目安
@@ -2869,6 +2874,9 @@ def main():
     (OUT / "room-picks.html").write_text(render_room(picks, updated), encoding="utf-8")
     activate_pending_links()
     (OUT / "sim.html").write_text(render_sim(updated), encoding="utf-8")
+    rb = render_bulk(site_url(), bulk, CATEGORIES_BY_SLUG, short, per_text_of, updated)
+    if rb:
+        (OUT / f"{BULK_SLUG}.html").write_text(rb, encoding="utf-8")
     rep = render_report(site_url(), ROOT / "report_bf2026.json")  # 調査レポート（ブラックフライデー・集計は固定）
     if rep:
         (OUT / f"{REPORT_SLUG}.html").write_text(rep, encoding="utf-8")
@@ -2888,7 +2896,7 @@ def main():
     # 検索エンジン向けのサイトマップ
     site = site_url()
     day = updated[:10]
-    base = [site, f"{site}about.html", f"{site}sim.html", f"{site}calc.html", f"{site}{REPORT_SLUG}.html"] + [f"{site}{f['slug']}.html" for f in FEATURES + HUBS + MONTHLY]
+    base = [site, f"{site}about.html", f"{site}sim.html", f"{site}calc.html", f"{site}{REPORT_SLUG}.html", f"{site}{BULK_SLUG}.html"] + [f"{site}{f['slug']}.html" for f in FEATURES + HUBS + MONTHLY]
     idx = [c for c in CATEGORIES if indexable(c, summary.get(c["slug"], {}).get("count", 0))]
     # 2026-12-02 検索対策: Google用の sitemap.xml には googlebot noindex のページを入れない（38件が混ざり矛盾した合図になっていた）。
     # Bing（IndexNow）は全部に出すので、全ページの一覧は sitemap-all.xml に分ける（robots.txt には載せない）
