@@ -350,7 +350,12 @@ CATEGORIES = [
         "biz": True,
         "title": "ボディソープ 詰め替え 100mlあたり単価ランキング",
         "keyword": "ボディソープ 詰め替え",
-        "keywords": ["ボディソープ 詰め替え 大容量", "ビオレu 詰め替え", "ダヴ ボディウォッシュ 詰め替え", "ナイーブ 詰め替え"],
+        "keywords": ["ボディソープ 詰め替え 大容量", "ビオレu 詰め替え", "ダヴ ボディウォッシュ 詰め替え", "ナイーブ 詰め替え",
+                     "ボタニスト クリアクレンズ 詰め替え"],
+        # 運営者が使っているボタニスト クリアクレンズの「何個セットが安い？」表（2026-12-03 検索改善）。
+        # クリアクレンズの出品はレビュー0〜9件がほとんどなので、表の種類に当たる出品だけレビュー条件を外す
+        "variants": [("ボタニスト クリアクレンズ", ["クリアクレンズ"])],
+        "variant_rows": 300, "variant_min_reviews": 0,
         "unit": "100ml", "base": "ml", "per": 100, "per_text": "100mlあたり",
         "words": ML,
         "min_reviews": 10, "range": (200, 20000),
@@ -1446,6 +1451,9 @@ def rank(items, cat):
         _minr = cat["min_reviews"]
         if cat.get("min_reviews_brand") is not None and any(x in it["itemName"].translate(ZEN).lower() for al in cat.get("brands", {}).values() for x in al):
             _minr = cat["min_reviews_brand"]  # 大手ブランドの定番は出品ごとのレビューが0件のことが多い（キュキュット・ジョイ）
+        _vx = cat.get("variant_min_reviews") is not None and it.get("reviewCount", 0) < _minr and any(w in it["itemName"] for _, ws in cat.get("variants", []) for w in ws)
+        if _vx:
+            _minr = cat["variant_min_reviews"]  # 種類の表に載せたい商品（ボタニスト クリアクレンズ）は出品ごとのレビューが少ない
         if not n or it.get("reviewCount", 0) < _minr:
             continue
         if cat.get("compat"):  # 替えブラシ: 純正と互換で値段の桁が違うので印を付ける
@@ -1472,13 +1480,15 @@ def rank(items, cat):
             "point": int(it.get("pointRate") or 1),
             "code": it.get("itemCode") or it.get("itemUrl", ""),
             "biz": bool(cat.get("biz") and re.search(cat.get("biz_re", BIZ_RE), it["itemName"].translate(ZEN))),
+            "vx": _vx,
         })
         if rows[-1]["biz"]:
             rows[-1]["note"] = "・".join(x for x in [note, "業務用サイズ"] if x)
     rows.sort(key=lambda r: r["unit_price"])
     # 相場の35%未満（純正と互換が混ざるジャンルは15%未満）は数量の読み違いの可能性が高いので載せない
-    if len(rows) >= 5:
-        med = rows[len(rows) // 2]["unit_price"]
+    _mr = [r for r in rows if not r.get("vx")]  # レビュー条件を外して足した出品（種類の表用）は相場の計算に入れない
+    if len(_mr) >= 5:
+        med = _mr[len(_mr) // 2]["unit_price"]
         rows = [r for r in rows if r["unit_price"] >= med * cat.get("outlier", 0.35)]
     # 1単位あたりが上限を超える出品は載せない（例: ちいかわ8巻セット 64,580円=1冊8,000円超。新品でも1冊3,000円は超えない）
     if cat.get("max_unit"):

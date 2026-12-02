@@ -182,6 +182,15 @@ if __name__ == "__main__":
         if build.price_mismatch(_n, _p) != _e:
             bad.append((_n, _p, _e))
     CASES = CASES + [None] * 3
+    # 種類の表に当たる出品だけレビュー条件を外す（2026-12-03 ボディソープのボタニスト クリアクレンズ）
+    _rc = {"slug": "_vmr_test", "keyword": "x", "words": {"ml": 1}, "range": (200, 20000), "per": 100, "min_reviews": 10,
+           "variants": [("クリアクレンズ", ["クリアクレンズ"])], "variant_min_reviews": 0}
+    _ri = [{"itemName": "ボタニスト クリアクレンズ つめかえ用 425ml", "itemPrice": 946, "reviewCount": 0, "itemCode": "a:1"},
+           {"itemName": "無名ボディソープ 詰め替え 400ml", "itemPrice": 300, "reviewCount": 0, "itemCode": "b:1"}]
+    _rn = [r["name"][:5] for r in build.VARIANT_ROWS.get("_vmr_test", [])] if build.rank(_ri, _rc) is not None else []
+    if _rn != ["ボタニスト"]:
+        bad.append(("variant_min_reviews", _rn, "クリアクレンズだけ残る"))
+    CASES = CASES + [None]
     # 食洗機タブレット（2026-12-02 掲載9件の原因＝袋数・セット数の読み落とし）
     _dc = build.CATEGORIES_BY_SLUG["dishwasher-tablet"]
     for _n, _e in [("フィニッシュ タブレット洗剤 プレミアムパワーボールキューブ オールインワン L 58個入×3個", 174),
