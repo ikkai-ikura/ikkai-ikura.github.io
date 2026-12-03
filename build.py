@@ -2855,7 +2855,7 @@ def main():
                                    "kind": "manga" if cat.get("manga") else ("cospa" if r is cospa_row(rows, cat) else "best"),
                                    "unit_price": r["unit_price"], "unit": cat["unit"], "base": cat.get("base", cat["unit"] + "分"),
                                    "count": r["count"], "price": r["price"], "rating": r["rating"], "reviews": r["reviews"],
-                                   "fee": r["price"] * r["rate"] / 100, "slug": cat["slug"]})
+                                   "fee": r["price"] * r["rate"] / 100, "slug": cat["slug"], "avg": typical_avg(rows)})
                 if cat["slug"] in SOLD:  # 夜の「売れ筋」枠: 実際にTANKAから売れたジャンルの安い順5件（同じ商品ばかりにならないよう）
                     for rk, r2 in enumerate(sorted([x for x in rows if not x.get("biz") and x.get("item_url")],
                                                      key=lambda x: x["unit_price"])[:5]):

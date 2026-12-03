@@ -77,25 +77,67 @@ def one_liner(c):
     return pool[h % len(pool)]
 
 
+# 2026-12-04 本人共有の型: ①たった1人 ②毎日のモヤっと（問いかけ・体験談は書かない）③ラクな未来（実データの数字）④最後に商品をそっと置く
+PAIN = {
+    "baby": "夜中のおむつ替えで「あと数枚しかない…」と焦ること、ありませんか？",
+    "pet": "ペット用品、気づいたら残りわずかで、近所で割高なのを買い足すこと、ありませんか？",
+    "laundry": "洗剤や詰め替え、切れてから慌てて割高なのを買うこと、ありませんか？",
+    "eye": "コンタクト代、毎月じわじわ重くないですか？",
+    "furusato": "ふるさと納税、何を選べば得なのか毎年迷いませんか？",
+    "manga": "続きが気になって、1冊ずつ買い足していませんか？",
+}
+
+# よく出るジャンルは、ジャンルそのものの悩みにする（区分の悩みだと「電池なのに紙もの」のようにずれる）
+PAIN_SLUG = {
+    "aa-battery": "リモコンや時計の電池が切れたとき、家に買い置きがなくて困ったこと、ありませんか？",
+    "kairo": "寒い朝、カイロを切らしていて「今日に限って…」となること、ありませんか？",
+    "kairo-mini": "寒い朝、カイロを切らしていて「今日に限って…」となること、ありませんか？",
+    "rice": "お米の重い袋、スーパーから持ち帰るのがつらくないですか？",
+    "water-2l": "2Lの水、ケースで持ち帰るのは重すぎませんか？",
+    "tea-500ml": "毎日のペットボトルのお茶、コンビニで買うと地味に高くないですか？",
+    "toilet-paper-double": "トイレットペーパー、かさばって持ち帰るのが面倒じゃないですか？",
+    "toilet-paper-single": "トイレットペーパー、かさばって持ち帰るのが面倒じゃないですか？",
+    "tissue": "ティッシュの箱、家じゅうで使うとすぐなくなりませんか？",
+    "garbage-bag-45l": "ゴミの日の朝に「袋がない」と焦ること、ありませんか？",
+    "dishwasher-tablet": "食洗機の洗剤、毎回なんとなく同じ箱を買っていませんか？",
+    "mask": "マスク、気づくと箱が空になっていませんか？",
+    "baby-formula": "ミルク缶、思ったより早く空になりませんか？",
+    "cat-litter": "猫砂の重い袋、持ち帰るのがひと苦労じゃないですか？",
+    "pet-sheet": "ペットシーツ、すぐなくなるのにかさばって買いに行くのが面倒じゃないですか？",
+    "pet-sheet-wide": "ペットシーツ、すぐなくなるのにかさばって買いに行くのが面倒じゃないですか？",
+}
+
+
+def future(c):
+    """③ 相場（このジャンルの平均的な値段）と比べて、どれだけ浮くか。数字が出せないときは空"""
+    avg = c.get("avg") or 0
+    if c["furusato"] or c["kind"] == "manga" or c.get("manga") or not avg or avg <= c["unit_price"]:
+        return ""
+    pct = (1 - c["unit_price"] / avg) * 100
+    if pct < 10:
+        return ""
+    return (f"このジャンルの相場は{avg:,.1f}円/{c['unit']}。これなら同じ量でも約{pct:.0f}%浮きます。"
+            f"{c['count']:,.0f}{c['base']}入りなので、しばらく買い足しを気にしなくていいのもラク。")
+
+
 def comment(c):
-    """ROOMの紹介文（本人の言葉に直してもらう前提の下書き）"""
+    """ROOMの紹介文（本人の言葉に直してもらう前提の下書き）。悩み→ラクな未来→商品の順"""
     tags = "#楽天ROOM #コスパ " + TAGS.get(c["group"], "#まとめ買い")
-    if c["kind"] == "sold":  # 夜の売れ筋枠（実際にTANKAから買われたジャンル。商品そのものが売れたとは書かない）
-        per = f"1冊あたり{c['unit_price']:,.0f}円" if c.get("manga") else (
-            f"寄付{c['price']:,}円で{c['count']:,.0f}{c['base']}" if c["furusato"] else f"{c['unit_price']:,.1f}円/{c['unit']}")
-        rank = "いまの最安です。" if c["rank"] == 0 else f"安い順で{c['rank'] + 1}番目です。"
-        return (f"【売れ筋：{c['genre']}】比較サイトTANKAで、実際によく買われているジャンルです。{per}。"
-                f"毎日値段をチェックしていて、{rank}" + one_liner(c) + " " + tags + " #売れ筋")
-    if c["furusato"]:
-        head = f"【{c['genre']}】寄付{c['price']:,}円で{c['count']:,.0f}{c['base']}。寄付額あたりの量で比べるとこれが多くもらえます。"
-    elif c["kind"] == "cospa":
-        head = (f"【{c['genre']}のコスパ最強】{c['unit_price']:,.1f}円/{c['unit']}。★{c['rating']:.1f}（レビュー{c['reviews']:,}件）で評価も高い定番。"
-                f"{c['count']:,.0f}{c['base']}入り。")
-    elif c["kind"] == "manga":
-        head = f"【{c['genre']}】1冊あたり{c['unit_price']:,.0f}円。全巻まとめて買うならこのセットがいちばん安かったです。"
+    key = "manga" if c["kind"] == "manga" or c.get("manga") else "furusato" if c["furusato"] else c["group"]
+    pain = PAIN_SLUG.get(c.get("slug", "")) or PAIN.get(key, "毎回なんとなく買っている日用品、1回あたりいくらか気にしたことありますか？")
+    if c.get("manga"):
+        item = f"全巻セットなら1冊あたり{c['unit_price']:,.0f}円。まとめて買うならこのセットがいちばん安かったです。"
+    elif c["furusato"]:
+        item = f"寄付{c['price']:,}円で{c['count']:,.0f}{c['base']}。寄付額あたりの量で比べるとこれが多くもらえます。"
     else:
-        head = f"【{c['genre']}の最安】{c['unit_price']:,.1f}円/{c['unit']}。{c['count']:,.0f}{c['base']}入りでまとめ買い向き。"
-    return head + "毎日値段をチェックしていて、いまの最安クラスです。" + one_liner(c) + " " + tags
+        item = f"{c['genre']}なら、{c['count']:,.0f}{c['base']}入りで{c['unit_price']:,.1f}円/{c['unit']}。"
+        if c["kind"] == "cospa":
+            item += f"★{c['rating']:.1f}（レビュー{c['reviews']:,}件）の定番です。"
+    if c["kind"] == "sold":  # 夜の売れ筋枠（実際にTANKAから買われたジャンル。商品そのものが売れたとは書かない）
+        rank = "いまの最安です。" if c["rank"] == 0 else f"安い順で{c['rank'] + 1}番目です。"
+        return (f"{pain}{future(c)}【売れ筋：{c['genre']}】比較サイトTANKAで実際によく買われているジャンル。"
+                f"{item}毎日値段をチェックしていて、{rank} {tags} #売れ筋")
+    return f"{pain}{future(c)}{item}毎日値段をチェックしていて、いまの最安クラスです。 {tags}"
 
 
 def render_room(picks, updated):
