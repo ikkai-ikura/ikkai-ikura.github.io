@@ -231,6 +231,22 @@ if __name__ == "__main__":
         if _g != _e:
             bad.append((_n, _g, _e))
     CASES = CASES + [None] * 7
+    # 貼るカイロ（2026-12-05 ミニ7件・レギュラー12件の原因＝大手メーカーの定番はレビュー0〜9件で落ちていた）
+    _kc = build.CATEGORIES_BY_SLUG["kairo"]
+    for _n, _e in [("【送料込・まとめ買い×6点セット】小林製薬 桐灰カイロ はる 30個入", 180),
+                   ("【 まとめ買い2個セット 】 使いすて屋外専用貼るカイロ 快温くんプラス 鬼熱 レギュラー 30個入 【 送料無料 】", 60),
+                   ("興和 ホッカイロ ぬくぬく日和 貼るレギュラー 30個入り x 8個セット", 240)]:
+        _g = build.parse_count(build.strip_limits(_n), _kc["words"], *_kc.get("range", (5, 3000)))
+        if _g != _e:
+            bad.append((_n, _g, _e))
+    _kb = {"itemCode": "shop:1", "itemPrice": 900, "reviewCount": 2, "reviewAverage": 4.5, "postageFlag": 0, "affiliateRate": 3,
+           "itemUrl": "https://item.rakuten.co.jp/shop/1/"}
+    for _n, _e in [("ぽかぽか家族　貼るミニ　60個入", 1),  # 大手の定番はレビューが少なくても載せる
+                   ("カイロ 貼る 貼るカイロ ミニ 60枚 まとめ買い 使い捨て", 0)]:  # ノーブランドはレビュー10件以上のまま
+        _g = len(build.rank([dict(_kb, itemName=_n)], build.CATEGORIES_BY_SLUG["kairo-mini"]))
+        if _g != _e:
+            bad.append((_n, _g, _e))
+    CASES = CASES + [None] * 5
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]

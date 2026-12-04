@@ -117,6 +117,9 @@ def indexable(cat, count):
     return True
 
 # ページごとの設定。unit=表示単位、words=数量の後ろに付く語
+KAIRO_BRANDS = ["ホッカイロ", "興和", "ぽかぽか家族", "アイリスオーヤマ", "ホカロン", "ロッテ", "快温くん", "オカモト",
+                "オンパックス", "エステー", "桐灰", "白元", "マイコール"]
+
 CATEGORIES = [
     {
         "slug": "dishwasher-tablet",
@@ -410,6 +413,8 @@ CATEGORIES = [
                      "貼るカイロ 240個", "貼るカイロ レギュラー", "貼るカイロ レギュラー 30個", "快温くん 貼る"],
         "unit": "枚", "base": "枚", "per_text": "1枚あたり",
         "words": ["個入り", "個入", "個", "枚入り", "枚入", "枚", "P入", "P"],
+        # 2026-12-05 大手メーカーの定番（ホッカイロ・ぽかぽか家族・ホカロンなど）は出品ごとのレビューが0〜9件ばかりで載っていなかった
+        "trusted": KAIRO_BRANDS, "min_reviews_brand": 0,
         "min_reviews": 10, "range": (10, 2000),
         "must": ["貼る", "はる", "貼るタイプ"],
         "ng": ["貼らない", "はらない", "靴", "くつ", "足元", "つま先", "充電", "電気", "USB", "ケース", "ベルト", "腹巻", "ハンドウォーマー",
@@ -426,6 +431,8 @@ CATEGORIES = [
                      "貼るカイロ ミニ 30個", "貼るカイロ ミニ 240", "快温くん ミニ 貼る"],
         "unit": "枚", "base": "枚", "per_text": "1枚あたり",
         "words": ["個入り", "個入", "個", "枚入り", "枚入", "枚", "P入", "P"],
+        # 2026-12-05 大手メーカーの定番（ホッカイロ・ぽかぽか家族・ホカロンなど）は出品ごとのレビューが0〜9件ばかりで載っていなかった
+        "trusted": KAIRO_BRANDS, "min_reviews_brand": 0,
         "min_reviews": 10, "range": (10, 2000),
         "must": ["ミニ"],
         "ng": ["貼らない", "はらない", "靴", "くつ", "足元", "つま先", "充電", "電気", "USB", "ケース", "ベルト", "腹巻", "ハンドウォーマー",
@@ -1283,6 +1290,7 @@ def parse_count(name, words, lo=5, hi=3000):
     pack = "|".join(u for u in units if u not in own)
     ks_set = [int(x) for x in re.findall(rf"(\d{{1,2}})\s*(?:{pack})\s*(?:セット)?(?![入\d])", s)
               if re.search(rf"{x}\s*(?:{pack})\s*セット|{x}\s*(?:ケース|缶)", s)]
+    ks_set += [int(x) for x in re.findall(r"[x*]\s*(\d{1,2})\s*点\s*セット", s)]  # 「まとめ買い×6点セット」（2026-12-05 桐灰カイロ）
     if own:
         top = max(v for v, _ in ms)
         for x in re.findall(rf"(\d{{1,4}})\s*(?:{'|'.join(own)})\s*セット", s):
