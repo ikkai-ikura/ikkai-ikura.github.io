@@ -68,7 +68,11 @@ def DIAPER(kind, size):
                       + ("" if size == "ビッグより大きい" else r"|ビッグより|XXL"),
         "strip": r"\(?\d+(?:\.\d+)?\s*(?:kg)?\s*[~～〜\-ー－]\s*\d+(?:\.\d+)?\s*kg\)?|生後[^\s]*|\d+\s*[ヵヶか]月[^\s]*",
         "ng": [other, "大人", "介護", "ライフリー", "アテント", "リリーフ", "水遊び", "スイミング", "ゴミ箱", "ポーチ",
-               "ケーキ", "マスキング", "選べる", "おむつカバー", "布おむつ"],
+               "ケーキ", "マスキング", "選べる", "おむつカバー", "布おむつ",
+               # 2026-12-05 大人用ブランドが「大人」と書かずに混ざっていた（ネピアテンダー 99円/枚・TENA 162円/枚がテープM）
+               "テンダー", "TENA", "テーナ", "サルバ", "アクティ", "リフレ", "マーヤ", "白十字"],
+        # 2026-12-05 大手ベビー用の出品は7割がレビュー0件で、メリーズ52枚×4などが落ちていた。この銘柄だけレビュー条件を外す
+        "trusted": ["メリーズ", "パンパース", "ムーニー", "グーン", "マミーポコ", "ジェンキー", "GENKI"], "min_reviews_brand": 0,
         "tips": DIAPER_TIPS[kind],
     }
 MIN_INDEX = 5  # 掲載がこれ未満のページは中身が薄いので検索エンジンに載せない（サイトマップからも外す）
@@ -554,10 +558,12 @@ CATEGORIES = [
         "slug": "sanitary-napkin",
         "title": "生理用ナプキン 昼用 1枚あたり単価ランキング",
         "keyword": "生理用ナプキン 昼用",
-        "keywords": ["生理用ナプキン 昼用 まとめ買い", "ソフィ 昼用", "ロリエ 昼用", "エリス 昼用", "ウィスパー 昼用"],
-        "unit": "枚", "base": "枚", "words": ["枚入り", "枚入", "枚"], "min_reviews": 10, "range": (15, 2000),
-        "must": ["昼"],
-        "ng": ["夜用", "ショーツ", "布ナプキン", "吸水ショーツ", "おりもの", "ライナー", "ポーチ", "ケース", "尿もれ"],
+        "keywords": ["生理用ナプキン 昼用 まとめ買い", "ソフィ 昼用", "ロリエ 昼用", "エリス 昼用", "ウィスパー 昼用",
+                     "センターイン 昼用", "はだおもい 昼用", "生理用ナプキン ふつうの日 まとめ買い", "エリス 素肌のきもち 多い昼用"],
+        # 2026-12-05 掲載7件: 「ふつうの日用」は昼用なのに must「昼」で落ちていた・レビュー10件以上は厳しすぎ（夜用は3）
+        "unit": "枚", "base": "枚", "words": ["枚入り", "枚入", "枚"], "min_reviews": 3, "range": (15, 2000),
+        "must": ["昼", "ふつうの日", "普通の日"],
+        "ng": ["夜用", "ショーツ", "布ナプキン", "吸水ショーツ", "おりもの", "ライナー", "ポーチ", "ケース", "尿もれ", "吸水", "少量用", "cc"],  # 吸水ケア（尿もれ用）が混ざる
     },
     {
         "slug": "sanitary-napkin-night",
@@ -855,9 +861,14 @@ CATEGORIES += [
                           "ふるさと納税 天然水 2L 12本", "ふるさと納税 ラベルレス 天然水 2L"],
              min_reviews=1, ng=CATEGORIES_BY_SLUG_PRE["water-2l"]["ng"] + ["むぎ茶", "麦茶", "お茶", "緑茶"]),
     FURUSATO("liquid-laundry-refill", ["ふるさと納税 洗濯洗剤 詰め替え", "ふるさと納税 アタック 詰め替え", "ふるさと納税 アリエール 詰め替え",
-                                       "ふるさと納税 洗濯洗剤 液体 まとめ買い"], min_reviews=1),
+                                       "ふるさと納税 洗濯洗剤 液体 まとめ買い", "ふるさと納税 アリエール 液体", "ふるさと納税 ボールド 詰め替え"], min_reviews=1,
+             # 2026-12-05 アリエールの返礼品はレビュー0件が多く4件しか載っていなかった
+             trusted=["アリエール", "アタック", "ボールド", "さらさ", "ナノックス", "トップ"], min_reviews_brand=0),
     FURUSATO("kitchen-paper", ["ふるさと納税 キッチンペーパー", "ふるさと納税 キッチンタオル", "ふるさと納税 キッチンペーパー まとめ買い",
-                               "ふるさと納税 スコッティ キッチン"], min_reviews=1),
+                               "ふるさと納税 スコッティ キッチン", "ふるさと納税 エリエール キッチンタオル", "ふるさと納税 リード クッキングペーパー",
+                               "ふるさと納税 キッチンタオル 48ロール"], min_reviews=1,
+             trusted=["エリエール", "スコッティ", "ネピア", "リード", "クリネックス"], min_reviews_brand=0,
+             ng=["ラック", "ティッシュ", "トイレット", "スマートタイプ", "ホルダー", "スタンド", "ケース付", "小判", "中判", "ケース S", "タオルケース", "定期便", "ふきん", "ハンドタオル"]),
     FURUSATO("pet-sheet", ["ふるさと納税 ペットシーツ レギュラー", "ふるさと納税 ペットシーツ", "ふるさと納税 ペットシート レギュラー"], min_reviews=1),
     FURUSATO("pet-sheet-wide", ["ふるさと納税 ペットシーツ ワイド", "ふるさと納税 ペットシーツ", "ふるさと納税 ペットシート ワイド"], min_reviews=1),
     FURUSATO("softener-refill", ["ふるさと納税 柔軟剤 詰め替え", "ふるさと納税 柔軟剤 詰替", "ふるさと納税 柔軟剤 まとめ買い"], min_reviews=1,
@@ -1453,7 +1464,8 @@ def rank(items, cat):
         if not n and cat.get("default_n"):
             n = cat["default_n"]
         _minr = cat["min_reviews"]
-        if cat.get("min_reviews_brand") is not None and any(x in it["itemName"].translate(ZEN).lower() for al in cat.get("brands", {}).values() for x in al):
+        _trust = cat.get("trusted") or [x for al in cat.get("brands", {}).values() for x in al]  # trusted: 並び（brands）を変えずにレビュー条件だけ外す
+        if cat.get("min_reviews_brand") is not None and any(x.lower() in it["itemName"].translate(ZEN).lower() for x in _trust):
             _minr = cat["min_reviews_brand"]  # 大手ブランドの定番は出品ごとのレビューが0件のことが多い（キュキュット・ジョイ）
         _vx = cat.get("variant_min_reviews") is not None and it.get("reviewCount", 0) < _minr and any(w in it["itemName"] for _, ws in cat.get("variants", []) for w in ws)
         if _vx:
