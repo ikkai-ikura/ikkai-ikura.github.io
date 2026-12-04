@@ -758,6 +758,8 @@ CATEGORIES = [
                  "「国内正規品」と書かれた出品が多い。海外版や並行輸入品は中身や表示が違うことがあるので確認する",
                  "化粧水と乳液のセットは1本あたりの値段が分からないので、このページでは化粧水だけの出品で比べている"],
         "memo": "運営者は以前このオバジXのローションを使っていました（化粧品の合う・合わないは人によります）。",
+        # 種類（つめかえ用／本体）×セット数ごとの最安表（2026-12-05 検索改善: 「オバジX ローション 詰め替え 安い」に答える）
+        "variants": [("つめかえ用", ["つめかえ", "詰め替え", "詰替", "替え用", "リフィル", "レフィル"]), ("本体（ボトル）", [])],
     },
     {
         "slug": "kiso-gg",
@@ -845,6 +847,7 @@ def FURUSATO(base, keywords, **kw):
     return c
 
 
+FURU_KAISU = re.compile(r"[【\[［]\s*選べる(?:お届け|配送)?回数[^】\]］]*[】\]］]|選べる(?:お届け|配送)?回数\s*(?:\d+回\s*[/／・、]?\s*)+")
 FURU_SUB_NG = ["回コース", "全3回", "全4回", "全6回", "全12回", "定期便3回", "定期便6回", "定期便12回",
                "3回連続", "6回連続", "ヶ月連続", "か月連続", "カ月連続"]
 
@@ -1221,14 +1224,20 @@ def parse_product(name, size, pack, lo, hi, single=False):
         return None
     per = sizes.pop()
     # 個数の候補: 「12ロール」「12ロール×4パック」「5箱x12」→ 一番大きいものを総数とみなす
-    cands, used_x = [], False
-    for m in re.finditer(rf"(\d{{1,3}})\s*(?:{pack})(?:\s*[x*]\s*(\d{{1,2}}))?", s):
-        cands.append(int(m.group(1)) * (int(m.group(2)) if m.group(2) else 1))
-        used_x |= bool(m.group(2))
+    cands, used_x, units = [], False, []
+    for m in re.finditer(rf"(\d{{1,3}})\s*({pack})(?:\s*[x*]\s*(\d{{1,2}}))?", s):
+        cands.append(int(m.group(1)) * (int(m.group(3)) if m.group(3) else 1))
+        units.append(m.group(2))
+        used_x |= bool(m.group(3))
     if not cands:
         if not single:  # single=True のジャンル（ラップ）は個数の書いていない出品を1本として読む
             return None
         cands = [1]
+    # 「4ロール 2枚重ね 100カット (12パック)」: 中身（ロール・個・箱）と外袋（パック・袋・ケース）が1つずつなら掛ける（2026-12-05）
+    if not used_x and len(cands) == 2 and units[0] in ("ロール", "R", "個", "箱") and units[1] in ("パック", "袋", "ケース") \
+            and cands[0] != cands[1]:
+        cands = [cands[0] * cands[1]]
+        used_x = True
     # 「80個 90個」のように掛け算の関係にない個数が並ぶのはサイズ違いの羅列
     plain = set(cands)
     if not used_x and len(plain) >= 2 and max(plain) not in {a * b for a in plain for b in plain}:
@@ -1422,6 +1431,13 @@ def rank(items, cat):
         furu = bool(FURUSATO_RE.match(it.get("itemCode", "")))
         if furu != bool(cat.get("furusato")):  # ふるさと納税の返礼品は寄付額なので、ふつうの価格と混ぜない
             continue
+        if furu:  # 「【選べる回数 1回/2回/3回】」はお届け回数の選択で、表示の寄付額は1回分（内容量の選択ではない）
+            _km = [m.group(0) for m in FURU_KAISU.finditer(it["itemName"])]
+            if _km:
+                _nm = FURU_KAISU.sub(" ", it["itemName"])
+                if any(re.search(r"(?<!\d)1回", k) for k in _km):  # 1回だけも選べるなら、名前の「定期便」は回数の選択肢のこと
+                    _nm = _nm.replace("定期便", " ")
+                it = dict(it, itemName=_nm)
         if any(w in it["itemName"] for w in cat.get("ng", []) + (NG_FURUSATO if furu else NG_ALL)):
             continue
         if cat.get("must") and not any(w in it["itemName"] for w in cat["must"]):

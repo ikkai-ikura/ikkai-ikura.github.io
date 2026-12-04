@@ -212,6 +212,25 @@ if __name__ == "__main__":
         if _g != _e:
             bad.append((_n, _g, _e))
     CASES = CASES + [None] * 5
+    # キッチンペーパー（2026-12-05 ふるさと納税 4件の原因＝「4ロール … (12パック)」と「選べる回数」「定期便」で落ちていた）
+    _kp = build.CATEGORIES_BY_SLUG["kitchen-paper"]["parser"]
+    for _n, _e in [("ネピア激吸収キッチンタオル4ロール　2枚重ね　100カット　(12パック)_ 送料無料", 4800),
+                   ("ネピア 激吸収 キッチンタオル 4ロール (2枚重ね 100カット)×12パック", 4800),
+                   ("エリエール キッチンタオル 100カット 4ロール 70カット 2ロール", None),  # 長さ違いの羅列は従来どおり読まない
+                   ("キッチンタオル 100カット 4ロール 6ロール", None)]:  # 同じ単位の個数違い＝選択式
+        _g = build.parse_product(build.strip_limits(_n), **_kp)
+        if _g != _e:
+            bad.append((_n, _g, _e))
+    _fk = build.CATEGORIES_BY_SLUG["furusato-kitchen-paper"]
+    _base = {"itemCode": "f442011-oita:10000767", "itemPrice": 14000, "reviewCount": 164, "reviewAverage": 4.5,
+             "postageFlag": 0, "affiliateRate": 30, "itemUrl": "https://item.rakuten.co.jp/f442011-oita/10000767/"}
+    for _n, _e in [("【ふるさと納税】グッと吸い込むキッチンタオル100カット（4ロール×12パック）【選べる回数 1回/2回/3回/4回/6回】 日本製 定期便", 1),
+                   ("【ふるさと納税】キッチンタオル100カット（4ロール×12パック）【選べる回数 2回/3回/6回】 定期便", 0),  # 1回が無い定期便は載せない
+                   ("【ふるさと納税】キッチンタオル70カット【選べる内容量 32ロール or 48ロール】【選べる回数 1回/2回】", 0)]:  # 内容量の選択は載せない
+        _g = len(build.rank([dict(_base, itemName=_n)], _fk))
+        if _g != _e:
+            bad.append((_n, _g, _e))
+    CASES = CASES + [None] * 7
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
