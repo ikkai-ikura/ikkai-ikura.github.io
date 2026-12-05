@@ -2504,6 +2504,7 @@ def render_about():
     return """<!doctype html><html lang=ja><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1"><title>このサイトについて｜TANKA</title>
 <meta name=description content="TANKAの運営方針・価格の計算方法・広告についての説明です。">
+<link rel=canonical href="__SITE__about.html">
 <style>:root{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73}
 @media(prefers-color-scheme:dark){:root{--bg:#111;--fg:#f2f2f7;--mut:#a1a1a6}a{color:#8ab4ff}}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.8 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:16px}
@@ -2923,7 +2924,7 @@ def main():
     item_hist = {k: v for k, v in item_hist.items() if v and v[-1][0] >= cutoff}
     (OUT / "items_history.json").write_text(json.dumps(item_hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (OUT / "index.html").write_text(render_index(summary, updated, drops, history), encoding="utf-8")
-    (OUT / "about.html").write_text(render_about(), encoding="utf-8")
+    (OUT / "about.html").write_text(render_about().replace("__SITE__", site_url()), encoding="utf-8")
     # 楽天ROOMのネタ帳（本人用・検索エンジンには載せない）: 毎日1〜2件投稿するので、報酬の目安が大きい順に日替わりで2件（漫画は除く）
     rest = sorted([c for c in room_cands if c["kind"] != "manga"], key=lambda c: -c["fee"])
     # まだ出したことのない商品だけを出す（日替わり順送りだと投稿済みの商品が戻ってきた）。出した記録は docs/room_shown.json
