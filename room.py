@@ -29,6 +29,9 @@ def pick_new(cands, shown, today, n=2):
         return []
     picked = [c for c in cands if shown.get(c["code"]) == today][:n]
     seen = {c["code"] for c in picked}
+    # 2026-12-06 本人「もう投稿してあるやつ」: 同じジャンルの別ショップ・別サイズ（貼るカイロ240枚など）が数日おきに出ていた。
+    # ジャンルごとに最後に出した日を "g:<slug>" で覚え、出したのが古いジャンルから選ぶ（同じ日なら元の並び＝報酬の目安順）
+    cands = sorted(cands, key=lambda c: shown.get("g:" + c.get("slug", ""), ""))
     for c in cands:
         if len(picked) >= n:
             break
@@ -43,6 +46,8 @@ def pick_new(cands, shown, today, n=2):
             seen.add(c["code"])
     for c in picked:
         shown[c["code"]] = today
+        if c.get("slug"):
+            shown["g:" + c["slug"]] = today
     return picked
 
 
