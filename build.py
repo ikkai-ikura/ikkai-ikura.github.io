@@ -104,7 +104,9 @@ GOOGLE_KEEP = {
 def google_ok(cat):
     """Googleに出すか（indexable を満たしたうえで）。ふるさと納税は12月が本番なので全部出す"""
     if cat.get("manga"):
-        return cat["slug"].removeprefix("manga-") in MANGA_INDEXED
+        # 2026-12-06 本人了承: 漫画は Google にだけ出さない（約50の似た一覧ページがサイト全体の評価を下げている可能性。
+        # SCは11/10以降「クロール済み未登録」でサイト単位に止まっている）。Bing（Copilot引用は漫画ページ）には全部出す
+        return False
     return cat.get("furusato") or cat["slug"] in GOOGLE_KEEP
 
 
