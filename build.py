@@ -2147,7 +2147,10 @@ def render(cat, rows, updated, hist=None):
     seo_title = (f"【楽天】{name}の最安値｜{from_} 新品・中古を比較｜TANKA" if cat.get("manga")
                  else f"【楽天ふるさと納税】{name.replace('ふるさと納税 ', '')}のコスパ比較｜寄付額{from_} 量が多い順｜TANKA" if cat.get("furusato")
                  else f"【楽天】{name}の最安値と相場｜{from_}・平均{mtxt} 安い順｜TANKA")
+    _fb = best_row(rows) if rows and cat.get("furusato") else None
     desc = (f"楽天ふるさと納税の{name.replace('ふるさと納税 ', '')}の返礼品を、寄付額{per_text}で比較。寄付1万円でどれだけもらえるかが分かります。毎日自動で更新。"
+            # 2026-12-06 Bing「説明文が短すぎる」→ ふるさと納税ページ（ChatGPT経由のクリックが多い）にも今日の答えを入れる
+            + (f"今日いちばん量が多いのは寄付{_fb['price']:,}円で{_fb['count']:,.0f}{cat.get('base', unit)}（{per_text}{_fb['unit_price']:,.0f}円）。今年の控除は12/31の寄付まで。" if _fb else "")
             if cat.get("furusato") else f"楽天で{name}を買うならどこが最安？{name}を安い順に比較。楽天市場の価格と内容量から{per_text}の値段に換算して毎日自動で更新。"
             + (f"今日の最安{'（送料無料）' if best_row(rows)['free_ship'] else ''}は{best_row(rows)['unit_price']:.1f}円/{unit}、相場（平均的な値段）は{mu:,.1f}円/{unit}。" if rows else "") + "同じ商品は最安の出品だけを掲載。")
     # 検索エンジン向け構造化データ（パンくず＋ランキングの並び）
@@ -2503,7 +2506,7 @@ def add_analytics():
 def render_about():
     return """<!doctype html><html lang=ja><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1"><title>このサイトについて｜TANKA</title>
-<meta name=description content="TANKAの運営方針・価格の計算方法・広告についての説明です。">
+<meta name=description content="TANKAは楽天市場の日用品・ふるさと納税・漫画全巻セットを、1枚・1回・100mlあたりの単価に直して毎日自動で比べるサイトです。運営方針、内容量の読み取りと価格の計算方法、広告（楽天アフィリエイト）について説明します。">
 <link rel=canonical href="__SITE__about.html">
 <style>:root{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73}
 @media(prefers-color-scheme:dark){:root{--bg:#111;--fg:#f2f2f7;--mut:#a1a1a6}a{color:#8ab4ff}}
