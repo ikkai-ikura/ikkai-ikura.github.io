@@ -98,6 +98,8 @@ GOOGLE_KEEP = {
     "laundry-gelball", "kairo", "baby-formula", "ariel-gelball",
     # 運営者が使っている物（実体験のあるページ）
     "stick-latte", "curel-milk", "cosrx-bha", "obagi-x-lotion",
+    # 2026-12-06 年末の季節物（単価が高く売れ筋）
+    "kani", "osechi",
 }
 
 
@@ -462,6 +464,37 @@ CATEGORIES = [
         "min_reviews": 10, "range": (2, 60),
         "must": ["米"],
         "ng": ["もち米", "米粉", "米ぬか", "パックご飯", "レトルト", "米びつ", "ライスストッカー", "精米機", "玄米茶", "米麹", "酒"],
+    },
+    {
+        # 2026-12-06 本人「それのせていくか」: 楽天ランキングで単価が高く売れている季節物（カニ・おせち）
+        "slug": "kani",
+        "title": "カニ 1kgあたり単価ランキング",
+        "keyword": "タラバガニ 1kg",
+        "keywords": ["ボイル ずわいがに 3kg", "ずわいがに ポーション", "ずわい蟹 カット 1kg", "タラバガニ 2kg",
+                     "毛ガニ 2尾", "カニ 訳あり 2kg", "紅ずわいがに ボイル"],
+        "unit": "kg", "base": "kg", "per_text": "1kgあたり",
+        "words": {"kg": 1, "キロ": 1, "g": 0.001},
+        "min_reviews": 3, "range": (0.2, 10), "qty_min": True,
+        "strip": r"[~～〜\-－−‐]\s*\d{1,2}(?:\.\d{1,2})?\s*(?=kg|キロ|g)",  # 「約1kg～1.5kg」「1kg〜3kg」は少ないほうで計算
+        "must": ["カニ", "かに", "蟹", "ガニ", "がに"],
+        "ng": ["カニカマ", "かにかま", "蟹かま", "カニ風味", "缶", "甲羅盛", "甲羅焼", "パスタ", "グラタン", "クリーム", "コロッケ",
+               "ソース", "スープ", "ラーメン", "雑炊", "シューマイ", "しゅうまい", "焼売", "ふりかけ", "せんべい",
+               "おせち", "定期便", "食べ比べ", "いくら", "ホタテ", "帆立", "うに", "ウニ", "エビ", "えび", "海老",
+               "まぐろ", "鍋セット", "はさみ", "ハサミ", "スプーン", "フォーク", "ぬいぐるみ"],
+    },
+    {
+        "slug": "osechi",
+        "title": "おせち 1人前あたり単価ランキング",
+        "keyword": "おせち 2027",
+        "keywords": ["おせち 2027 4人前", "おせち 2027 3人前", "おせち 2027 2人前", "おせち 2027 5人前", "おせち 2027 三段重",
+                     "おせち 2027 冷凍"],
+        "unit": "人前", "base": "人前", "per_text": "1人前あたり",
+        "words": {"人前": 1, "人用": 1, "人分": 1},
+        "strip": r"[~～〜\-－−‐]\s*\d{1,2}\s*(?=人前|人用|人分)", "qty_min": True,  # 「4〜5人前」は少ないほう（4人前）で計算
+        "min_reviews": 3, "range": (1, 12),
+        "must": ["おせち", "お節", "御節"],
+        "ng": ["おせち箱", "重箱のみ", "空箱", "容器", "器のみ", "仕切り", "お重箱", "黒豆のみ", "数の子 単品", "伊達巻 単品",
+               "ペット用", "犬用", "猫用", "定期便", "お試し", "ミニチュア", "食品サンプル", "雑誌"],
     },
     {
         "slug": "cat-food-dry",
@@ -863,6 +896,8 @@ FURU_SUB_NG = ["回コース", "全3回", "全4回", "全6回", "全12回", "定
 
 CATEGORIES_BY_SLUG_PRE = {c["slug"]: c for c in CATEGORIES}
 CATEGORIES += [
+    FURUSATO("kani", ["ふるさと納税 カニ 2kg", "ふるさと納税 タラバガニ", "ふるさと納税 ずわいがに ポーション",
+                      "ふるさと納税 ボイル ずわいがに", "ふるさと納税 カニ 訳あり", "ふるさと納税 紅ずわいがに"], min_reviews=1),
     FURUSATO("toilet-paper-double", ["ふるさと納税 トイレットペーパー ダブル", "ふるさと納税 トイレットペーパー ダブル 長持ち",
                                      "ふるさと納税 トイレットペーパー ダブル 96ロール", "ふるさと納税 スコッティ ダブル", "ふるさと納税 エリエール トイレットペーパー"]),
     FURUSATO("tissue", ["ふるさと納税 ティッシュペーパー", "ふるさと納税 ティッシュ 60箱", "ふるさと納税 エリエール ティッシュ",
@@ -1003,6 +1038,13 @@ TIPS = {
     "soy-sauce": ["1.8Lなど大容量は安いが、開封後は風味が落ちやすい。使い切れる量を選ぶ", "密封ボトル（鮮度ボトル）は割高だが、開封後も風味が長持ちする", "濃口・薄口・減塩で用途と味が違う"],
     "canola-oil": ["1000gクラスのボトルや業務用の大容量が100gあたり安い", "開封後は酸化しやすいので、使い切れる量を選ぶ", "なたね油（キャノーラ油）は加熱調理向けでクセが少ない"],
     "mobile-battery": ["容量（mAh）が大きいほど1000mAhあたりは安いが、重く大きくなる。持ち歩くなら10000mAh前後が目安", "スマホを急速充電したいなら、出力（W数）やPD対応かどうかも確認する", "飛行機に持ち込めるのは一般に160Wh以下。大容量品は持ち込み条件を確認する"],
+    "kani": ["「総重量」は殻や氷（グレーズ）込みの重さのことが多く、食べられる身の量は種類・形で大きく違う（ポーション＝むき身は殻なし）",
+             "「訳あり」は脚が折れている・大きさがそろわないなどの理由で、味は変わらないとされることが多い",
+             "ボイル（ゆで）はそのまま食べられ、生は鍋・焼きガニ向け。年末の配達日指定は締め切りが早いので注文前に確認"],
+    "osechi": ["「〇〜〇人前」と幅がある商品は、少ないほうの人数で1人前あたりを計算している",
+               "冷凍は解凍に1日ほどかかる（12/30〜31に冷蔵庫へ）。冷蔵・常温は届く日が決まっている商品が多い",
+               "早割・予約は12月中旬に締め切られることが多い。値段が同じでも品数や重箱の大きさ（寸）が違う"],
+    "furusato-kani": [_FURU_TIP, "「総重量」は殻や氷込みのことが多い。発送が来年（2027年2〜4月など）の返礼品もあるので、届く時期を必ず確認"],
     "rice": ["銘柄米・ブレンド米・複数原料米で価格が大きく違う。ブレンド米は安いが産地や品種は混ざる", "10kg・20kgの大袋は1kgあたりが安いが、精米後は早めに食べきるのがおすすめ（夏は特に）", "無洗米は研ぐ手間と水が省けるぶん、少し高めのことが多い"],
     "cat-food-dry": ["総合栄養食かどうかを確認する（主食にするなら総合栄養食）", "子猫用・成猫用・シニア用など年齢で栄養バランスが違う。安さより先に、年齢に合うものに絞る（各商品の「シニア用」などの印が目安）", "大袋は割安だが、開封後は酸化しやすいので小分け包装が便利"],
     "dog-food-dry": ["総合栄養食かどうかを確認する（主食にするなら総合栄養食）", "子犬・成犬・シニア、小型犬・大型犬で粒の大きさも栄養も違う。安さより先に、愛犬に合うものに絞る（各商品の「シニア用」などの印が目安）", "大袋は割安だが、開封後は湿気と酸化に注意。小分け包装だと鮮度を保ちやすい"],
@@ -1260,6 +1302,22 @@ def parse_product(name, size, pack, lo, hi, single=False):
     return total if lo <= total <= hi else None
 
 
+def qty_min(name, words, n):
+    """カニ・おせち（2026-12-06）: 「1kg 2kg」「1人前…2人前にも」「800g 1.6kg」のように重さが2つ以上並ぶ出品は、表示価格が少ないほうの値段なので少ないほうで計算する。
+    「2kg 500g×4パック」「2kg 1kg×2個」のように掛け算で合う場合は多いほう（合計）。戻り値 (量, 注記)"""
+    s = name.translate(ZEN).replace(",", "")
+    w = "|".join(map(re.escape, sorted(words, key=len, reverse=True)))
+    vals = [(float(m.group(1)) * words[m.group(2)], m.end()) for m in re.finditer(rf"(?<![\d.])(\d{{1,5}}(?:\.\d{{1,2}})?)\s*({w})", s)]
+    if len({v for v, _ in vals}) < 2:
+        return n, ""
+    top = max(v for v, _ in vals)
+    for v, end in vals:
+        k = re.match(r"\s*[x*]\s*(\d{1,2})", s[end:])
+        if k and abs(v * int(k.group(1)) - top) < 1e-6:
+            return top, ""
+    return min(v for v, _ in vals), "量が2つ以上書かれた商品・少ないほうで計算"
+
+
 def parse_count(name, words, lo=5, hi=3000):
     """商品名から総数量を推定。例: '60個入×3袋' -> 180、'500g×2袋' -> 1000。判定できなければ None
     words は語のリスト、または {語: 倍率}（例 {"kg": 1000, "g": 1}）"""
@@ -1484,6 +1542,9 @@ def rank(items, cat):
                 note = f"選べる商品・{cat.get('size_label', cat['size_word'])}のいちばん少ない量で計算"
             else:
                 n = parse_count(pname, cat["words"], *cat.get("range", (5, 3000)))
+                if n and cat.get("qty_min"):
+                    n, _qn = qty_min(pname, cat["words"], n)
+                    note = _qn or note
             if not n and VARIANT_ONE.search(pname.translate(ZEN)):
                 n = variant_min(pname, cat["words"], *cat.get("range", (5, 3000)))
                 note = "選べる商品・いちばん少ない量で計算" if n else ""
@@ -1618,6 +1679,9 @@ RELATED = {
     "pet-sheet": ["pet-sheet-wide", "dog-food-dry", "cat-litter", "furusato-pet-sheet"],
     "pet-sheet-wide": ["pet-sheet", "dog-food-dry", "cat-litter", "furusato-pet-sheet-wide"],
     "cat-litter": ["cat-food-dry", "pet-sheet", "pet-sheet-wide"],
+    "kani": ["furusato-kani", "osechi", "rice"],
+    "osechi": ["kani", "furusato-kani", "rice"],
+    "furusato-kani": ["kani", "furusato-rice", "osechi"],
     "rice": ["soy-sauce", "canola-oil", "water-2l", "furusato-rice"],
     "coffee-beans": ["water-2l", "sparkling-water-500ml", "protein"],
     "protein": ["protein-soy", "water-2l", "coffee-beans"],
@@ -2560,12 +2624,12 @@ GROUPS = [
                          "sonicare-brush-head", "oralb-brush-head"]),
     ("pet", "ペット", ["dog-food-dry", "cat-food-dry", "pet-sheet", "pet-sheet-wide", "cat-litter"]),
     ("skincare", "スキンケア（運営者が使っている物）", ["curel-milk", "kiso-gg", "obagi-x-lotion", "cosrx-bha"]),
-    ("food", "食品・飲料", ["rice", "coffee-beans", "stick-latte", "protein", "protein-soy", "water-2l", "sparkling-water-500ml", "tea-500ml", "soy-sauce", "canola-oil"]),
+    ("food", "食品・飲料", ["rice", "coffee-beans", "stick-latte", "protein", "protein-soy", "water-2l", "sparkling-water-500ml", "tea-500ml", "soy-sauce", "canola-oil", "kani", "osechi"]),
     ("eye", "コンタクトレンズ", ["contact-1day", "contact-2week"]),
     ("phone", "スマホ・通信", ["mobile-battery"]),
     ("furusato", "ふるさと納税", ["furusato-toilet-paper-double", "furusato-tissue", "furusato-rice", "furusato-water-2l",
                                 "furusato-liquid-laundry-refill", "furusato-kitchen-paper", "furusato-softener-refill",
-                                "furusato-pet-sheet", "furusato-pet-sheet-wide"]),
+                                "furusato-pet-sheet", "furusato-pet-sheet-wide", "furusato-kani"]),
     ("manga", "漫画 全巻セット", [f"manga-{m[0]}" for m in MANGA]),
 ]
 # 子育て・ペット家庭向けの方針（報酬も高い）で、トップではベビー・ペットを先頭に
