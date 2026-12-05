@@ -2566,6 +2566,22 @@ GROUPS = [
 GROUPS = sorted(GROUPS, key=lambda g: {"baby": 0, "pet": 1, "furusato": 2}.get(g[0], 3))
 
 
+def furusato_banner(updated):
+    """12月だけトップの最上段に出す、ふるさと納税の締切の帯（2026-12-05 本人了承の提案）。
+    今年の控除に入るのは12/31までの寄付なので、駆け込みが集中する12月に入口を目立たせる"""
+    if updated[5:7] != "12":
+        return ""
+    left = 31 - int(updated[8:10])
+    when = f"あと{left}日" if left > 0 else "今日まで"
+    links = "".join(f"<a href='{sl}.html' style='color:#fff;margin-right:.8em'>{nm}</a>"
+                    for sl, nm in [("furusato-toilet-paper-double", "トイレットペーパー"), ("furusato-rice", "お米"),
+                                   ("furusato-tissue", "ティッシュ"), ("furusato-water-2l", "水")])
+    return ("<aside class=furu style='background:#b4462b;color:#fff;border-radius:10px;padding:.7em 1em;margin:.6em 0;line-height:1.6'>"
+            f"<b>ふるさと納税は12/31の寄付まで（{when}）</b>　年末は発送が遅れやすいので早めに。"
+            "<a href='tokushu-furusato.html' style='color:#fff;font-weight:bold;text-decoration:underline'>日用品の返礼品を寄付額あたりで比べる →</a>"
+            f"<br><small>{links}</small></aside>")
+
+
 def render_index(summary, updated, drops=None, history=None):
     e = html.escape
     by_slug = {c["slug"]: c for c in CATEGORIES}
@@ -2735,6 +2751,7 @@ footer{{margin-top:28px;color:var(--mut);font-size:.8rem;display:grid;gap:4px}} 
 a:focus-visible,input:focus-visible{{outline:2px solid var(--acc);outline-offset:2px}}
 </style></head><body><main>
 <div class=top><a class=logo href="./">TAN<i>KA</i></a><span class=pr>PR：楽天アフィリエイトを利用しています</span></div>
+{furusato_banner(updated)}
 <section class=hero>
 <h1><span>楽天のまとめ買い、</span><span><em>本当に得？</em></span><br><span>ポイント込みの</span><span>「1回あたり」で</span><span>比べよう</span></h1>
 <p>大容量や○個セットは、総額だけでは割安か分かりません。おむつ・ミルク・ペットフードのように毎月買うものほど、選び方で年間の差が大きくなります。TANKAは楽天市場の商品を「価格 ÷ 内容量」で計算し、1回・1枚・100g・1冊あたりの安い順に並べています。</p>
