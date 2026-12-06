@@ -2934,6 +2934,13 @@ def main():
     updated = datetime.now(JST).strftime("%Y-%m-%d %H:%M")
     failed = 0
     room_cands = []  # 楽天ROOMのネタ帳の候補
+    # 2026-12-06 料率アップ（本人の楽天アフィリエイト画面から週1回 rateup.py で取り込み。公開APIの料率には入らない）。
+    # 順位（単価の安い順）には使わず、ROOMで紹介する商品の選び方（報酬の目安）だけに使う
+    try:
+        _ru = json.loads((Path(__file__).resolve().parent / "rateup.json").read_text(encoding="utf-8"))
+        RATEUP = {k: v for k, v in _ru.get("items", {}).items() if v.get("end", "9999") >= datetime.now(JST).strftime("%Y-%m-%d")}
+    except Exception:
+        RATEUP = {}
     sold_cands = []  # 夜の「売れ筋」枠の候補
     # トップページ用の「各ジャンルの最安」。取得に失敗したジャンルは前回の値を使う
     try:
@@ -3030,7 +3037,16 @@ def main():
                                    "kind": "manga" if cat.get("manga") else ("cospa" if r is cospa_row(rows, cat) else "best"),
                                    "unit_price": r["unit_price"], "unit": cat["unit"], "base": cat.get("base", cat["unit"] + "分"),
                                    "count": r["count"], "price": r["price"], "rating": r["rating"], "reviews": r["reviews"],
-                                   "fee": r["price"] * r["rate"] / 100, "slug": cat["slug"], "avg": typical_avg(rows)})
+                                   "fee": r["price"] * RATEUP.get(r["code"], {}).get("rate", r["rate"]) / 100,
+                                   "rateup": RATEUP.get(r["code"]), "slug": cat["slug"], "avg": typical_avg(rows)})
+                # 料率アップ中の商品が安い順5位以内にあれば、☀の候補に足す（「最安」とは書かず「安い順で○番目」と書く）
+                for rk, r3 in enumerate(sorted([x for x in rows if x.get("item_url")], key=lambda x: x["unit_price"])[:5]):
+                    if r3["code"] in RATEUP and r3["code"] != r["code"] and not cat.get("manga"):
+                        room_cands.append({**room_cands[-1], "code": r3["code"], "name": r3["name"], "img": r3["img"],
+                                           "item_url": r3["item_url"], "kind": "rateup", "rank": rk,
+                                           "unit_price": r3["unit_price"], "count": r3["count"], "price": r3["price"],
+                                           "rating": r3["rating"], "reviews": r3["reviews"],
+                                           "fee": r3["price"] * RATEUP[r3["code"]]["rate"] / 100, "rateup": RATEUP[r3["code"]]})
                 if cat["slug"] in SOLD:  # 夜の「売れ筋」枠: 実際にTANKAから売れたジャンルの安い順5件（同じ商品ばかりにならないよう）
                     for rk, r2 in enumerate(sorted([x for x in rows if not x.get("biz") and x.get("item_url")],
                                                      key=lambda x: x["unit_price"])[:5]):

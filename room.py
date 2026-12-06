@@ -149,6 +149,9 @@ def comment(c):
         rank = "いまの最安です。" if c["rank"] == 0 else f"安い順で{c['rank'] + 1}番目です。"
         return (f"{pain}{future(c)}【売れ筋：{c['genre']}】比較サイトTANKAで実際によく買われているジャンル。"
                 f"{item}毎日値段をチェックしていて、{rank} {tags} #売れ筋")
+    if c["kind"] == "rateup":  # 料率アップ中の商品（最安とは限らないので順位をそのまま書く）
+        rank = "いまの最安です。" if c["rank"] == 0 else f"安い順で{c['rank'] + 1}番目です。"
+        return f"{pain}{future(c)}{item}毎日値段をチェックしていて、{rank} {tags}"
     return f"{pain}{future(c)}{item}毎日値段をチェックしていて、いまの最安クラスです。 {tags}"
 
 
@@ -159,7 +162,7 @@ def render_room(picks, updated):
         txt = comment(c)
         when = "🌙 夜の1件（売れ筋）" if c["kind"] == "sold" else "☀ 朝の1件（コスパ）"
         cards += (f"<li class=c data-id='{e(c['code'])}'><img src='{e(c['img'])}' alt='' loading=lazy>"
-                  f"<div><p class=w>{when}</p><b>{e(c['genre'])}</b><p class=n>{e(c['name'][:70])}</p>"
+                  f"<div><p class=w>{when}{'・料率アップ中 ' + format(c['rateup']['rate'], 'g') + '%（通常' + format(c['rateup']['base'], 'g') + '%）' if c.get('rateup') else ''}</p><b>{e(c['genre'])}</b><p class=n>{e(c['name'][:70])}</p>"
                   f"<textarea readonly rows=4>{e(txt)}</textarea>"
                   f"<p class=b><button type=button class=go data-u='https://room.rakuten.co.jp/mix?itemcode={e(c['code'])}&amp;scid=we_room_upc60'>コピーしてROOMの投稿画面を開く</button>"
                   f"<button type=button class=cp>紹介文だけコピー</button>"
