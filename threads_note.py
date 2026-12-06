@@ -31,25 +31,43 @@ def parse(txt):
         block = lines[i:end]
         url = next((b.strip() for j, b in enumerate(block) if b.strip().startswith("http")
                     and any(x.startswith("リプ欄に貼るURL") for x in block[:j])), "")
-        img = ""
+        imgs = []
         for j, b in enumerate(block):
-            if b.startswith("添付する画像") and j + 1 < len(block):
-                img = block[j + 1].strip()
+            if b.startswith("添付する画像"):
+                for x in block[j + 1:]:  # 空行までの各行が画像のパス（複数枚＝ランキング画像）
+                    if not x.strip() or not re.search(r"\.png$", x.strip()):
+                        break
+                    imgs.append(x.strip())
         head = next((l for l in reversed(lines[:i]) if re.match(r"【(追加・)?(朝|昼|夜)", l)), "") if k else ""
         slot = "朝（7〜8時）" if not k else re.sub(r"^【(追加・)?|】.*$", "", head) or f"{k + 1}本目"
         kind = re.sub(r"^【[^】]*】\s*", "", head) if head else "値下がり"
-        posts.append({"slot": slot, "kind": kind, "text": "\n".join(body).strip(), "url": url, "image": img})
+        posts.append({"slot": slot, "kind": kind, "text": "\n".join(body).strip(), "url": url, "images": imgs})
     return posts
 
 
-def render(day, posts):
+def parse_replies(txt):
+    """「【返信の下書き】」の下の「・」で始まる行（人の投稿に返信する文。リンクは入れない）"""
+    lines = txt.splitlines()
+    i = next((n for n, l in enumerate(lines) if l.startswith("【返信の下書き")), None)
+    if i is None:
+        return []
+    out = []
+    for l in lines[i + 1:]:
+        if l.startswith("・"):
+            out.append(l[1:].strip())
+        elif l.startswith("【") or l.startswith("====="):
+            break
+    return out
+
+
+def render(day, posts, replies=()):
     e = html.escape
     cards = []
     for n, p in enumerate(posts):
         img = ""
         if p.get("img_web"):
-            img = (f"<p class=n>添付する画像（スマホは長押しで保存→Threadsで添付）</p>"
-                   f"<img src='{e(p['img_web'])}' alt='' loading=lazy>")
+            img = (f"<p class=n>添付する画像 {len(p['img_web'])}枚（この順で。スマホは長押しで保存→Threadsで複数選んで添付）</p><div class=imgs>"
+                   + "".join(f"<img src='{e(u)}' alt='' loading=lazy>" for u in p["img_web"]) + "</div>")
         intent = "https://www.threads.net/intent/post?text=" + quote(p["text"])
         cards.append(
             f"<li class=c data-id='{e(day)}-{n}'><p class=w>{e(p['slot'])}・{e(p['kind'])}</p>"
@@ -67,7 +85,7 @@ def render(day, posts):
 main{{max-width:760px;margin:auto;padding:16px}}h1{{font-size:1.3rem;margin:.2em 0}}.mut,.n{{color:var(--mut);font-size:.85rem}}
 ol{{list-style:none;padding:0;display:grid;gap:14px}}.c{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}}
 textarea{{width:100%;font:inherit;font-size:.88rem;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--fg)}}
-.c img{{max-width:100%;border-radius:8px;border:1px solid var(--line)}}
+.imgs{{display:flex;gap:8px;overflow-x:auto}}.imgs img{{width:46%;min-width:150px;border-radius:8px;border:1px solid var(--line)}}
 .b{{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 0;font-size:.9rem}}
 .go{{font-weight:700;padding:9px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}}
 .cp{{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);cursor:pointer}}
@@ -76,7 +94,9 @@ textarea{{width:100%;font:inherit;font-size:.88rem;border:1px solid var(--line);
 <p class=mut>あなた専用のページです（検索エンジンには載せていません）。{e(day)} の投稿 {len(posts)}本。毎朝の作業で入れ替わります。</p>
 <p class=mut>使い方：①「Threadsの投稿画面を開く」を押す（本文が入った状態で開きます。入っていなければ「本文だけコピー」→貼り付け）② 画像があれば添付 ③ 投稿
 ④ 自分の投稿に返信で「リプ用URLをコピー」したURLを貼る。【PR】とタグは本文に入っています。</p>
-<ol>{''.join(cards) or '<li class=c>今日の投稿文はまだありません</li>'}</ol></main>
+<ol>{''.join(cards) or '<li class=c>今日の投稿文はまだありません</li>'}</ol>
+{"" if not replies else "<h2 style='font-size:1.1rem'>返信の下書き（人の投稿にコメントする用）</h2><p class=mut>「ふるさと納税」「節約」で伸びている投稿に、役に立つ返信をつけると見てもらえます。リンクは貼らない（プロフィールから来てもらう）。1日5〜10件が目安。投稿の内容に合わせて言い回しを少し変えてください。</p><ol>" + "".join(f"<li class=c data-id='{e(day)}-r{n}'><textarea rows=3 readonly>{e(r)}</textarea><p class=b><button type=button class=cp data-t='{e(r)}'>コピー</button><label><input type=checkbox class=dn> 使った</label></p></li>" for n, r in enumerate(replies)) + "</ol>"}
+</main>
 <script>
 (function(){{
   var KEY='tanka_threads_done'; var done={{}}; try{{done=JSON.parse(localStorage.getItem(KEY)||'{{}}')}}catch(e){{}}
@@ -97,19 +117,23 @@ textarea{{width:100%;font:inherit;font-size:.88rem;border:1px solid var(--line);
 def main():
     day = sys.argv[1] if len(sys.argv) > 1 else date.today().isoformat()
     src = SRC / f"{day}.txt"
-    posts = parse(src.read_text(encoding="utf-8")) if src.exists() else []
+    txt = src.read_text(encoding="utf-8") if src.exists() else ""
+    posts = parse(txt)
+    replies = parse_replies(txt)
     imgdir = DOCS / "threads-img"
     imgdir.mkdir(exist_ok=True)
     for old in imgdir.glob("*.png"):  # 前の日の画像は消す（自分のリポジトリ内の生成物だけ）
         if not old.name.startswith(day):
             old.unlink()
     for n, p in enumerate(posts):
-        if p["image"] and Path(p["image"]).exists():
-            name = f"{day}-{n}.png"
-            shutil.copyfile(p["image"], imgdir / name)
-            p["img_web"] = f"threads-img/{name}"
-    (DOCS / "threads.html").write_text(render(day, posts), encoding="utf-8")
-    print(f"threads.html: {day} {len(posts)}本 " + " / ".join(f"{p['slot']}({len(p['text'])}字)" for p in posts))
+        p["img_web"] = []
+        for m, path in enumerate(x for x in p["images"] if Path(x).exists()):
+            name = f"{day}-{n}-{m + 1}.png"
+            shutil.copyfile(path, imgdir / name)
+            p["img_web"].append(f"threads-img/{name}")
+    (DOCS / "threads.html").write_text(render(day, posts, replies), encoding="utf-8")
+    print(f"threads.html: {day} {len(posts)}本 " + " / ".join(f"{p['slot']}({len(p['text'])}字・画像{len(p['img_web'])}枚)" for p in posts)
+          + f" / 返信の下書き{len(replies)}本")
 
 
 if __name__ == "__main__":
