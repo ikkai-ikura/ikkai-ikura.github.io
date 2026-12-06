@@ -346,11 +346,11 @@ def render_feature(f, summary, by_slug, site, updated, short, per_text_of):
             continue
         n_items += len(top)
         per = per_text_of(c)
-        d = 0 if per.startswith("1冊") else 1
+        d = 0 if per.startswith("1冊") or (s.get("unit_price") or 0) >= 1000 else 1  # 1000円以上（ふるさと納税の肉・海鮮など）は小数を出さない
         rows = "".join(
             f"<li class=pi><span class=rk>{i}</span><img src='{e(r['i'])}' alt='' loading=lazy width=64 height=64>"
             f"<div><a href='{e(r['u'])}' rel='sponsored noopener' target=_blank>{e(r['n'])}</a>"
-            f"<p><b class=up data-u='{r['up']:.4f}' data-pt='{r.get('pt', 1)}' data-d='{d}'>{r['up']:.{d}f}円</b><small>/{e(per)}</small>"
+            f"<p><b class=up data-u='{r['up']:.4f}' data-pt='{r.get('pt', 1)}' data-d='{d}'>{r['up']:,.{d}f}円</b><small>/{e(per)}</small>"
             f" ・ {r['p']:,}円{'（送料込み）' if r.get('fs') else ''}</p></div></li>"
             for i, r in enumerate(top, 1))
         toc += f"<a href='#{slug}'>{e(short(c))}</a>"
@@ -444,7 +444,7 @@ footer{margin-top:28px;color:var(--mut);font-size:.8rem}</style></head><body><ma
   for(var k=1;k<=20;k++){var o=document.createElement('option');o.value=k;o.textContent=k+'倍';sel.appendChild(o);}
   function spu(v){
     ups.forEach(function(b){var u=+b.dataset.u, d=+b.dataset.d;
-      if(v>0){b.textContent='実質'+(u*(1-(v+(+b.dataset.pt||1)-1)/110)).toFixed(d)+'円';} else b.textContent=u.toFixed(d)+'円';});
+      if(v>0){b.textContent='実質'+(u*(1-(v+(+b.dataset.pt||1)-1)/110)).toLocaleString('ja-JP',{minimumFractionDigits:d,maximumFractionDigits:d})+'円';} else b.textContent=u.toLocaleString('ja-JP',{minimumFractionDigits:d,maximumFractionDigits:d})+'円';});
     msg.textContent=v>0?'ショップのポイントアップも足した実質価格です':'';
   }
   var saved=0; try{saved=+localStorage.getItem('tanka_spu')||0}catch(e){}
