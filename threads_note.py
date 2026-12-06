@@ -35,8 +35,8 @@ def parse(txt):
         for j, b in enumerate(block):
             if b.startswith("添付する画像") and j + 1 < len(block):
                 img = block[j + 1].strip()
-        head = next((l for l in reversed(lines[:i]) if l.startswith("【追加・")), "") if k else ""
-        slot = "朝（7〜8時）" if not k else re.sub(r"^【追加・|】.*$", "", head) or f"{k + 1}本目"
+        head = next((l for l in reversed(lines[:i]) if re.match(r"【(追加・)?(朝|昼|夜)", l)), "") if k else ""
+        slot = "朝（7〜8時）" if not k else re.sub(r"^【(追加・)?|】.*$", "", head) or f"{k + 1}本目"
         kind = re.sub(r"^【[^】]*】\s*", "", head) if head else "値下がり"
         posts.append({"slot": slot, "kind": kind, "text": "\n".join(body).strip(), "url": url, "image": img})
     return posts
