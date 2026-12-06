@@ -1,0 +1,116 @@
+"""Threadsネタ帳（本人だけが使う。検索エンジンには載せない）。
+2026-12-06 本人「Threadsもネタ帳あったほうが投稿しやすい」。
+毎朝の評価タスクが書く 副業\\Threads投稿文\\YYYY-MM-DD.txt を読み、docs/threads.html（ボタンで本文コピー＋Threadsの投稿画面を開く）を作る。
+使い方: python threads_note.py [YYYY-MM-DD]（省略時は今日）→ docs を commit/push。自動投稿はしない（投稿は本人が押す）。"""
+import html
+import json
+import re
+import shutil
+import sys
+from datetime import date
+from pathlib import Path
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT.parent / "Threads投稿文"
+DOCS = ROOT / "docs"
+
+
+def parse(txt):
+    """投稿文ファイル → [{slot, text, url, image}]。【PR】の行から始まる段落を1投稿とみなす"""
+    lines = txt.splitlines()
+    starts = [i for i, l in enumerate(lines) if l.strip() == "【PR】"]
+    posts = []
+    for k, i in enumerate(starts):
+        end = starts[k + 1] if k + 1 < len(starts) else len(lines)
+        body = []
+        for l in lines[i:end]:
+            if l.strip() == "---" or l.startswith("リプ欄に貼るURL") or l.startswith("====="):
+                break
+            body.append(l)
+        block = lines[i:end]
+        url = next((b.strip() for j, b in enumerate(block) if b.strip().startswith("http")
+                    and any(x.startswith("リプ欄に貼るURL") for x in block[:j])), "")
+        img = ""
+        for j, b in enumerate(block):
+            if b.startswith("添付する画像") and j + 1 < len(block):
+                img = block[j + 1].strip()
+        head = next((l for l in reversed(lines[:i]) if l.startswith("【追加・")), "") if k else ""
+        slot = "朝（7〜8時）" if not k else re.sub(r"^【追加・|】.*$", "", head) or f"{k + 1}本目"
+        kind = re.sub(r"^【[^】]*】\s*", "", head) if head else "値下がり"
+        posts.append({"slot": slot, "kind": kind, "text": "\n".join(body).strip(), "url": url, "image": img})
+    return posts
+
+
+def render(day, posts):
+    e = html.escape
+    cards = []
+    for n, p in enumerate(posts):
+        img = ""
+        if p.get("img_web"):
+            img = (f"<p class=n>添付する画像（スマホは長押しで保存→Threadsで添付）</p>"
+                   f"<img src='{e(p['img_web'])}' alt='' loading=lazy>")
+        intent = "https://www.threads.net/intent/post?text=" + quote(p["text"])
+        cards.append(
+            f"<li class=c data-id='{e(day)}-{n}'><p class=w>{e(p['slot'])}・{e(p['kind'])}</p>"
+            f"<textarea rows=9 readonly>{e(p['text'])}</textarea>{img}"
+            f"<p class=b><a class=go href='{e(intent)}' target=_blank rel=noopener>Threadsの投稿画面を開く（本文入り）</a>"
+            f"<button type=button class=cp data-t='{e(p['text'])}'>本文だけコピー</button></p>"
+            + (f"<p class=b><span class=n>投稿したら、自分の投稿にリプでURLを貼る：</span>"
+               f"<button type=button class=cp data-t='{e(p['url'])}'>リプ用URLをコピー</button></p>" if p["url"] else "")
+            + "<p class=b><label><input type=checkbox class=dn> 投稿した</label><label><input type=checkbox class=dn2> リプにURL貼った</label></p></li>")
+    return f"""<!doctype html><html lang=ja><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Threadsネタ帳（非公開）｜TANKA</title><meta name=robots content="noindex,nofollow">
+<style>:root{{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73;--card:#f5f5f7;--line:#e3e3e8;--acc:#bf0000}}
+@media(prefers-color-scheme:dark){{:root{{--bg:#111;--fg:#f2f2f7;--mut:#a1a1a6;--card:#1c1c1e;--line:#333;--acc:#ff6b6b}}}}
+*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif}}
+main{{max-width:760px;margin:auto;padding:16px}}h1{{font-size:1.3rem;margin:.2em 0}}.mut,.n{{color:var(--mut);font-size:.85rem}}
+ol{{list-style:none;padding:0;display:grid;gap:14px}}.c{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}}
+textarea{{width:100%;font:inherit;font-size:.88rem;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--fg)}}
+.c img{{max-width:100%;border-radius:8px;border:1px solid var(--line)}}
+.b{{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 0;font-size:.9rem}}
+.go{{font-weight:700;padding:9px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}}
+.cp{{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);cursor:pointer}}
+.w{{margin:0 0 6px;font-weight:700;color:var(--acc)}}.c.done{{opacity:.5}}</style></head><body><main>
+<h1>Threads ネタ帳</h1>
+<p class=mut>あなた専用のページです（検索エンジンには載せていません）。{e(day)} の投稿 {len(posts)}本。毎朝の作業で入れ替わります。</p>
+<p class=mut>使い方：①「Threadsの投稿画面を開く」を押す（本文が入った状態で開きます。入っていなければ「本文だけコピー」→貼り付け）② 画像があれば添付 ③ 投稿
+④ 自分の投稿に返信で「リプ用URLをコピー」したURLを貼る。【PR】とタグは本文に入っています。</p>
+<ol>{''.join(cards) or '<li class=c>今日の投稿文はまだありません</li>'}</ol></main>
+<script>
+(function(){{
+  var KEY='tanka_threads_done'; var done={{}}; try{{done=JSON.parse(localStorage.getItem(KEY)||'{{}}')}}catch(e){{}}
+  function save(){{try{{localStorage.setItem(KEY,JSON.stringify(done))}}catch(e){{}}}}
+  [].forEach.call(document.querySelectorAll('.c[data-id]'),function(li){{
+    var id=li.dataset.id;
+    [['.dn',''],['.dn2','r']].forEach(function(p){{var cb=li.querySelector(p[0]);if(!cb)return;
+      if(done[id+p[1]]){{cb.checked=true}} cb.addEventListener('change',function(){{done[id+p[1]]=cb.checked;save();li.classList.toggle('done',!!(done[id]&&done[id+'r']))}});}});
+    li.classList.toggle('done',!!(done[id]&&done[id+'r']));
+    [].forEach.call(li.querySelectorAll('.cp'),function(b){{b.addEventListener('click',function(){{var t=b.dataset.t,l=b.textContent;
+      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}})
+      .then(function(){{b.textContent='コピーしました';setTimeout(function(){{b.textContent=l}},1500)}})}})}});
+  }});
+}})();
+</script></body></html>"""
+
+
+def main():
+    day = sys.argv[1] if len(sys.argv) > 1 else date.today().isoformat()
+    src = SRC / f"{day}.txt"
+    posts = parse(src.read_text(encoding="utf-8")) if src.exists() else []
+    imgdir = DOCS / "threads-img"
+    imgdir.mkdir(exist_ok=True)
+    for old in imgdir.glob("*.png"):  # 前の日の画像は消す（自分のリポジトリ内の生成物だけ）
+        if not old.name.startswith(day):
+            old.unlink()
+    for n, p in enumerate(posts):
+        if p["image"] and Path(p["image"]).exists():
+            name = f"{day}-{n}.png"
+            shutil.copyfile(p["image"], imgdir / name)
+            p["img_web"] = f"threads-img/{name}"
+    (DOCS / "threads.html").write_text(render(day, posts), encoding="utf-8")
+    print(f"threads.html: {day} {len(posts)}本 " + " / ".join(f"{p['slot']}({len(p['text'])}字)" for p in posts))
+
+
+if __name__ == "__main__":
+    main()
