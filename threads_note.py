@@ -19,12 +19,13 @@ DOCS = ROOT / "docs"
 def parse(txt):
     """投稿文ファイル → [{slot, text, url, image}]。【PR】の行から始まる段落を1投稿とみなす"""
     lines = txt.splitlines()
-    starts = [i for i, l in enumerate(lines) if l.strip() == "【PR】"]
+    # 【PR】=リンクつき投稿 / 【会話】=リンクもPRもない会話だけの投稿（2026-12-08〜。【会話】の行は本文に入れない）
+    starts = [i for i, l in enumerate(lines) if l.strip() in ("【PR】", "【会話】")]
     posts = []
     for k, i in enumerate(starts):
         end = starts[k + 1] if k + 1 < len(starts) else len(lines)
         body = []
-        for l in lines[i:end]:
+        for l in lines[i + (lines[i].strip() == "【会話】"):end]:
             if l.strip() == "---" or l.startswith("リプ欄に貼るURL") or l.startswith("====="):
                 break
             body.append(l)
@@ -76,7 +77,8 @@ def render(day, posts, replies=()):
             f"<button type=button class=cp data-t='{e(p['text'])}'>本文だけコピー</button></p>"
             + (f"<p class=b><span class=n>投稿したら、自分の投稿にリプでURLを貼る：</span>"
                f"<button type=button class=cp data-t='{e(p['url'])}'>リプ用URLをコピー</button></p>" if p["url"] else "")
-            + "<p class=b><label><input type=checkbox class=dn> 投稿した</label><label><input type=checkbox class=dn2> リプにURL貼った</label></p></li>")
+            + "<p class=b><label><input type=checkbox class=dn> 投稿した</label>"
+            + ("<label><input type=checkbox class=dn2> リプにURL貼った</label>" if p["url"] else "") + "</p></li>")
     return f"""<!doctype html><html lang=ja><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Threadsネタ帳（非公開）｜TANKA</title><meta name=robots content="noindex,nofollow">
 <style>:root{{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73;--card:#f5f5f7;--line:#e3e3e8;--acc:#bf0000}}
