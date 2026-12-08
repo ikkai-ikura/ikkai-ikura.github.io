@@ -61,7 +61,24 @@ def parse_replies(txt):
     return out
 
 
-def render(day, posts, replies=()):
+def parse_targets(txt):
+    """「【返信先】」の下の「・URL ｜ 相談の要約 ｜ 返信文」の行（2026-12-08 本人OK「返信は半自動」。送るのは本人の手で）"""
+    lines = txt.splitlines()
+    i = next((n for n, l in enumerate(lines) if l.startswith("【返信先")), None)
+    if i is None:
+        return []
+    out = []
+    for l in lines[i + 1:]:
+        if l.startswith("・"):
+            parts = [x.strip() for x in l[1:].split("｜")]
+            if len(parts) >= 3 and parts[0].startswith("https://www.threads."):
+                out.append({"url": parts[0], "about": parts[1], "text": "｜".join(parts[2:])})
+        elif l.startswith("【") or l.startswith("====="):
+            break
+    return out
+
+
+def render(day, posts, replies=(), targets=()):
     e = html.escape
     cards = []
     for n, p in enumerate(posts):
@@ -97,6 +114,7 @@ textarea{{width:100%;font:inherit;font-size:.88rem;border:1px solid var(--line);
 <p class=mut>使い方：①「Threadsの投稿画面を開く」を押す（本文が入った状態で開きます。入っていなければ「本文だけコピー」→貼り付け）② 画像があれば添付 ③ 投稿
 ④ 自分の投稿に返信で「リプ用URLをコピー」したURLを貼る。【PR】とタグは本文に入っています。</p>
 <ol>{''.join(cards) or '<li class=c>今日の投稿文はまだありません</li>'}</ol>
+{"" if not targets else "<h2 style='font-size:1.1rem'>今日の返信先（相談している人へ）</h2><p class=mut>①「返信文をコピー」②「投稿を開く」③ 返信欄に貼って、相手に合わせて一言直して送る。送るかどうかはあなたが決めてください（合わないと思ったら飛ばしてOK）。リンクは貼らない。</p><ol>" + "".join(f"<li class=c data-id='{e(day)}-t{n}'><p class=w>{e(t['about'])}</p><textarea rows=4 readonly>{e(t['text'])}</textarea><p class=b><button type=button class=cp data-t='{e(t['text'])}'>返信文をコピー</button><a class=go href='{e(t['url'])}' target=_blank rel='noopener noreferrer'>投稿を開く</a><label><input type=checkbox class=dn> 返信した</label></p></li>" for n, t in enumerate(targets)) + "</ol>"}
 {"" if not replies else "<h2 style='font-size:1.1rem'>返信の下書き（人の投稿にコメントする用）</h2><p class=mut>「ふるさと納税」「節約」で伸びている投稿に、役に立つ返信をつけると見てもらえます。リンクは貼らない（プロフィールから来てもらう）。1日5〜10件が目安。投稿の内容に合わせて言い回しを少し変えてください。</p><ol>" + "".join(f"<li class=c data-id='{e(day)}-r{n}'><textarea rows=3 readonly>{e(r)}</textarea><p class=b><button type=button class=cp data-t='{e(r)}'>コピー</button><label><input type=checkbox class=dn> 使った</label></p></li>" for n, r in enumerate(replies)) + "</ol>"}
 </main>
 <script>
@@ -106,8 +124,8 @@ textarea{{width:100%;font:inherit;font-size:.88rem;border:1px solid var(--line);
   [].forEach.call(document.querySelectorAll('.c[data-id]'),function(li){{
     var id=li.dataset.id;
     [['.dn',''],['.dn2','r']].forEach(function(p){{var cb=li.querySelector(p[0]);if(!cb)return;
-      if(done[id+p[1]]){{cb.checked=true}} cb.addEventListener('change',function(){{done[id+p[1]]=cb.checked;save();li.classList.toggle('done',!!(done[id]&&done[id+'r']))}});}});
-    li.classList.toggle('done',!!(done[id]&&done[id+'r']));
+      if(done[id+p[1]]){{cb.checked=true}} cb.addEventListener('change',function(){{done[id+p[1]]=cb.checked;save();li.classList.toggle('done',!!(done[id]&&(done[id+'r']||!li.querySelector('.dn2'))))}});}});
+    li.classList.toggle('done',!!(done[id]&&(done[id+'r']||!li.querySelector('.dn2'))));
     [].forEach.call(li.querySelectorAll('.cp'),function(b){{b.addEventListener('click',function(){{var t=b.dataset.t,l=b.textContent;
       (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}})
       .then(function(){{b.textContent='コピーしました';setTimeout(function(){{b.textContent=l}},1500)}})}})}});
@@ -122,6 +140,7 @@ def main():
     txt = src.read_text(encoding="utf-8") if src.exists() else ""
     posts = parse(txt)
     replies = parse_replies(txt)
+    targets = parse_targets(txt)
     imgdir = DOCS / "threads-img"
     imgdir.mkdir(exist_ok=True)
     for old in imgdir.glob("*.png"):  # 前の日の画像は消す（自分のリポジトリ内の生成物だけ）
@@ -133,9 +152,9 @@ def main():
             name = f"{day}-{n}-{m + 1}.png"
             shutil.copyfile(path, imgdir / name)
             p["img_web"].append(f"threads-img/{name}")
-    (DOCS / "threads.html").write_text(render(day, posts, replies), encoding="utf-8")
+    (DOCS / "threads.html").write_text(render(day, posts, replies, targets), encoding="utf-8")
     print(f"threads.html: {day} {len(posts)}本 " + " / ".join(f"{p['slot']}({len(p['text'])}字・画像{len(p['img_web'])}枚)" for p in posts)
-          + f" / 返信の下書き{len(replies)}本")
+          + f" / 返信の下書き{len(replies)}本 / 返信先{len(targets)}件")
 
 
 if __name__ == "__main__":
