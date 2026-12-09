@@ -78,6 +78,24 @@ def parse_targets(txt):
     return out
 
 
+def _account(url):
+    m = re.search(r"/@([^/?#]+)", url)
+    return m.group(1).lower() if m else ""
+
+
+def used_targets(day):
+    """前の日までのネタ帳に出した返信先の投稿URLとアカウント（2026-12-10 本人「前とかぶらないように」）"""
+    urls, accts = set(), set()
+    for f in SRC.glob("*.txt"):
+        if f.stem >= day:
+            continue
+        for t in parse_targets(f.read_text(encoding="utf-8")):
+            urls.add(t["url"].split("?")[0])
+            accts.add(_account(t["url"]))
+    accts.discard("")
+    return urls, accts
+
+
 def render(day, posts, replies=(), targets=()):
     e = html.escape
     cards = []
@@ -135,12 +153,21 @@ textarea{{width:100%;font:inherit;font-size:.88rem;border:1px solid var(--line);
 
 
 def main():
-    day = sys.argv[1] if len(sys.argv) > 1 else date.today().isoformat()
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    day = args[0] if args else date.today().isoformat()
+    used_urls, used_accts = used_targets(day)
+    if "--used" in sys.argv:  # 返信先を選ぶ前に、過去に出したアカウントを確認する用
+        print(f"過去の返信先 {len(used_urls)}件 / アカウント: " + " ".join(sorted(used_accts)))
+        return
     src = SRC / f"{day}.txt"
     txt = src.read_text(encoding="utf-8") if src.exists() else ""
     posts = parse(txt)
     replies = parse_replies(txt)
     targets = parse_targets(txt)
+    dup = [t for t in targets if t["url"].split("?")[0] in used_urls or _account(t["url"]) in used_accts]
+    targets = [t for t in targets if t not in dup]
+    if dup:
+        print(f"返信先: 前と同じ投稿・アカウントの{len(dup)}件を外した（" + " ".join(_account(t["url"]) for t in dup) + "）")
     imgdir = DOCS / "threads-img"
     imgdir.mkdir(exist_ok=True)
     for old in imgdir.glob("*.png"):  # 前の日の画像は消す（自分のリポジトリ内の生成物だけ）
