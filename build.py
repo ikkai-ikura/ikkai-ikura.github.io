@@ -2708,11 +2708,13 @@ def furusato_banner(updated):
     left = 31 - int(updated[8:10])
     when = f"あと{left}日" if left > 0 else "今日まで"
     links = "".join(f"<a href='{sl}.html' style='color:#fff;margin-right:.8em'>{nm}</a>"
-                    for sl, nm in [("furusato-toilet-paper-double", "トイレットペーパー"), ("furusato-rice", "お米"),
+                    # 2026-12-11 本人「やって」: 12月に探される食品（カニ・豚肉・ホタテ）を先頭に。寄付額が大きく報酬単価も高い
+                    for sl, nm in [("furusato-kani", "カニ"), ("furusato-pork", "豚肉"), ("furusato-hotate", "ホタテ"),
+                                   ("furusato-rice", "お米"), ("furusato-toilet-paper-double", "トイレットペーパー"),
                                    ("furusato-tissue", "ティッシュ"), ("furusato-water-2l", "水")])
     return ("<aside class=furu style='background:#b4462b;color:#fff;border-radius:10px;padding:.7em 1em;margin:.6em 0;line-height:1.6'>"
             f"<b>ふるさと納税は12/31の寄付まで（{when}）</b>　年末は発送が遅れやすいので早めに。"
-            "<a href='tokushu-furusato.html' style='color:#fff;font-weight:bold;text-decoration:underline'>日用品の返礼品を寄付額あたりで比べる →</a>"
+            "<a href='tokushu-furusato.html' style='color:#fff;font-weight:bold;text-decoration:underline'>食品・日用品の返礼品を寄付額あたりで比べる →</a>"
             f"<br><small>{links}</small></aside>")
 
 
