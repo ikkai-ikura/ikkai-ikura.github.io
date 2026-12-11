@@ -2691,7 +2691,7 @@ GROUPS = [
     ("eye", "コンタクトレンズ", ["contact-1day", "contact-2week"]),
     ("phone", "スマホ・通信", ["mobile-battery"]),
     ("furusato", "ふるさと納税", ["furusato-toilet-paper-double", "furusato-tissue", "furusato-rice", "furusato-water-2l",
-                                "furusato-liquid-laundry-refill", "furusato-kitchen-paper", "furusato-softener-refill",
+                                "furusato-liquid-laundry-refill", "furusato-softener-refill",  # キッチンペーパーは返礼品が4件しかないので一覧から外す（12/10 本人「B、だめならA」→12/11 4件でA）
                                 "furusato-pet-sheet", "furusato-pet-sheet-wide", "furusato-kani",
                                 "furusato-ikura", "furusato-hotate", "furusato-pork", "furusato-hamburg"]),
     ("manga", "漫画 全巻セット", [f"manga-{m[0]}" for m in MANGA]),
