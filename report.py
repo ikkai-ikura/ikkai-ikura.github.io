@@ -3,11 +3,13 @@
 import html
 import json
 import statistics as st
+from pathlib import Path
 
 SLUG = "report-blackfriday-2026"
 BEFORE = ("2026-11-15", "2026-11-18")   # セール前（毎朝の記録4日分）
 DURING = ("2026-11-20", "2026-11-24")   # セール中 11/19 20:00〜11/25 1:59 の朝の記録
 PUBLISHED = "2026-11-29"
+SS_PUBLISHED = "2026-12-12"
 
 
 def _low(points, a, b):
@@ -53,6 +55,22 @@ def render_report(site, snap_path):
         return None
     url = f"{site}{SLUG}.html"
     pct = lambda k: s[k] / s["n"] * 100
+    ss_html, modified = "", PUBLISHED
+    try:  # 12月スーパーセールの結果（同じ方法で集計・固定値）
+        ss = json.loads((Path(snap_path).parent / "report_ss202612.json").read_text(encoding="utf-8"))
+        q = lambda k: ss[k] / ss["n"] * 100
+        modified = SS_PUBLISHED
+        ss_html = f"""<h2 id=supersale>追記：12月の楽天スーパーセールの結果（{SS_PUBLISHED}）</h2>
+<p>同じ方法で、<b>セール前（12/1〜12/3）</b>と<b>セール中（12/5〜12/10）</b>の値段を比べました（楽天スーパーセールは12/4 20:00〜12/11 1:59）。対象は両方の期間に記録がある<b>{ss['n']:,}商品</b>です。</p>
+<div class=box><ul>
+<li><b>{q('same'):.0f}%の商品は値段が変わりませんでした</b>（ブラックフライデーは{pct('same'):.0f}%）</li>
+<li>5%以上安くなったのは{ss['down5']:,}商品（{q('down5'):.1f}%）、1%以上高くなったのは{ss['up1']:,}商品（{q('up1'):.1f}%）。商品ごとの変化の中央値は{ss['med'] * 100:+.1f}%</li>
+<li>ジャンルごとの最安単価は、{ss['g_n']}ジャンル中{ss['g_down']}ジャンルで5%以上下がりました。そのうち<b>{ss['g_back']}ジャンル（{'・'.join(ss['back_names'])}）はセールが終わった12/11〜12/12に元の値段へ戻りました</b>＝セール中だけの値段だったと考えられます</li>
+<li>残りのジャンルはセール後も安いまま（セールと関係なく値下げ・出品の入れ替え・TANKA側の掲載条件の変更）でした</li></ul>
+<p>結論はブラックフライデーと同じで、<b>日用品の値札はセールでもほとんど動きません</b>。ただ、水・トイレットペーパー・おむつのように、セール中だけ最安が下がるジャンルもいくつかありました。次のお買い物マラソンでは、これらのジャンルはセール中に買う価値がありそうです（ここは記録からの推測です）。</p></div>
+"""
+    except (OSError, ValueError, KeyError):
+        pass
 
     bars = "".join(
         f"<div class=bar><span>{lb}</span><i style='width:{v:.1f}%' class={cl}></i><b>{v:.1f}%</b></div>"
@@ -70,7 +88,7 @@ def render_report(site, snap_path):
             "切らしそうな物は今買い、まとめ買いはセール期間にショップを分けて買うのがおすすめです。")]
     ld = json.dumps([
         {"@context": "https://schema.org", "@type": "Article", "headline": title, "datePublished": PUBLISHED,
-         "dateModified": PUBLISHED, "author": {"@type": "Organization", "name": "TANKA"},
+         "dateModified": modified, "author": {"@type": "Organization", "name": "TANKA"},
          "publisher": {"@type": "Organization", "name": "TANKA"}, "mainEntityOfPage": url},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
@@ -99,7 +117,7 @@ a{{color:var(--acc)}} details{{border-top:1px solid var(--line);padding:8px 0}} 
 </style></head><body><main>
 <p class=bc><a href="./">TANKA</a> › 調査レポート</p>
 <h1>{e(title)}</h1>
-<p class=mut>公開 {PUBLISHED}・TANKA（楽天の日用品を1回あたりの値段で毎日比較しているサイト）の価格記録から集計</p>
+<p class=mut>公開 {PUBLISHED}{"（12/12 スーパーセールの結果を<a href=#supersale>追記</a>）" if ss_html else ""}・TANKA（楽天の日用品を1回あたりの値段で毎日比較しているサイト）の価格記録から集計</p>
 <section class=sum><b>結論</b><ul>
 <li>セール中も、<b>{pct('same'):.0f}%の商品は値段がまったく変わりませんでした</b>（±1%未満）</li>
 <li>5%以上安くなったのは<b>{s['down5']:,}商品（{pct('down5'):.1f}%）</b>だけ。逆に1%以上高くなった商品も{s['up1']:,}商品ありました</li>
@@ -131,8 +149,9 @@ a{{color:var(--acc)}} details{{border-top:1px solid var(--line);padding:8px 0}} 
 <li>買う前に、1回あたりの値段で比べておくと失敗しません</li></ul>
 <p><a class=go href="tokushu-supersale.html">スーパーセールで買いだめする日用品の最安を見る</a></p></div>
 
+{ss_html}
 <h2>注意点</h2>
-<p class=mut>値段は毎朝1回の記録で、短時間のタイムセール・クーポン・ショップごとのポイントアップは含みません。対象はTANKAが記録している商品だけで、楽天市場全体ではありません。12月のスーパーセールも同じ方法で記録し、結果をここに追記する予定です。</p>
+<p class=mut>値段は毎朝1回の記録で、短時間のタイムセール・クーポン・ショップごとのポイントアップは含みません。対象はTANKAが記録している商品だけで、楽天市場全体ではありません。{"12月のスーパーセールの結果は上に追記しました。" if ss_html else "12月のスーパーセールも同じ方法で記録し、結果をここに追記する予定です。"}</p>
 
 <section class=box><h2 style="margin-top:0">よくある質問</h2>{''.join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faq)}</section>
 <p class=pr style="margin-top:16px">PR：このサイトは楽天アフィリエイトなどの広告で運営しています。<a href="./">トップへ戻る</a>・<a href="about.html">このサイトについて</a></p>

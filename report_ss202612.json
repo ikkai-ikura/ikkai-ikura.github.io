@@ -1,0 +1,30 @@
+{
+ "n": 1429,
+ "same": 1316,
+ "down1": 96,
+ "down5": 54,
+ "up1": 17,
+ "med": 0.0,
+ "g_med": 0.0,
+ "g_n": 68,
+ "g_down": 17,
+ "g_up": 4,
+ "g_back": 6,
+ "back": [
+  "laundry-gelball",
+  "water-2l",
+  "toilet-paper-single",
+  "diaper-tape-s",
+  "diaper-pants-l",
+  "diaper-tape-nb"
+ ],
+ "note": "2026-12-12に docs/items_history.json（漫画575商品を除外）と docs/history.json から集計。セール前=12/1〜12/3、セール中=12/5〜12/10、セール後=12/11〜12/12。g_back=セール中に5%以上下がり、セール後に元の値段（セール前の97%以上）へ戻ったジャンル数",
+ "back_names": [
+  "洗濯ジェルボール",
+  "水 2L",
+  "トイレットペーパー シングル",
+  "おむつ テープS",
+  "おむつ パンツL",
+  "おむつ テープ新生児"
+ ]
+}
