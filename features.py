@@ -61,6 +61,7 @@ FEATURES = [
         "title": "楽天スーパーセール（2026年12月）で買いだめする日用品 最安ガイド",
         "desc": "2026年12月の楽天スーパーセール（12/4〜12/11・終了）で買いだめ向きの日用品を1回あたり単価で比較。セール中に5%以上安くなったのは3.8%だけという集計結果つき。ランキングは毎朝更新。",
         "lead": "2026年12月の楽天スーパーセール（12/4(金)20:00〜12/11(金)1:59）は終了しました。TANKAが毎朝の価格を集計したところ、セール中に5%以上安くなった日用品は3.8%だけで、92%は値段が変わりませんでした（調査記事「楽天セールで日用品は安くなる？」）。スーパーセールやお買い物マラソンは、ショップの買い回りでポイント倍率が上がります。上の倍率を選ぶと実質価格で表示されます。腐らない・かさばっても使い切る日用品が買いだめ向きです。",
+        "report": ("report-blackfriday-2026", "調査：12月スーパーセールで日用品は安くなった？（結果）"),
         "months": [3, 6, 9, 11, 12],
         # 開催期間（JST）。期間前は「まもなく開始」、期間中は「開催中」の帯をトップと特集ページに出し、終わったら消える
         "event": {"name": "楽天スーパーセール", "s": "2026-12-04T20:00:00+09:00", "e": "2026-12-11T01:59:59+09:00",
@@ -373,6 +374,8 @@ def render_feature(f, summary, by_slug, site, updated, short, per_text_of):
             c0 = by_slug.get(f["items"][0][0])
             toc = (f"<table class=cmp><caption>種類別の最安と相場（{e(per_text_of(c0))}・{e(updated[5:10].replace('-', '/'))}時点）</caption>"
                    f"<thead><tr><th>種類</th><th>最安</th><th>コスパ最強<small>（★4.3以上で最安）</small></th><th>相場</th><th>掲載</th></tr></thead><tbody>{trs}</tbody></table>") + toc
+    if f.get("report"):  # 関連する調査記事へのリンク（例: 終わったセールの結果）
+        toc = f"<p class=all><a href='{e(f['report'][0])}.html'>{e(f['report'][1])}→</a></p>" + toc
     guide = "".join(f"<h3>{e(h)}</h3><p>{e(t)}</p>" for h, t in f.get("guide", []))
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in f.get("faq", []))
     extra = (f"<section class=guide><h2>知っておきたいこと</h2>{guide}</section>" if guide else "") + \
