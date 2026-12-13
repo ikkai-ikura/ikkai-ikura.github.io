@@ -1164,6 +1164,96 @@ BABY_GUIDE = {
 }
 TIPS.update({k: v["tips"] for k, v in BABY_GUIDE.items()})
 
+# 2026-12-13 検索流入の強化（本人了承）: 検索の多い品目だけ、ランキングの下に「知っておきたいこと」と追加の質問を足す。
+# 一般的な事実と計算だけ。体験談・効能は書かない
+GUIDE = {
+    "garbage-bag-45l": [
+        ("「45L」でも大きさは少しずつ違う", "45Lのゴミ袋はおおむね65×80cm前後ですが、メーカーによって数cm違います。ゴミ箱にかぶせて使うなら、商品ページで縦・横の寸法を確認してください。"),
+        ("厚さで選ぶ", "0.015〜0.02mmくらいの薄手は安く、紙くずなど軽いゴミ向けです。生ゴミや角のあるゴミには0.03mm以上が破れにくく安心です。薄すぎて二重にすると、1枚あたりの値段は実質2倍になります。"),
+        ("素材の違い", "シャカシャカした手ざわりの高密度ポリエチレン（HDPE）は薄くても丈夫、やわらかい低密度ポリエチレン（LDPE）はよく伸びて裂けにくいのが特徴です。"),
+        ("1年でどれくらい変わる？", "週2回出す家なら1年で約104枚使います。1枚10円と20円の差なら、1年で約1,000円の差です。"),
+    ],
+    "rice": [
+        ("食べきれる量を選ぶ", "お米は精米したときから少しずつ味が落ちます。夏は1か月、それ以外は2か月くらいで食べきれる量が目安です。大袋が安くても、食べきれないなら小さめの袋を選んでください。"),
+        ("1人あたりどれくらい食べる？", "日本の1人あたりのお米の消費量は年50kg前後、月に4kgくらいです。2人なら5kgで3週間弱、10kgで5週間くらいが目安です（食べる量で大きく変わります）。"),
+        ("表示の見方", "「単一原料米」は産地・品種・産年がそろったお米、「複数原料米（ブレンド米）」は複数のお米を混ぜたもので、ブレンド米のほうが安い傾向です。玄米で届く商品は、精米すると重さが約1割減る点にも注意してください。"),
+        ("保存のしかた", "高温多湿と直射日光を避け、密閉できる容器に移すと虫やにおい移りを防げます。夏は冷蔵庫の野菜室に入れるのも方法です。"),
+    ],
+    "furusato-rice": [
+        ("寄付1万円あたりで比べる理由", "同じお米でも、寄付1万円で届く量は返礼品によって2倍以上違うことがあります。このページでは寄付額を量で割った「1kgあたりの寄付額」で並べているので、上にあるほど同じ寄付で多く届きます。"),
+        ("届く時期を確認する", "お米の返礼品は、申し込み後すぐ届くものと、新米の時期にまとめて発送するものがあります。急ぎなら商品ページの発送時期を確認してください。"),
+        ("袋の大きさと置き場所", "20kgなどの大口は、5kgや10kgの袋に分かれて届く返礼品もあります。精米後は早めに食べきるのがおすすめなので、小分けのほうが使いやすい場合もあります。"),
+        ("自己負担は2,000円", "控除の上限額の中なら、いくつ寄付しても自己負担は合計2,000円です。上限は年収や家族構成で変わるので、先にシミュレーターで確認してください。"),
+    ],
+    "furusato-water-2l": [
+        ("重いものこそ、ふるさと納税向き", "2Lのペットボトルは6本で約12kg、12本で約24kgあります。玄関まで届けてもらえるので、買い物で運ぶ負担がなくなります。"),
+        ("備蓄の目安", "飲み水と調理用で、1人1日3Lが備蓄の目安とされています。4人家族で3日分なら36L（2L×18本）、1週間分なら84L（2L×42本）です。"),
+        ("賞味期限", "ふつうのミネラルウォーターは賞味期限が2年前後、長期保存水は5年〜10年のものがあります。備蓄に回すなら、期限の長い返礼品を選ぶと入れ替えの手間が減ります。"),
+        ("軟水と硬水", "日本の水はほとんどが軟水で、料理やお茶に使いやすいです。硬水はミネラルが多く、好みが分かれます。"),
+    ],
+}
+GUIDE_QA = {
+    "garbage-bag-45l": [
+        ("45Lのゴミ袋のサイズは？", "おおむね幅65cm×高さ80cm前後です。メーカーによって数cm違うので、ゴミ箱に合わせるなら商品ページの寸法を確認してください。"),
+        ("何枚入りを買えばいい？", "週2回なら1年で約104枚です。800枚入りなら7年以上もつ計算なので、置き場所と使い切れる年数で選んでください。ポリ袋は直射日光や高温の場所で長く置くと劣化することがあります。"),
+        ("自治体の指定ゴミ袋がある地域でも使える？", "指定袋が決まっている地域では、市販の45L袋は使えません。指定袋がなく「透明・半透明」などの条件だけの地域なら使えます。"),
+    ],
+    "rice": [
+        ("5kgのお米は何合？", "1合は約150gなので、5kgは約33合です。1合でお茶わん2杯くらいなので、約66杯分です。"),
+        ("10kgは何日もつ？", "1人で月4kgくらい食べる計算なら、1人で約2か月半、2人で約5週間、4人で2〜3週間です。"),
+        ("無洗米は普通のお米より高い？", "研ぐ手間と水が省けるぶん、1kgあたりは少し高めのことが多いです。上のランキングで無洗米と普通のお米の値段を比べられます。"),
+    ],
+    "furusato-rice": [
+        ("ふるさと納税のお米は精米日が新しい？", "注文を受けてから精米して送る返礼品が多いですが、返礼品によって違います。商品ページの「精米日」「発送時期」の説明を確認してください。"),
+        ("定期便と1回で届くもの、どちらがいい？", "定期便は数回に分けて届くので、いつも精米したてを食べられます。このページは比べやすいよう1回で届く返礼品を並べています。"),
+    ],
+    "furusato-water-2l": [
+        ("4人家族の1週間分の備蓄は何本？", "1人1日3Lとすると84Lなので、2Lで42本です。3日分なら18本です。"),
+        ("2L×12本はどれくらいの重さ？", "水だけで約24kgです。段ボールを含めるともう少し重くなります。"),
+    ],
+}
+# 入り数（ふるさと納税は寄付額）ごとの単価の早見表。(下限, 上限, 表示)
+SIZE_BINS = {
+    "garbage-bag-45l": ("count", [(0, 100, "100枚以下"), (101, 300, "101〜300枚"), (301, 600, "301〜600枚"), (601, 10**9, "601枚以上")]),
+    "rice": ("count", [(0, 5, "5kg以下"), (5.01, 10, "5kg超〜10kg"), (10.01, 20, "10kg超〜20kg"), (20.01, 10**9, "20kg超")]),
+    "furusato-rice": ("price", [(0, 10000, "寄付1万円以下"), (10001, 15000, "1万円超〜1.5万円"), (15001, 25000, "1.5万円超〜2.5万円"), (25001, 10**9, "2.5万円超")]),
+    "furusato-water-2l": ("price", [(0, 10000, "寄付1万円以下"), (10001, 15000, "1万円超〜1.5万円"), (15001, 25000, "1.5万円超〜2.5万円"), (25001, 10**9, "2.5万円超")]),
+}
+
+
+def size_table(cat, rows):
+    """入り数（寄付額）の帯ごとに、最安と真ん中の単価を1つの表に（ここにしかない内容）"""
+    spec = SIZE_BINS.get(cat["slug"])
+    if not spec or len(rows) < 6:
+        return ""
+    key, bins = spec
+    e, unit, base, furu = html.escape, cat["unit"], cat.get("base", cat["unit"]), cat.get("furusato")
+    fmt = lambda u: f"{u:,.0f}" if u >= 100 else f"{u:.1f}"
+    trs, meds = "", []
+    for lo, hi, lb in bins:
+        rs = [r for r in rows if lo <= r[key] <= hi]
+        if not rs:
+            continue
+        ups = sorted(r["unit_price"] for r in rs)
+        med = ups[len(ups) // 2]
+        if len(rs) >= 2:  # 1件だけの帯は「傾向」と言えないので結論には使わない
+            meds.append((med, lb))
+        if furu:  # 寄付1万円あたり何kg（何本）届くか
+            cells = f"<td><b>{10000 / ups[0]:,.1f}{e(base)}</b></td><td>{10000 / med:,.1f}{e(base)}</td>"
+        else:
+            fs = [r["unit_price"] for r in rs if r["free_ship"]]
+            cells = f"<td><b>{fmt(ups[0])}円</b></td><td>{fmt(med)}円</td><td>{(fmt(min(fs)) + '円') if fs else '—'}</td>"
+        trs += f"<tr><td>{e(lb)}</td><td>{len(rs)}件</td>{cells}</tr>"
+    if trs.count("<tr>") < 2:
+        return ""
+    best = min(meds)[1] if len(meds) >= 2 else None  # 単価（寄付額/量）が低いほど割安
+    head = ("<th>寄付額</th><th>件数</th><th>1万円あたり最多</th><th>1万円あたり（真ん中）</th>" if furu
+            else f"<th>入り数</th><th>件数</th><th>最安（1{e(unit)}）</th><th>真ん中（1{e(unit)}）</th><th>送料無料の最安</th>")
+    note = ("" if not best else f"真ん中の値で比べると「{e(best)}」の返礼品がいちばん量が多くもらえる傾向です。" if furu
+            else f"真ん中の値で比べると「{e(best)}」がいちばん割安な傾向です。")
+    return (f"<section class=tips><h2>{'寄付額' if furu else '入り数'}ごとの早見表</h2><div class=vt><div class=tw><table><tr>{head}</tr>{trs}</table></div></div>"
+            f"<p class=pr>{note}今日の掲載商品から毎日計算しています。</p></section>")
+
 
 def baby_month_qa(cat, rows):
     """ベビー用品の「1か月いくら？」「何kgまで？」を、その日の価格と使用量の目安から作る"""
@@ -2239,8 +2329,12 @@ def render(cat, rows, updated, hist=None):
                 f"<div class=picks>{cards}</div>{vhtml}</section>")
     insights = data_insights(cat, rows, hist or [])
     tips_html = (f"<section class=tips><h2>データで見る{e(short(cat))}</h2><ul>" + "".join(f"<li>{e(t)}</li>" for t in insights)
-                 + "</ul></section>" if insights else "") + tips_html
-    faq = faq_items(cat, rows, updated)
+                 + "</ul></section>" if insights else "") + size_table(cat, rows) + tips_html
+    guide = GUIDE.get(cat["slug"])
+    if guide:
+        tips_html += ("<section class=tips><h2>知っておきたいこと</h2>"
+                      + "".join(f"<h3>{e(h)}</h3><p>{e(t)}</p>" for h, t in guide) + "</section>")
+    faq = faq_items(cat, rows, updated) + GUIDE_QA.get(cat["slug"], [])
     faq_html = ("<section class=faq><h2>よくある質問</h2>" + "".join(
         f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faq) + "</section>") if faq else ""
 
@@ -2364,6 +2458,7 @@ small{{display:block;color:var(--mut);font-size:.72rem}}
 .vt tr.vbest td{{background:var(--acc-soft)}}
 .tips,.promo{{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}}
 .tips ul{{margin:0;padding-left:1.2em}} .promo .pr{{margin:0}}
+.tips h3{{font-size:.95rem;margin:1em 0 .2em}} .tips h3:first-of-type{{margin-top:0}} .tips p{{margin:0;font-size:.92rem}}
 .pi{{display:grid;gap:2px;padding:8px 0;border-top:1px dashed var(--line)}} .pi span{{color:var(--mut);font-size:.85rem}} .pi a{{color:var(--acc);font-weight:600}}
 .rel{{margin:14px 0 4px}} .rel h2{{font-size:1rem;margin:0 0 6px}} .rel a{{padding:7px 12px}} .oth{{margin-top:20px}} .oth a{{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:inherit;text-decoration:none;font-size:.85rem;background:var(--card)}}
 .none{{color:var(--mut)}}
