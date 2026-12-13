@@ -3173,7 +3173,7 @@ def main():
                                    "fee": r["price"] * RATEUP.get(r["code"], {}).get("rate", r["rate"]) / 100,
                                    "rateup": RATEUP.get(r["code"]), "slug": cat["slug"], "avg": typical_avg(rows)})
                 # 料率アップ中の商品が安い順5位以内にあれば、☀の候補に足す（「最安」とは書かず「安い順で○番目」と書く）
-                for rk, r3 in enumerate(sorted([x for x in rows if x.get("item_url")], key=lambda x: x["unit_price"])[:5]):
+                for rk, r3 in enumerate(sorted([x for x in rows if not x.get("biz") and x.get("item_url")], key=lambda x: x["unit_price"])[:5]):  # 業務用（20Lなど）は出さない（2026-12-14）
                     if r3["code"] in RATEUP and r3["code"] != r["code"] and not cat.get("manga"):
                         room_cands.append({**room_cands[-1], "code": r3["code"], "name": r3["name"], "img": r3["img"],
                                            "item_url": r3["item_url"], "kind": "rateup", "rank": rk,
