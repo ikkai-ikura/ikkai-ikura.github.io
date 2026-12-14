@@ -152,6 +152,8 @@ def comment(c):
     if c["kind"] == "rateup":  # 料率アップ中の商品（最安とは限らないので順位をそのまま書く）
         rank = "いまの最安です。" if c["rank"] == 0 else f"安い順で{c['rank'] + 1}番目です。"
         return f"{pain}{future(c)}{item}毎日値段をチェックしていて、{rank} {tags}"
+    if c["kind"] == "cospa":  # 評価で選んだ枠は相場の1.3倍まで入るので「最安」とは書かない（2026-12-15）
+        return f"{pain}{future(c)}{item}毎日値段をチェックしていて、評価の高い商品の中から選びました。 {tags}"
     return f"{pain}{future(c)}{item}毎日値段をチェックしていて、いまの最安クラスです。 {tags}"
 
 
