@@ -55,7 +55,7 @@ def render_report(site, snap_path):
         return None
     url = f"{site}{SLUG}.html"
     pct = lambda k: s[k] / s["n"] * 100
-    ss_html, modified = "", PUBLISHED
+    ss_html, modified, ss = "", PUBLISHED, None
     try:  # 12月スーパーセールの結果（同じ方法で集計・固定値）
         ss = json.loads((Path(snap_path).parent / "report_ss202612.json").read_text(encoding="utf-8"))
         q = lambda k: ss[k] / ss["n"] * 100
@@ -86,6 +86,14 @@ def render_report(site, snap_path):
            ("12月の楽天スーパーセールまで日用品の買い物を待つべき？",
             "値段だけで見れば、多くの日用品はセールを待っても安くなりません。待つ価値があるのは、買い回りでポイント倍率を上げられる場合です。"
             "切らしそうな物は今買い、まとめ買いはセール期間にショップを分けて買うのがおすすめです。")]
+    if ss:  # 2026-12-15 本人了承: スーパーセールの結果も入ったので、タイトルを「楽天セール全般」の記録に（URLは据え置き）
+        title = f"楽天セールで日用品は安くなる？ブラックフライデー・スーパーセール2回の値段を毎日記録して調べた（2026年）"
+        desc = (f"楽天ブラックフライデー（11月）とスーパーセール（12月）の前後で、日用品の値段を毎日記録して比べました。"
+                f"値段が変わらなかった商品はブラックフライデーで{pct('same'):.0f}%、スーパーセールで{ss['same'] / ss['n'] * 100:.0f}%。"
+                "セール中だけ最安が下がったジャンルも紹介します。")
+        faq.insert(1, ("楽天スーパーセールで日用品は安くなる？",
+                       f"12月のスーパーセールでは、記録している{ss['n']:,}商品のうち{ss['same'] / ss['n'] * 100:.0f}%は値段が変わらず、"
+                       f"5%以上安くなったのは{ss['down5'] / ss['n'] * 100:.1f}%でした。水・トイレットペーパー・おむつなど、セール中だけ最安が下がるジャンルもありました。"))
     ld = json.dumps([
         {"@context": "https://schema.org", "@type": "Article", "headline": title, "datePublished": PUBLISHED,
          "dateModified": modified, "author": {"@type": "Organization", "name": "TANKA"},

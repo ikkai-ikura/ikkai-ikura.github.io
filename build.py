@@ -1906,7 +1906,7 @@ def related_html(cat):
     if not cat.get("furusato") and not cat.get("manga"):
         # 2026-12-02 検索対策: 独自データの調査記事がサイト内から1か所しかリンクされていなかった。日用品の全ページから張る
         links.append(f'<a href="{BULK_SLUG}.html">調査：まとめ買いは本当に安い？</a>')
-        links.append(f'<a href="{REPORT_SLUG}.html">調査：ブラックフライデーで日用品は安くなった？</a>')
+        links.append(f'<a href="{REPORT_SLUG}.html">調査：楽天セールで日用品は安くなる？</a>')
     if not links:
         return ""
     return "<nav class=\"oth rel\"><h2>あわせて比べたい</h2>" + "".join(links) + "</nav>"
@@ -3015,7 +3015,7 @@ a:focus-visible,input:focus-visible{{outline:2px solid var(--acc);outline-offset
 <li><b>毎朝更新・値下がりも</b>価格の推移と今日の値下がりを表示</li></ul>
 <div class=spu><label for=spu>あなたの楽天ポイント倍率（SPU）</label><select id=spu><option value=0>未設定</option>""" + "".join(f"<option value={k}>{k}倍</option>" for k in range(1, 21)) + f"""</select>
 <a href="https://event.rakuten.co.jp/campaign/point-up/everyday/point/" rel="noopener" target=_blank>自分の倍率を確認</a><span id=spumsg></span></div>
-<p class=tools><a href="report-matomegai.html">調査：まとめ買いは本当に安い？</a><a href="report-blackfriday-2026.html">調査：ブラックフライデーで日用品は安くなった？</a><a href="calc.html">単価計算ツール</a><a href="sim.html">格安SIM料金比較</a></p>
+<p class=tools><a href="report-matomegai.html">調査：まとめ買いは本当に安い？</a><a href="report-blackfriday-2026.html">調査：楽天セールで日用品は安くなる？</a><a href="calc.html">単価計算ツール</a><a href="sim.html">格安SIM料金比較</a></p>
 <div class=stats><span><b>{len(CATEGORIES)}</b> ジャンル</span><span><b>{n_items:,}</b> 商品を比較</span><span>毎日自動更新（最終更新 {updated[5:10].replace('-', '/')} {updated[11:]}）</span></div>
 </section>
 <div class=bar><input id=q type=search placeholder="さがす（例：洗剤、猫、トイレットペーパー、キュキュット、呪術廻戦）" aria-label="ジャンルをさがす" autocomplete=off>

@@ -111,5 +111,5 @@ a{{color:var(--acc)}} details{{border-top:1px solid var(--line);padding:8px 0}} 
 
 <section class=box><h2 style="margin-top:0">よくある質問</h2>{''.join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faq)}</section>
 <p class=mut>注意: 毎朝1回の記録で、タイムセール・クーポン・ショップごとのポイントアップは含みません。対象はTANKAが掲載している商品だけです。</p>
-<p class=pr style="margin-top:16px">PR：このサイトは楽天アフィリエイトなどの広告で運営しています。<a href="./">トップへ戻る</a>・<a href="report-blackfriday-2026.html">調査：ブラックフライデーで日用品は安くなった？</a>・<a href="about.html">このサイトについて</a></p>
+<p class=pr style="margin-top:16px">PR：このサイトは楽天アフィリエイトなどの広告で運営しています。<a href="./">トップへ戻る</a>・<a href="report-blackfriday-2026.html">調査：楽天セールで日用品は安くなる？</a>・<a href="about.html">このサイトについて</a></p>
 </main></body></html>"""
