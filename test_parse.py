@@ -277,6 +277,18 @@ if __name__ == "__main__":
         if _g != _e:
             bad.append((_n, _g, _e))
     CASES = CASES + [None] * 15
+    # 同じ商品をまとめても、送料無料の最安は残る（2026-12-16 アリエール83個）
+    _fb = {"reviewCount": 30, "reviewAverage": 4.9, "affiliateRate": 3}
+    _fr = build.rank([dict(_fb, itemCode="a:1", itemUrl="https://item.rakuten.co.jp/a/1/", itemPrice=1986, postageFlag=1,
+                           itemName="P&G アリエールジェルボール4D微香 つめかえメガジャンボサイズ 83個"),
+                      dict(_fb, itemCode="a:2", itemUrl="https://item.rakuten.co.jp/a/2/", itemPrice=8200, postageFlag=0,
+                           itemName="P&G アリエールジェルボール4D微香 つめかえメガジャンボサイズ 83個×4個セット"),
+                      dict(_fb, itemCode="a:3", itemUrl="https://item.rakuten.co.jp/a/3/", itemPrice=8700, postageFlag=0,
+                           itemName="P&G アリエールジェルボール4D微香 つめかえメガジャンボサイズ 83個×4個セット")],
+                     build.CATEGORIES_BY_SLUG["laundry-gelball"])
+    if [r["price"] for r in _fr] != [1986, 8200] or build.best_row(_fr)["price"] != 8200:
+        bad.append(("送料無料の最安が消える", [r["price"] for r in _fr], [1986, 8200]))
+    CASES = CASES + [None]
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
