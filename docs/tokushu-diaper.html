@@ -3,5 +3,6 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-HXQL3435N8');
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[rel~="sponsored"]');if(!a)return;
 var box=a.closest('.row,.pick,.deal,.pi')||a;gtag('event','affiliate_click',{page_path:location.pathname,
-item_label:(box.innerText||'').replace(/\s+/g,' ').slice(0,90),link_domain:a.hostname});});</script>
+item_label:(box.innerText||'').replace(/\s+/g,' ').slice(0,90),link_domain:a.hostname});
+gtag('event','click_'+(a.closest('.fixbar')?'fixbar':a.closest('.hot')?'tophot':a.closest('.pick')?'pick':a.closest('.row')?'list':a.closest('.vt')?'table':'other'));});</script>
 <link rel=icon href="favicon.svg" type="image/svg+xml"><title>移動しました｜TANKA</title><link rel=canonical href='https://tankahikaku.com/diaper.html'><meta http-equiv=refresh content='0;url=diaper.html'><meta name=robots content=noindex></head><body><p><a href='diaper.html'>新しいページへ移動しました</a></p></body></html>
