@@ -503,6 +503,53 @@ CATEGORIES = [
                "福袋"],  # 2026-12-08: 「58種から1種」の福袋おせちは中身が決まらず比べられない（「4-3人前」を4人前で計算していた）
     },
     {
+        "slug": "pack-rice",
+        "title": "パックご飯 100gあたり単価ランキング",
+        "keyword": "パックご飯",
+        "keywords": ["パックご飯", "パックご飯 200g 40食", "パックご飯 180g 24食", "サトウのごはん 200g", "アイリスオーヤマ パックご飯 低温製法米",
+                     "パックご飯 150g", "パックごはん 24食 送料無料", "テーブルマーク パックご飯"],
+        "unit": "100g", "base": "g", "per": 100, "per_text": "100gあたり",
+        "nested": {"unit": "食", "size": r"(\d{2,3})\s*g(?![a-wyzA-Z])", "size_range": (100, 300)},
+        "min_reviews": 10, "range": (900, 40000),
+        "must": ["パックご飯", "パックごはん", "サトウのごはん", "レトルトご飯", "レトルトごはん", "ご飯パック", "パックライス"],
+        "ng": ["惣菜", "カレー", "丼", "おかゆ", "お粥", "赤飯", "おこわ", "寿司", "雑穀", "穀", "玄米", "もち麦", "麦ごはん", "麦ご飯", "こんにゃく", "低糖質",
+               "糖質", "低たんぱく", "ギフト", "お試し", "定期便", "種類から", "容器", "たんぱく"],
+        "tips": ["1食の重さは120〜300gと商品ごとに違う。1食の値段だけでは比べられないので、ここでは100gあたりで並べている",
+                 "白いご飯だけを比べている。玄米・雑穀・おこわ・惣菜付きのセットは値段の基準が違うので除いた",
+                 "賞味期限は商品で大きく違う。まとめ買いは、届く時点の残り期間を商品ページで確かめる"],
+    },
+    {
+        "slug": "bath-salt",
+        "title": "入浴剤 1回分あたり単価ランキング",
+        "keyword": "入浴剤 バブ",
+        "keywords": ["入浴剤 バブ", "入浴剤 錠剤 炭酸", "きき湯 入浴剤", "バスクリン 入浴剤", "入浴剤 個包装 まとめ買い", "バスロマン 入浴剤",
+                     "薬用入浴剤 炭酸 80錠", "日本の名湯 入浴剤"],
+        "unit": "回", "base": "回分", "per_text": "1回分あたり",
+        "nested": {"unit": "錠|包", "prefer": "回分"},
+        "min_reviews": 10, "range": (5, 600),
+        "must": ["入浴剤", "入浴料", "バスソルト"],
+        "ng": ["お試し", "ギフトセット", "水素", "洗浄", "ペット", "犬", "ハンカチ", "足湯", "フットバス", "定期便", "炭酸泉", "ホットタブ"],
+        "tips": ["錠剤・個包装は1つ（1錠・1包）を1回分、粉や液体は商品名に書かれた「〇回分」で計算している",
+                 "重炭酸の小さい錠剤は1回に2〜3錠使うものがあるので、「〇回分」と書かれた商品だけを載せている",
+                 "湯船の大きさで使う量は変わる。追いだき・残り湯の洗濯に使えるかは、商品の表示で確認する"],
+    },
+    {
+        "slug": "cat-churu",
+        "title": "ちゅ〜る（猫用） 1本あたり単価ランキング",
+        "keyword": "チャオ ちゅーる",
+        "keywords": ["チャオ ちゅーる", "チャオ ちゅ～る", "ちゅーる 猫用 120本", "ちゅーる まぐろ 60本", "ちゅーる 総合栄養食 猫用", "ちゅーる 20本入り 猫用", "CIAO ちゅ～る 40本"],
+        "unit": "本", "base": "本", "per_text": "1本あたり",
+        "nested": {"unit": "本"},
+        "min_reviews": 5, "range": (4, 500),
+        "must": ["ちゅ～る", "ちゅ〜る", "ちゅーる", "チュール"],
+        "ng": ["動物病院", "療法", "低リン", "pHコントロール", "投薬用", "犬用", "ドッグ", "わんちゅ", "ワンちゅ", "ドレス", "ワンピース", "スカート", "リボン",
+               "ちゅ〜るゼリー", "ちゅ～るゼリー", "お試し", "定期便", "ごはんちゅ", "おもちゃ", "スプーン", "ホルダー", "ぬいぐるみ"],
+        "tags": [(r"総合栄養食", "総合栄養食"), (r"1[15]歳|シニア", "シニア用"), (r"子猫|仔猫", "子猫用")],
+        "tips": ["「総合栄養食」と書かれたもの以外は、おやつ（間食）。主食の代わりにはしない",
+                 "1日に与える本数の目安は商品の表示で確認し、そのぶん主食を減らす",
+                 "大入りは1本あたりが安いが、好みの味が混ざっているかと賞味期限を確認してから選ぶ"],
+    },
+    {
         "slug": "cat-food-dry",
         "title": "キャットフード ドライ 100gあたり単価ランキング",
         "keyword": "キャットフード ドライ",
@@ -1661,6 +1708,64 @@ def price_mismatch(name, price):
     return bool(ms) and all(price < m * 0.8 for m in ms)
 
 
+NEST_MULT = r"袋|セット|個|コ|箱|ケース|パック|P|缶|点|本|種類|種"
+
+
+def parse_nested(name, unit, size=None, size_range=None, prefer=None, lo=1, hi=99999):
+    """「5食パック(200g×5食)×8袋」「80錠(4種類×20錠)」「20本入×6セット」のような入れ子の数を合計にする。
+    unit: 数える語。prefer: あればこちらの数だけを使う（入浴剤の「30回分」）。size: 1つの重さ（グラム）を掛けるジャンル。
+    返り値 (合計, 1つの重さ, 個数)。数え方が1通りに決まらなければ None"""
+    s = strip_limits(name).translate(ZEN).replace(",", "")
+    if re.search(r"選べる|選択|\d\s*\S{0,2}\s*(?:[~～〜/・]|or)\s*\d+\s*(?:%s|袋|個|箱|セット)" % "|".join(x for x in (unit, prefer) if x), s) or is_variant_list(s):
+        return None
+    per = None
+    if size:
+        ss = {float(x) for x in re.findall(size, s)}
+        if len(ss) != 1 or not size_range[0] <= min(ss) <= size_range[1]:
+            return None
+        per = ss.pop()
+    if prefer and re.search(rf"\d\s*(?:{prefer})", s):
+        unit = prefer
+    elif prefer and "重炭酸" in s:  # 1回に2〜3錠使う
+        return None
+    inner = {int(x) for x in re.findall(rf"(?<![\d.])(\d{{1,4}})\s*(?:{unit})(?!\s*あたり)", s)} - {1}
+    rest = re.sub(rf"(?<![\d.])\d{{1,4}}\s*(?:{unit})", " # ", s)
+    if size:  # 「200g×36パック」: 重さのすぐ後ろは中身の数
+        for x in re.findall(rf"g\s*[x*]\s*(\d{{1,3}})\s*(?:{NEST_MULT})?", rest):
+            inner.add(int(x))
+        rest = re.sub(rf"g\s*[x*]\s*\d{{1,3}}\s*(?:{NEST_MULT})?", " # ", rest)
+    mult = {int(x) for x in re.findall(rf"(?<![\d.])(\d{{1,3}})\s*(?:{NEST_MULT})(?![a-zA-Z])", rest)}
+    mult |= {int(x) for x in re.findall(r"[x*]\s*(\d{1,3})(?![\d.]|\s*(?:g|kg|ml|L|cm|mm))", rest)}
+    mult -= {1}
+    kinds = {int(x) for x in re.findall(r"(?<![\d.])(\d{1,3})\s*(?:種類|種)", rest)}
+    if not inner:
+        if not size or len(mult) != 1:
+            return None
+        inner, mult = mult, set()
+    if len(inner) == 1:
+        n = min(inner)
+        # 「3種 60錠」の種類の数は掛けない。同じ数の言い換え（24食 24パック）も掛けない
+        k = mult - kinds - {n}
+        if kinds and re.search(rf"(?:種類|種)\s*(?:の\S{{1,3}})?\s*[x*]\s*(?:各)?\s*#|#\s*入?\s*[x*]\s*\d+\s*種", rest):
+            k |= kinds
+        if len(k) > 1:
+            return None
+        n *= min(k) if k else 1
+    elif len(inner) == 2 and max(inner) / min(inner) in mult:
+        n = max(inner)
+        # 「80錠（4種類×各20錠）×2箱」: 内訳の説明に使わなかった数が1つ残れば、それは外側の数
+        k = mult - kinds - {max(inner) / min(inner), min(inner), max(inner)}
+        # 「【80食】5食×16袋 80個 2ケース」は80が合計（2ケースは内訳）なので掛けない
+        if k and max(inner) not in mult and not re.search(r"合計|総計|計\s*#", rest):
+            if len(k) > 1 or not re.search(rf"[x*]\s*{min(k)}(?!\d)|(?<!\d){min(k)}\s*\S{{1,3}}セット", rest):
+                return None  # 「2ケース」とだけあり、合計に含むのか別なのか決められない
+            n *= min(k)
+    else:
+        return None
+    total = n * (per or 1)
+    return (total, per, n) if lo <= total <= hi else None
+
+
 def rank(items, cat):
     rows = []
     for it in items:
@@ -1696,6 +1801,11 @@ def rank(items, cat):
                 note += "・新品"  # 楽天ブックスは新品のみ
             if n and n < cat.get("min_vol", 0):
                 continue
+        elif cat.get("nested"):
+            _ne = parse_nested(it["itemName"], lo=cat["range"][0], hi=cat["range"][1], **cat["nested"])
+            n = _ne[0] if _ne else None
+            if _ne and _ne[1]:
+                note = f"{_ne[1]:g}g×{_ne[2]}食"
         elif cat.get("parser"):  # 「ロール数×長さ」のように2つの数字を掛けるジャンル
             n = parse_product(strip_limits(it["itemName"]), **cat["parser"])
         else:
@@ -1843,7 +1953,10 @@ RELATED = {
     "sonicare-brush-head": ["toothpaste", "oralb-brush-head"],
     "oralb-brush-head": ["toothpaste", "sonicare-brush-head"],
     "dog-food-dry": ["pet-sheet", "pet-sheet-wide", "cat-food-dry"],
-    "cat-food-dry": ["cat-litter", "pet-sheet", "dog-food-dry"],
+    "cat-food-dry": ["cat-churu", "cat-litter", "pet-sheet", "dog-food-dry"],
+    "cat-churu": ["cat-food-dry", "cat-litter", "pet-sheet"],
+    "pack-rice": ["rice", "furusato-rice", "water-2l"],
+    "bath-salt": ["body-soap-refill", "shampoo-refill", "kairo"],
     "pet-sheet": ["pet-sheet-wide", "dog-food-dry", "cat-litter", "furusato-pet-sheet"],
     "pet-sheet-wide": ["pet-sheet", "dog-food-dry", "cat-litter", "furusato-pet-sheet-wide"],
     "cat-litter": ["cat-food-dry", "pet-sheet", "pet-sheet-wide"],
@@ -2000,6 +2113,7 @@ SOLO = {
     "liquid-laundry-refill": (2500, "2.5kg以下"), "softener-refill": (2000, "2L以下"), "oxygen-bleach": (1500, "1.5kg以下"),
     "dish-soap-refill": (1000, "1L以下"), "hand-soap-refill": (1000, "1L以下"), "body-soap-refill": (1200, "1.2L以下"),
     "shampoo-refill": (1000, "1L以下"), "toothpaste": (300, "300g以下（約3本）"),
+    "pack-rice": (5000, "5kg以下（約24食）"), "bath-salt": (30, "30回分以下"), "cat-churu": (40, "40本以下"),
     "rice": (5, "5kg以下"), "water-2l": (12, "12本以下"), "sparkling-water-500ml": (24, "24本以下"), "tea-500ml": (24, "24本以下"),
     "soy-sauce": (1000, "1L以下"), "canola-oil": (1000, "1kg以下"), "coffee-beans": (1000, "1kg以下"),
     "protein": (1000, "1kg以下"), "protein-soy": (1000, "1kg以下"),
@@ -2829,11 +2943,11 @@ GROUPS = [
     ("baby", "ベビー・衛生用品", ["diaper-pants-m", "diaper-pants-l", "diaper-pants-big", "diaper-tape-nb", "diaper-tape-s",
                                  "diaper-pants-xbig", "diaper-tape-m", "baby-formula", "liquid-milk", "baby-wipes",
                                  "sanitary-napkin", "sanitary-napkin-night"]),
-    ("care", "バス・ケア", ["hand-soap-refill", "body-soap-refill", "shampoo-refill", "toothpaste",
+    ("care", "バス・ケア", ["hand-soap-refill", "body-soap-refill", "shampoo-refill", "bath-salt", "toothpaste",
                          "sonicare-brush-head", "oralb-brush-head"]),
-    ("pet", "ペット", ["dog-food-dry", "cat-food-dry", "pet-sheet", "pet-sheet-wide", "cat-litter"]),
+    ("pet", "ペット", ["dog-food-dry", "cat-food-dry", "pet-sheet", "pet-sheet-wide", "cat-litter", "cat-churu"]),
     ("skincare", "スキンケア（運営者が使っている物）", ["curel-milk", "kiso-gg", "obagi-x-lotion", "cosrx-bha"]),
-    ("food", "食品・飲料", ["rice", "coffee-beans", "stick-latte", "protein", "protein-soy", "water-2l", "sparkling-water-500ml", "tea-500ml", "soy-sauce", "canola-oil", "kani", "osechi"]),
+    ("food", "食品・飲料", ["rice", "pack-rice", "coffee-beans", "stick-latte", "protein", "protein-soy", "water-2l", "sparkling-water-500ml", "tea-500ml", "soy-sauce", "canola-oil", "kani", "osechi"]),
     ("eye", "コンタクトレンズ", ["contact-1day", "contact-2week"]),
     ("phone", "スマホ・通信", ["mobile-battery"]),
     ("furusato", "ふるさと納税", ["furusato-toilet-paper-double", "furusato-tissue", "furusato-rice", "furusato-water-2l",

@@ -254,6 +254,29 @@ if __name__ == "__main__":
         if _g != _e:
             bad.append((_n, _g, _e))
     CASES = CASES + [None] * 5
+    # 入れ子の数（2026-12-15 パックご飯・入浴剤・ちゅ〜る）
+    for _s, _n, _e in [
+            ("pack-rice", "サトウのごはん 銀シャリ 5食パック (200g×5食)×8袋入 サトウ食品", 8000),
+            ("pack-rice", "【80食】サトウのごはん 5食パック 200g 5食×16袋 80個 2ケース", 16000),
+            ("pack-rice", "ふんわりごはん 計24食分 (200g ×3食パック ×8セット)", 4800),
+            ("pack-rice", "低温製法米のおいしいごはん(10食入×4袋セット( 1食180g))", 7200),
+            ("pack-rice", "パックご飯 【40食/48食セット】 180g アイリスオーヤマ", None),
+            ("pack-rice", "米 パックご飯 200g ×10食 30食 40食 80食 ご飯パック", None),
+            ("pack-rice", "パックご飯 120g 150g 180g 24食セット", None),
+            ("bath-salt", "花王 バブ 入浴剤 4種類の香り 炭酸 80錠（4種類x20錠）", 80),
+            ("bath-salt", "バブ クール 薬用入浴剤 80錠（4種類×各20錠）×2箱", 160),
+            ("bath-salt", "温泡 入浴剤 炭酸 こだわりゆず( 5錠×4種)", 20),
+            ("bath-salt", "美容入浴剤 重炭酸 2～30回分 入浴剤", None),
+            ("bath-salt", "重炭酸 入浴剤 90錠", None),
+            ("cat-churu", "チャオ ちゅ〜る まぐろバラエティ(20本入×6セット(1本14g))", 120),
+            ("cat-churu", "チャオ ちゅ〜る いなば (14g×4本)×48個", 192),
+            ("cat-churu", "猫 ちゅーる 4本入り 選べる 7袋 セット", None)]:
+        _c = build.CATEGORIES_BY_SLUG[_s]
+        _r = build.parse_nested(_n, lo=_c["range"][0], hi=_c["range"][1], **_c["nested"])
+        _g = _r[0] if _r else None
+        if _g != _e:
+            bad.append((_n, _g, _e))
+    CASES = CASES + [None] * 15
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
