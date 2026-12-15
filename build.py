@@ -2145,7 +2145,7 @@ def best_row(rows):
         return None
     home = [r for r in rows if not r.get("biz")] or rows  # 一斗缶・18Lコック付などの業務用サイズは「最安」に出さない
     free = next((r for r in home if r["free_ship"]), None)
-    if free is None or free["unit_price"] > median_unit(home):
+    if free is None or free["unit_price"] > median_unit(rows):  # ページに出す相場と同じ値（業務用も含む）で判定
         return home[0]
     return free
 
