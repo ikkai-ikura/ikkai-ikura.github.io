@@ -2015,9 +2015,36 @@ SOLO_KW = {
     "dish-soap-refill": ["食器用洗剤 詰め替え 1L"], "kitchen-paper": ["キッチンペーパー 4ロール"],
     "coffee-beans": ["コーヒー豆 500g"], "protein": ["ホエイプロテイン 1kg"], "mask": ["不織布マスク 50枚"],
 }
-for _sl, _kw in SOLO_KW.items():
-    if _sl in CATEGORIES_BY_SLUG:
-        CATEGORIES_BY_SLUG[_sl]["keywords"] = CATEGORIES_BY_SLUG[_sl].get("keywords", []) + _kw
+# 検索候補（Googleサジェスト）に出るブランド名・容量の言い方（2026-12-15 月次需要調査）
+# デオトイレ等のシステムトイレ用チップは cat-litter の ng に当たるので入れない
+DEMAND_KW = {
+    "mask": ["シシベラ マスク", "フィッティ マスク 不織布"],
+    "cat-litter": ["ライオン ニオイをとる砂", "猫砂 おから", "猫砂 鉱物"],
+    "pet-sheet": ["ペットシーツ レギュラー 1200枚", "デオシート レギュラー", "ユニチャーム ペットシーツ レギュラー"],
+    "sonicare-brush-head": ["ソニッケアー 替えブラシ 純正", "ソニッケアー 替えブラシ 互換"],
+    "oralb-brush-head": ["オーラルB io 替えブラシ", "オーラルB 替えブラシ 互換"],
+    "coffee-beans": ["コーヒー豆 1kg", "コーヒー豆 2kg"],
+    "water-2l": ["ミネラルウォーター 2L 6本 送料無料", "天然水 2L 12本"],
+    "protein-soy": ["バルクス ソイプロテイン", "グロング ソイプロテイン"],
+    "hand-soap-refill": ["ミヨシ 泡ハンドソープ 詰め替え"],
+    "body-soap-refill": ["ニベア ボディウォッシュ 詰め替え", "メンズビオレ ボディウォッシュ 詰め替え", "キュレル ボディウォッシュ 詰め替え"],
+    "softener-refill": ["ランドリン 詰め替え", "さらさ 柔軟剤 詰め替え", "ラボン 柔軟剤 詰め替え"],
+    "shampoo-refill": ["ひまわり シャンプー 詰め替え", "ダイアン シャンプー 詰め替え", "コラージュフルフル シャンプー 詰め替え"],
+    "toothpaste": ["チェックアップ 歯磨き粉", "ノニオ ハミガキ"],
+    "cat-food-dry": ["コンボ キャット ドライ", "懐石 キャットフード ドライ"],
+    "dog-food-dry": ["アカナ ドッグフード", "オリジン ドッグフード"],
+    "kitchen-paper": ["キッチンペーパー 3倍巻き", "ネピア キッチンタオル"],
+    "tissue": ["クリネックス ティッシュ", "エルモア ティッシュ"],
+    "baby-wipes": ["アカチャンホンポ おしりふき", "dacco おしりふき"],
+    "kairo": ["アイリスオーヤマ 貼るカイロ", "桐灰 貼る カイロ"],
+}
+for _src in (SOLO_KW, DEMAND_KW):
+    for _sl, _kw in _src.items():
+        if _sl in CATEGORIES_BY_SLUG:
+            _c = CATEGORIES_BY_SLUG[_sl]
+            # keywords が空のジャンルは元の検索語も残す（以前は mask/coffee-beans で元の語が検索されていなかった）
+            _base = _c.get("keywords") or [_c["keyword"]]
+            _c["keywords"] = _base + [k for k in _kw if k not in _base]
 
 
 def solo_row(rows, cat=None):
