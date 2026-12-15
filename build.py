@@ -745,7 +745,7 @@ CATEGORIES = [
                      "NEWクレラップ 30cm 50m", "サランラップ 30cm 50m 10本", "ラップ 30cm まとめ買い", "ダイアラップ 30cm", "リケンラップ 30cm"],
         "unit": "10m", "base": "m", "per": 10, "per_text": "10mあたり",
         "parser": {"size": r"(\d{2,3})\s*m(?![ml])", "pack": r"本|個|箱", "lo": 20, "hi": 20000, "single": True},
-        "biz": True, "biz_re": r"業務用|(?<!\d)(?:[3-9]\d{2}|\d{4})\s*[mM](?![a-zA-Z])",  # 業務用・1本300m以上は「最安」に出さない
+        "biz": True, "biz_re": r"業務用|(?<!\d)(?:[3-9]\d{2}|\d{4})\s*[mM](?![a-zA-Z])|(?<!\d)(?:[2-9]\d|\d{3})\s*本",  # 業務用・1本300m以上・20本以上のケースは「最安」に出さない
         "min_reviews": 3, "must": ["30cm", "30センチ"],
         "ng": ["ホルダー", "ケース", "カッター", "ボックス", "シリコン", "ストレッチフィルム", "梱包", "22cm", "15cm"],
     },
@@ -3367,8 +3367,8 @@ def main():
             h = [p for p in history.get(cat["slug"], []) if p[0] != today]
             _b = best_row(rows)
             # 2026-12-16 だけ: 隠れていた送料無料の最安を戻したジャンルは、過去の記録（高いほうの値）とつなげると
-            # 「値下がり」に見えてしまうので、推移を今日から記録し直す（過去の記録の範囲に入っているなら残す）
-            if today == "2026-12-16" and _b.get("rescued") and h and _b["unit_price"] < min(p[1] for p in h) * 0.97:
+            # 「値下がり」に見えてしまうので、推移を今日から記録し直す（前日の記録とほぼ同じ値なら残す）
+            if today == "2026-12-16" and _b.get("rescued") and h and abs(_b["unit_price"] / h[-1][1] - 1) > 0.03:
                 h = []
             history[cat["slug"]] = (h + [[today, round(best_row(rows)["unit_price"], 2)]])[-90:]
         (OUT / f"{cat['slug']}.html").write_text(render(cat, rows, updated, history.get(cat["slug"], [])),
