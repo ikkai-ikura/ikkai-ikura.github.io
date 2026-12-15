@@ -2496,7 +2496,7 @@ def render(cat, rows, updated, hist=None):
                                 for i in promo["items"]) + "</section>")
 
     # 結論ボックス
-    hero = ""
+    hero = fixbar = ""
     if rows:
         avg = median_unit(rows)
         best = best_row(rows)
@@ -2509,6 +2509,8 @@ def render(cat, rows, updated, hist=None):
 <span class=pu><b>{yen(r['unit_price'])}円</b>/{e(unit)}</span>
 <span class=pm>{(e(r['note']) + '・') if r.get('note') else ''}{r['price']:,}円・{r['count']:,.0f}{e(base)}・★{r['rating']:.2f}（{r['reviews']:,}件）{'・送料無料' if r['free_ship'] else ''}</span>
 <span class=btn>楽天で見る</span></a>""" for label, r in pick_rows(rows, cat))
+        fixbar = (f"""<div class=fixbar id=fixbar hidden><span><small>{'寄付額あたりで最多' if cat.get('furusato') else '送料込みで最安' if best['free_ship'] else '今日の最安（送料別）'}</small><b>{yen(best['unit_price'])}円</b>/{e(unit)}</span>"""
+                  f"""<a class=go href="{e(best['url'])}" rel="sponsored noopener" target=_blank>この商品を楽天で見る</a></div>""")
         vt = variant_table(cat, rows)
         vmin = min((x[2]["unit_price"] for x in vt), default=0)
         vtitle = (vt[0][0] + "の入り数ごとの最安") if vt and all(ws for _, ws in cat["variants"]) and len({x[0] for x in vt}) == 1 else "種類・入り数ごとの最安"
@@ -2517,8 +2519,8 @@ def render(cat, rows, updated, hist=None):
                            f"<td>{r['price']:,}円{'・送料無料' if r['free_ship'] else ''}</td>"
                            f"<td><a href='{e(r['url'])}' rel='sponsored noopener' target=_blank>楽天で見る</a></td></tr>" for lb, k, r in vt)
                  + "</table></div></div>") if vt else ""
-        hero = (f"<section class=hero><h2>結論：{e(short(cat))}はこれが安い</h2>{saving}{trend_html(hist or [], unit)}"
-                f"<div class=picks>{cards}</div>{vhtml}</section>")
+        hero = (f"<section class=hero><h2>結論：{e(short(cat))}はこれが安い</h2>{saving}"
+                f"<div class=picks>{cards}</div>{trend_html(hist or [], unit)}{vhtml}</section>")
     insights = data_insights(cat, rows, hist or [])
     tips_html = (f"<section class=tips><h2>データで見る{e(short(cat))}</h2><ul>" + "".join(f"<li>{e(t)}</li>" for t in insights)
                  + "</ul></section>" if insights else "") + size_table(cat, rows) + tips_html
@@ -2593,7 +2595,7 @@ def render(cat, rows, updated, hist=None):
     nav = (("<nav class=oth><h2>この商品が入っているまとめ・特集</h2>"
             + "".join(f'<a href="{f["slug"]}.html">{e(f["title"])}</a>' for f in feats) + "</nav>" if feats else "")
            + ("<nav class=oth><h2>同じカテゴリのジャンル</h2>" + "".join(map(chip, same)) + "</nav>" if same else "")
-           + "<nav class=oth><h2>人気のジャンル</h2>" + "".join(map(chip, rest)) + '<a href="./#baby">すべてのジャンル →</a></nav>'
+           + "<nav class=oth><h2>人気のジャンル</h2>" + "".join(map(chip, rest)) + '<a href="./#all">すべてのジャンル →</a></nav>'
            + '<p class=pr><a href="./">トップへ戻る</a> ・ <a href="calc.html">単価計算ツール</a> ・ <a href="about.html">このサイトについて</a></p>')
     return f"""<!doctype html><html lang=ja><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
@@ -2653,29 +2655,37 @@ small{{display:block;color:var(--mut);font-size:.72rem}}
 .tips h3{{font-size:.95rem;margin:1em 0 .2em}} .tips h3:first-of-type{{margin-top:0}} .tips p{{margin:0;font-size:.92rem}}
 .pi{{display:grid;gap:2px;padding:8px 0;border-top:1px dashed var(--line)}} .pi span{{color:var(--mut);font-size:.85rem}} .pi a{{color:var(--acc);font-weight:600}}
 .rel{{margin:14px 0 4px}} .rel h2{{font-size:1rem;margin:0 0 6px}} .rel a{{padding:7px 12px}} .oth{{margin-top:20px}} .oth a{{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:inherit;text-decoration:none;font-size:.85rem;background:var(--card)}}
-.none{{color:var(--mut)}}
+.none{{color:var(--mut)}} [hidden]{{display:none!important}}
+.picks .pick:first-child .btn{{display:block;grid-column:1/-1;text-align:center;font-size:1rem;padding:9px;margin-top:6px}} .hero .trend{{margin:12px 0 0}}
+.morebtn{{display:block;width:100%;margin:10px 0 0;padding:12px;font:inherit;font-weight:700;border:1px solid var(--acc);border-radius:10px;background:var(--card);color:var(--acc);cursor:pointer}}
+.fixbar{{display:none}}
+@media(max-width:700px){{main{{padding:8px 16px 84px}} .bc{{margin:0}} h1{{font-size:1.15rem}} .hero{{padding:12px;margin:8px 0 12px}} .hero h2{{display:none}} .save{{margin:0 0 6px;font-size:.82rem}}
+.fixbar{{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px rgba(0,0,0,.12)}}
+.fixbar span{{font-size:.8rem;color:var(--mut);min-width:0}} .fixbar b{{font-size:1.2rem;color:var(--acc)}} .fixbar .go{{flex:none;font-size:.95rem;padding:10px 16px}}}}
 .hubl{{margin:6px 0;font-size:.9rem}} .hubl a{{color:var(--ok);font-weight:600}}
 .tldr{{background:var(--card);border-left:4px solid var(--acc);border-radius:8px;padding:8px 12px;margin:8px 0}}
 a:focus-visible,button:focus-visible,input:focus-visible{{outline:2px solid var(--acc);outline-offset:2px}}
 </style></head><body><main>
-<p class=pr>PR：このページは楽天アフィリエイトを利用しています</p>
-<p class=bc><a href="./">TANKA</a> › {e(cat['title'])}</p>
+<p class="pr bc"><a href="./">TANKA</a> › PR：楽天アフィリエイトを利用しています</p>
 <h1>{e(cat['title'])}</h1>
+{hero}
 {tldr_html(cat, rows, updated, hist or [])}
 {f'<p class=hubl>ほかの種類・サイズとまとめて比べる → <a href="{HUB_OF[cat["slug"]]["slug"]}.html">{e(HUB_OF[cat["slug"]]["title"])}</a></p>' if cat["slug"] in HUB_OF else ""}
 <p class=lead>{per_text}の価格で比較・最終更新 {updated}（<a href="about.html#method">計算方法</a>）</p>
-{hero}
 {related_html(cat)}
 <section><h2>全商品ランキング（{len(rows)}商品）</h2>{controls}<ol class=list id=list>{items}</ol>
+<button type=button class=morebtn id=more hidden></button>
 <p class=none id=none hidden>条件に合う商品がありません。</p></section>
 {tips_html}
 {faq_html}
 <p class=pr>内容量は商品名から自動で読み取っています。読み違いを見つけたら<a href="https://docs.google.com/forms/d/e/1FAIpQLSfBVVJ6Xf8ITCX5A0yD8tgEKXCrrFu7GIhalRzAjiYh2lXFtg/viewform" rel="noopener" target=_blank>お知らせください</a>。</p>
 {nav}
 </main>
+{fixbar}
 <script>
 (function(){{
-  var list=document.getElementById('list'), rows=[].slice.call(list.children), key='u', fs=document.getElementById('fs'), so=document.getElementById('solo'), SOLO={SOLO.get(cat["slug"], (0,))[0]};
+  var list=document.getElementById('list'), rows=[].slice.call(list.children), key='u', fs=document.getElementById('fs'), so=document.getElementById('solo'), SOLO={SOLO.get(cat["slug"], (0,))[0]}, LIM=10, more=document.getElementById('more');
+  if(rows.length<=LIM+2) LIM=1e9;  // 残りが2件以下なら畳まない
   function apply(){{
     var s=rows.slice().sort(function(a,b){{
       if(key==='u') return a.dataset.u-b.dataset.u;
@@ -2685,9 +2695,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{{outline:2px solid var(
       return b.dataset.n-a.dataset.n;
     }}), shown=0;
     var fil=fs.checked||(so&&so.checked);
-    s.forEach(function(r){{ var ok=(!fs.checked||r.dataset.f==='1')&&(!so||!so.checked||+r.dataset.c<=SOLO); r.hidden=!ok; if(ok){{shown++; r.querySelector('.rk').textContent=shown; r.querySelector('.rk').className='rk'+(key==='u'&&!fil&&shown<=3?' m'+shown:'');}} list.appendChild(r); }});
+    s.forEach(function(r){{ var ok=(!fs.checked||r.dataset.f==='1')&&(!so||!so.checked||+r.dataset.c<=SOLO); if(ok)shown++; r.hidden=!ok||shown>LIM; if(ok){{ r.querySelector('.rk').textContent=shown; r.querySelector('.rk').className='rk'+(key==='u'&&!fil&&shown<=3?' m'+shown:'');}} list.appendChild(r); }});
     document.getElementById('none').hidden=shown>0;
+    more.hidden=shown<=LIM; more.textContent='残り'+(shown-LIM)+'商品を見る';
   }}
+  more.addEventListener('click',function(){{LIM=1e9; apply(); if(window.gtag) gtag('event','list_more');}});
+  // 画面下の固定ボタン: 上の1位カードが見えている間は出さない（同じものが2つ並ばないように）
+  var bar=document.getElementById('fixbar'), top1=document.querySelector('.picks .pick');
+  if(bar&&top1&&'IntersectionObserver' in window) new IntersectionObserver(function(es){{bar.hidden=es[es.length-1].isIntersecting;}}).observe(top1);
   [].forEach.call(document.querySelectorAll('.ctl button'),function(b){{
     b.addEventListener('click',function(){{ key=b.dataset.s; [].forEach.call(document.querySelectorAll('.ctl button'),function(x){{x.setAttribute('aria-pressed',x===b)}}); apply(); }});
   }});
@@ -2707,7 +2722,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{{outline:2px solid var(
     apply();
   }}
   var saved=0; try{{saved=+localStorage.getItem('tanka_spu')||0}}catch(e){{}}
-  if(saved){{sel.value=saved; spu(saved,true);}}
+  if(saved){{sel.value=saved; spu(saved,true);}} else apply();
   sel.addEventListener('change',function(){{var v=+sel.value; try{{localStorage.setItem('tanka_spu',v)}}catch(e){{}} spu(v,false);
     if(window.gtag) gtag('event','set_spu',{{value:v}});}});
 }})();
@@ -2893,7 +2908,8 @@ GA_TAG = f"""<script async src="https://www.googletagmanager.com/gtag/js?id={GA_
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');
 document.addEventListener('click',function(e){{var a=e.target.closest&&e.target.closest('a[rel~="sponsored"]');if(!a)return;
 var box=a.closest('.row,.pick,.deal,.pi')||a;gtag('event','affiliate_click',{{page_path:location.pathname,
-item_label:(box.innerText||'').replace(/\\s+/g,' ').slice(0,90),link_domain:a.hostname}});}});</script>"""
+item_label:(box.innerText||'').replace(/\\s+/g,' ').slice(0,90),link_domain:a.hostname}});
+gtag('event','click_'+(a.closest('.fixbar')?'fixbar':a.closest('.hot')?'tophot':a.closest('.pick')?'pick':a.closest('.row')?'list':a.closest('.vt')?'table':'other'));}});</script>"""
 
 
 FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#bf0000"/>'
@@ -3000,8 +3016,8 @@ def furusato_banner(updated):
                                    ("furusato-rice", "お米"), ("furusato-toilet-paper-double", "トイレットペーパー"),
                                    ("furusato-tissue", "ティッシュ"), ("furusato-water-2l", "水")])
     return ("<aside class=furu style='background:#b4462b;color:#fff;border-radius:10px;padding:.7em 1em;margin:.6em 0;line-height:1.6'>"
-            f"<b>ふるさと納税は12/31の寄付まで（{when}）</b>　年末は発送が遅れやすいので早めに。"
-            "<a href='tokushu-furusato.html' style='color:#fff;font-weight:bold;text-decoration:underline'>食品・日用品の返礼品を寄付額あたりで比べる →</a>"
+            f"<b>ふるさと納税は12/31の寄付まで（{when}）</b>　"
+            "<a href='tokushu-furusato.html' style='color:#fff;font-weight:bold;text-decoration:underline;white-space:nowrap'>返礼品を比べる →</a>"
             f"<br><small>{links}</small></aside>")
 
 
@@ -3063,6 +3079,18 @@ def render_index(summary, updated, drops=None, history=None):
                            if summary[c['slug']].get('url') else "") + "</div>"
                         for i, c in enumerate(deals, 1))
     n_items = sum(s.get("count", 0) for s in summary.values())
+    # 今の売れ筋: この45日でTANKAから実際に買われたジャンル（sold.json）を件数→新しさの順に6つ（2026-12-15 本人了承）
+    _since = (datetime.strptime(updated[:10], "%Y-%m-%d") - timedelta(days=45)).strftime("%Y-%m-%d")
+    _sold = {sl: [d for d in ds if d >= _since] for sl, ds in SOLD.items()
+             if sl in by_slug and not by_slug[sl].get("manga") and (summary.get(sl) or {}).get("count", 0) >= MIN_INDEX}
+    if updated[5:7] not in ("10", "11", "12"):  # ふるさと納税は控除の締め切りが近い時期だけ先頭に出す
+        _sold = {sl: ds for sl, ds in _sold.items() if not by_slug[sl].get("furusato")}
+    hot = [by_slug[sl] for sl, ds in sorted(_sold.items(), key=lambda x: (len(x[1]), max(x[1], default="")), reverse=True) if ds][:6]
+    hot_html = ("<section class='today hot' id=hot><h2>今の売れ筋<small>最近TANKAから実際に買われたジャンル</small></h2><div class=deals>" + "".join(
+        f"""<div class=deal><a class=dlk href='{c['slug']}.html'><img src='{e(summary[c['slug']].get('img', ''))}' alt=''>
+<span class=dn>{e(short(c))}</span><span class=dp><b class=up data-d='{0 if summary[c['slug']]['unit_price'] >= 100 else 1}' data-u='{summary[c['slug']]['unit_price']:.4f}' data-pt='{summary[c['slug']].get('pt', 1)}'>{format(summary[c['slug']]['unit_price'], ',.0f' if summary[c['slug']]['unit_price'] >= 100 else '.1f')}円</b>/{e(c['unit'])}</span></a>"""
+        + (f"<a class=dgo href='{e(summary[c['slug']]['url'])}' rel='sponsored noopener' target=_blank>楽天で見る</a>" if summary[c['slug']].get('url') else "") + "</div>"
+        for c in hot) + "</div></section>") if len(hot) >= 3 else ""
     # 今日値下がりした商品: 値下がり率と1件あたりの報酬の両方で選ぶ（同じジャンルは2件まで）
     # 日用品を優先し、漫画（中古セットの出品入れ替えで値下がりが出やすい）は合わせて2件まで
     picked, per_cat, manga_n = [], {}, 0
@@ -3096,16 +3124,16 @@ def render_index(summary, updated, drops=None, history=None):
             sim = (f"<a class=card href='sim.html' data-k='格安sim 携帯 スマホ 料金 ギガ iijmio mineo 楽天モバイル linemo ahamo uq jcom nuro libmo excite povo 日本通信 ワイモバイル'>"
                    f"<span class=noimg></span><div><h3>格安SIM 1GBあたり料金比較</h3><p class=b>使う量を選ぶだけ</p>"
                    f"<p class=s>格安SIM・サブブランド{len(SIM_PLANS)}社の公式料金で比較</p></div></a>")
-            return f"<section class=grp id='{gid}'><h2>{e(label)}</h2><div class=grid>" + sim + "".join(map(card, cs)) + "</div></section>"
+            return f"<details class=grp id='{gid}'><summary><h2>{e(label)}<small>{len(cs) + 1}</small></h2></summary><div class=grid>" + sim + "".join(map(card, cs)) + "</div></details>"
         if gid != "manga":
             hubs = [h for h in HUBS if any(sl in sls for sl, _ in h["items"])]
-            return (f"<section class=grp id='{gid}'><h2>{e(label)}</h2><div class=grid>" + "".join(map(hub_card, hubs))
-                    + "".join(map(card, cs)) + "</div></section>")
+            return (f"<details class=grp id='{gid}'><summary><h2>{e(label)}<small>{len(cs)}</small></h2></summary><div class=grid>" + "".join(map(hub_card, hubs))
+                    + "".join(map(card, cs)) + "</div></details>")
         first, rest = cs[:12], cs[12:]
         more = (f"<details class=more><summary>すべての作品を見る（{len(cs)}作品）</summary>"
                 f"<div class=tiles>{''.join(map(tile, rest))}</div></details>") if rest else ""
-        return (f"<section class=grp id='{gid}'><h2>{e(label)}<small>1冊あたりの最安</small></h2>"
-                f"<div class=tiles>{''.join(map(tile, first))}</div>{more}</section>")
+        return (f"<details class=grp id='{gid}'><summary><h2>{e(label)}<small>{len(cs)}</small></h2></summary>"
+                f"<div class=tiles>{''.join(map(tile, first))}</div>{more}</details>")
 
     sections = "".join(section(*g) for g in groups)
     site = site_url()
@@ -3170,13 +3198,33 @@ h2{{font-size:1.1rem;margin:0 0 10px}}
 .tile{{display:grid;gap:2px;padding:8px 10px}} .tile h3{{font-size:.85rem;line-height:1.3}} .tile span{{font-size:.75rem;color:var(--mut)}} .tile b{{color:var(--acc);font-size:.95rem}}
 .more{{margin-top:8px}} .more summary{{cursor:pointer;color:var(--acc);font-weight:600;padding:6px 0}} .more .tiles{{margin-top:6px}}
 @media(max-width:480px){{.tiles{{grid-template-columns:repeat(2,minmax(0,1fr))}}}}
+[hidden]{{display:none!important}} .allh{{margin:26px 0 8px;scroll-margin-top:120px}}
+details.grp{{margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px}} details.grp[open]{{padding-bottom:12px}}
+details.grp>summary{{cursor:pointer;padding:12px 0}} details.grp>summary h2{{display:inline;margin:0;font-size:1rem}} .grp .card{{background:var(--bg)}}
+.how p,.how .feat,.how .spu,.how .tools,.how .stats{{margin:0 0 12px}} .how li::before{{flex:none}} .how .feat li{{display:block}} .how .feat li::before{{content:none}}
+.how .feat{{display:grid;counter-reset:none}}
+@media(max-width:600px){{.top{{padding:8px 0}} .hero{{padding:12px 14px;gap:6px;border-radius:14px}} .hero h1{{font-size:1.25rem}} .hero p{{font-size:.85rem}} .bar{{margin-top:6px;padding:8px 0}}
+.today,.tokushu{{margin-top:14px!important}} .hot .deals{{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}} .hot .deal{{padding:8px 4px;align-content:space-between}} .hot .deal img{{width:56px;height:56px}} .hot .dn{{font-size:.78rem}} .hot .dp{{white-space:nowrap;font-size:.72rem}} .hot .dp b{{font-size:1rem}}
+.today:not(.hot) .deals,.fcs{{display:flex!important;overflow-x:auto;scrollbar-width:thin}} .today:not(.hot) .deal{{flex:0 0 140px}} .fc{{flex:0 0 170px}}}}
 footer{{margin-top:28px;color:var(--mut);font-size:.8rem;display:grid;gap:4px}} footer a{{color:inherit}}
 a:focus-visible,input:focus-visible{{outline:2px solid var(--acc);outline-offset:2px}}
 </style></head><body><main>
 <div class=top><a class=logo href="./">TAN<i>KA</i></a><span class=pr>PR：楽天アフィリエイトを利用しています</span></div>
 {furusato_banner(updated)}
 <section class=hero>
-<h1><span>楽天のまとめ買い、</span><span><em>本当に得？</em></span><br><span>ポイント込みの</span><span>「1回あたり」で</span><span>比べよう</span></h1>
+<h1><span>楽天のまとめ買い、</span><span><em>本当に得？</em></span></h1>
+<p>価格を内容量で割り、1回・1枚・100gあたりの安い順に並べています。毎日更新。</p>
+</section>
+<div class=bar><input id=q type=search placeholder="さがす（例：洗剤、猫、トイレットペーパー、キュキュット、呪術廻戦）" aria-label="ジャンルをさがす" autocomplete=off>
+<nav class=chips aria-label="カテゴリ">{"<a href='#hot'>売れ筋</a>" if hot_html else ""}{"<a href='#drops'>値下がり</a>" if picked else ""}{"<a href='#today'>今が買い時</a>" if deal_html else ""}<a href='#tokushu'>特集</a><a href="calc.html">単価計算ツール</a>{chips}</nav></div>
+{hot_html}
+{drop_html}
+{feature_cards(int(updated[5:7])).replace("<div class=fcs>", "<div class=fcs>" + "".join(f"<a class=fc href='{p['slug']}.html'><span class=now>新</span><b>{e(p['short'])}</b><span>{e(p['title'])}</span></a>" for p in MONTHLY), 1)}
+{f"<section class=today id=today><h2>今が買い時のジャンル<small>最安の単価がこれまでの記録（最大30日）の中で安いもの</small></h2><div class=deals>{deal_html}</div></section>" if deal_html else ""}
+<h2 class=allh id=all>ジャンルから探す</h2>
+{sections}
+<p class=none id=none hidden>見つかりませんでした。別の言葉でさがしてみてください。</p>
+<section class=how><h2>TANKAの比べ方</h2>
 <p>大容量や○個セットは、総額だけでは割安か分かりません。おむつ・ミルク・ペットフードのように毎月買うものほど、選び方で年間の差が大きくなります。TANKAは楽天市場の商品を「価格 ÷ 内容量」で計算し、1回・1枚・100g・1冊あたりの安い順に並べています。</p>
 <ul class=feat><li><b>あなたのポイント込み</b>SPUの倍率を選ぶと、全ページが実質価格に</li>
 <li><b>送料込みの最安が先頭</b>送料別の安さにだまされない</li>
@@ -3185,15 +3233,7 @@ a:focus-visible,input:focus-visible{{outline:2px solid var(--acc);outline-offset
 <a href="https://event.rakuten.co.jp/campaign/point-up/everyday/point/" rel="noopener" target=_blank>自分の倍率を確認</a><span id=spumsg></span></div>
 <p class=tools><a href="report-matomegai.html">調査：まとめ買いは本当に安い？</a><a href="report-blackfriday-2026.html">調査：楽天セールで日用品は安くなる？</a><a href="calc.html">単価計算ツール</a><a href="sim.html">格安SIM料金比較</a></p>
 <div class=stats><span><b>{len(CATEGORIES)}</b> ジャンル</span><span><b>{n_items:,}</b> 商品を比較</span><span>毎日自動更新（最終更新 {updated[5:10].replace('-', '/')} {updated[11:]}）</span></div>
-</section>
-<div class=bar><input id=q type=search placeholder="さがす（例：洗剤、猫、トイレットペーパー、キュキュット、呪術廻戦）" aria-label="ジャンルをさがす" autocomplete=off>
-<nav class=chips aria-label="カテゴリ">{"<a href='#drops'>値下がり</a>" if picked else ""}{"<a href='#today'>今が買い時</a>" if deal_html else ""}<a href='#tokushu'>特集</a><a href="calc.html">単価計算ツール</a>{chips}</nav></div>
-{drop_html}
-{feature_cards(int(updated[5:7])).replace("<div class=fcs>", "<div class=fcs>" + "".join(f"<a class=fc href='{p['slug']}.html'><span class=now>新</span><b>{e(p['short'])}</b><span>{e(p['title'])}</span></a>" for p in MONTHLY), 1)}
-{f"<section class=today id=today><h2>今が買い時のジャンル<small>最安の単価がこれまでの記録（最大30日）の中で安いもの</small></h2><div class=deals>{deal_html}</div></section>" if deal_html else ""}
-{sections}
-<p class=none id=none hidden>見つかりませんでした。別の言葉でさがしてみてください。</p>
-<section class=how><h2>TANKAの比べ方</h2><ol>
+<ol>
 <li><b>楽天市場から毎朝取得</b><span>人気の商品の価格・レビュー数・評価を自動で集めます</span></li>
 <li><b>内容量で割って単価にする</b><span>「150個入×3袋」なども商品名から読み取って計算します</span></li>
 <li><b>同じ商品は最安だけ掲載</b><span>ショップ違い・袋数違いをまとめ、いちばん安い出品を表示します</span></li>
@@ -3209,10 +3249,14 @@ a:focus-visible,input:focus-visible{{outline:2px solid var(--acc);outline-offset
     var w=norm(q.value.trim()), hit=0;
     cards.forEach(function(c){{var ok=!w||norm(c.dataset.k+' '+c.textContent).indexOf(w)>=0; c.hidden=!ok; if(ok)hit++;}});
     [].forEach.call(document.querySelectorAll('.more'),function(d){{ if(w) d.open=true; }});
-    grps.forEach(function(g){{g.hidden=!g.querySelector('.card:not([hidden])');}});
-    [today,document.getElementById('tokushu')].forEach(function(x){{if(x)x.hidden=!!w}});
+    grps.forEach(function(g){{g.hidden=!g.querySelector('.card:not([hidden])'); g.open=!!w;}});
+    [today,document.getElementById('tokushu'),document.getElementById('hot'),document.getElementById('drops')].forEach(function(x){{if(x)x.hidden=!!w}});
     document.getElementById('none').hidden=hit>0;
   }});
+  // カテゴリのリンク（#pet など）で来たら、畳んだ一覧を開いてからそこへ
+  function openHash(){{var g=location.hash.length>1&&document.getElementById(location.hash.slice(1)); if(g&&g.tagName==='DETAILS'){{g.open=true; g.scrollIntoView();}}}}
+  window.addEventListener('hashchange',openHash); openHash();
+  [].forEach.call(document.querySelectorAll('.chips a[href^="#"]'),function(a){{a.addEventListener('click',function(){{setTimeout(openHash,0)}})}});
   // SPU: カテゴリページと同じ保存先。楽天のポイントは税抜価格に付くので 倍率/110 を差し引く
   var sel=document.getElementById('spu'), msg=document.getElementById('spumsg'), ups=[].slice.call(document.querySelectorAll('.up'));
   function spu(v){{
