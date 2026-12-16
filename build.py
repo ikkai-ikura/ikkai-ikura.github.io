@@ -2360,6 +2360,9 @@ def faq_items(cat, rows, updated):
         qa.insert(1, (f"寄付1万円で{name.replace('ふるさと納税 ', '')}はどれくらいもらえる？",
                       f"このページでいちばんコスパのいい返礼品なら、寄付1万円あたり約{10000 / best['unit_price'] * per:,.0f}{base}です。"
                       f"掲載している返礼品の中央値では約{10000 / median_unit(rows) * per:,.0f}{base}です。"))
+        qa.append(("返礼品が届くのが年明けでも、今年の控除の対象になる？",
+                   "なります。控除の年は返礼品が届いた日ではなく、寄付の支払い（決済）が終わった日で決まります。12月31日までに支払いが終わっていれば、届くのが翌年でもその年の分です。"
+                   "ワンストップ特例を使う場合は、申請書が翌年1月10日までに寄付先の自治体へ届くように送ります。"))
         qa.append(("ふるさと納税はいつまでに寄付すればいい？",
                    "その年の控除の対象になるのは、12月31日までに決済が終わった寄付です。年末は返礼品の発送が遅れやすく、楽天市場でもカードの決済完了まで時間がかかることがあるので、早めの寄付が安心です。"
                    "控除の上限額は年収や家族構成で変わるので、楽天ふるさと納税のシミュレーターなどで確認してください。"))
@@ -2426,7 +2429,10 @@ def tldr_html(cat, rows, updated, hist=None):
         head = f"{day}時点、楽天で{name}がいちばん安いのは"
         tail = f"{yen(b['unit_price'])}円/{unit}（{b['price']:,}円・{b['count']:,.0f}{base}{'・送料無料' if b['free_ship'] else ''}）"
     return (f"<p class=tldr><b>結論：</b>{e(head)}「{e(clean_name(b['name'], 40))}」で、{e(tail)}です。"
-            f"掲載{len(rows)}商品の相場（中央値）は{yen(median_unit(rows))}円/{e(unit)}です。{e(buy_verdict(hist or [], unit))}{cospa_text(cat, rows)}{solo_text(cat, rows)}</p>")
+            f"掲載{len(rows)}商品の相場（中央値）は{yen(median_unit(rows))}円/{e(unit)}です。{e(buy_verdict(hist or [], unit))}{cospa_text(cat, rows)}{solo_text(cat, rows)}</p>"
+            # 2026-12-16 本人OK: 年内に届かない返礼品で迷う人向け。締め切り前の10〜12月だけ出す
+            + ("<p class=tldr><b>届くのが年明けでも、今年の控除の対象です。</b>12月31日までに寄付の支払いが終わっていれば大丈夫です。</p>"
+               if cat.get("furusato") and updated[5:7] in ("10", "11", "12") else ""))
 
 
 def solo_text(cat, rows):
