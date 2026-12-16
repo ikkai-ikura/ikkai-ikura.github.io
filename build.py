@@ -10,6 +10,7 @@ from features import FEATURES, HUBS, HUB_OF, feature_cards, render_feature
 from monthly import PAGES as MONTHLY, render_monthly
 from report import SLUG as REPORT_SLUG, render_report
 from report_bulk import SLUG as BULK_SLUG, bulk_stat, render_bulk
+import tax2027
 from room import pick_day, pick_new, render_room
 from cooccur import BRANDS as KYOKI_BRANDS, brand_of
 import json
@@ -3329,6 +3330,7 @@ def main():
     except (OSError, ValueError):
         item_hist = {}
     bulk = {}  # 調査記事「まとめ買い」用（ジャンル→bulk_stat）
+    snaps = {}  # 消費税1%（2027-04-01）の前後を比べるための値段の保存用（ジャンル→rows）
     drops = []  # トップの「今日値下がりした商品」
     today = updated[:10]
     for cat in CATEGORIES:
@@ -3380,6 +3382,8 @@ def main():
         (OUT / f"{cat['slug']}.html").write_text(render(cat, rows, updated, history.get(cat["slug"], [])),
                                                  encoding="utf-8")
         if rows and not cat.get("furusato") and not cat.get("manga"):
+            if live:
+                snaps[cat["slug"]] = rows
             bulk[cat["slug"]] = bulk_stat(rows)  # 調査記事「まとめ買いは本当に安い？」用
         if rows:
             top = best_row(rows)
@@ -3455,6 +3459,10 @@ def main():
     (OUT / "room-picks.html").write_text(render_room(picks, updated), encoding="utf-8")
     activate_pending_links()
     (OUT / "sim.html").write_text(render_sim(updated), encoding="utf-8")
+    try:  # 値段の保存に失敗しても、サイトの更新は止めない
+        print(f"tax2027: {tax2027.snapshot(OUT, updated[:10], snaps)}ジャンルを保存")
+    except Exception as err:
+        print(f"::warning::tax2027: {err}")
     rb = render_bulk(site_url(), bulk, CATEGORIES_BY_SLUG, short, per_text_of, updated)
     if rb:
         (OUT / f"{BULK_SLUG}.html").write_text(rb, encoding="utf-8")
