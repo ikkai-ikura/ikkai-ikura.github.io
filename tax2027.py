@@ -76,7 +76,7 @@ def render_tax(site, summary, cats, short, updated, ga=""):
             rows.append((sl, short(cats[sl]), cats[sl]["unit"], b, b["p"] * (1 - RATIO)))
     rows.sort(key=lambda r: -r[4])
     trs = "".join(
-        f"<tr><th scope=row><a href='{sl}.html'>{e(nm)}</a><small>{e(b['n'][:26])}…</small></th>"
+        f"<tr><th scope=row><a href='{sl}.html'>{e(nm.split('（')[0])}</a></th>"
         f"<td>{yen(b['p'])}円<small>{up(b['up'])}円/{e(un)}</small></td>"
         f"<td><b>{yen(b['p'] * RATIO)}円</b><small>{up(b['up'] * RATIO)}円/{e(un)}</small></td><td class=d>−{yen(df)}円</td></tr>"
         for sl, nm, un, b, df in rows)
