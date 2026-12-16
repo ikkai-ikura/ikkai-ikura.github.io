@@ -277,6 +277,18 @@ if __name__ == "__main__":
         if _g != _e:
             bad.append((_n, _g, _e))
     CASES = CASES + [None] * 15
+    # 「○個セット」とロール数（2026-12-17）、2weekのファインUVはシードの商品
+    for _n, _e in [("【6個セット】トイレットペーパー ネピア ネピネピ トイレットロール 12ロール シングル 50m巻き 541354", 3600),
+                   ("トイレットペーパー シングル 60m 12ロール 8個セット", 5760),
+                   ("トイレットペーパー シングル 60m 12ロール", 720),
+                   ("トイレットペーパー シングル 60m 12ロール×6パック 1セット", 4320)]:
+        _g = build.parse_product(_n, **build.TP_PARSER)
+        if _g != _e:
+            bad.append((_n, _g, _e))
+    _g = build.brand_of("2ウィークファインUV plus 4箱セット 両眼6ヶ月分(シード/2WEEK)", build.KYOKI_BRANDS["contact-2week"])
+    if _g != "シード":
+        bad.append(("ファインUV", _g, "シード"))
+    CASES = CASES + [None] * 5
     # 同じ商品をまとめても、送料無料の最安は残る（2026-12-16 アリエール83個）
     _fb = {"reviewCount": 30, "reviewAverage": 4.9, "affiliateRate": 3}
     _fr = build.rank([dict(_fb, itemCode="a:1", itemUrl="https://item.rakuten.co.jp/a/1/", itemPrice=1986, postageFlag=1,
