@@ -2434,9 +2434,10 @@ def faq_items(cat, rows, updated):
                         if d >= 5 else f"このページの商品では、内容量の多い商品のほうが平均{-d:.0f}%高く、大容量だから安いとは限りません。"
                         if d <= -5 else "このページの商品では、内容量の多い少ないで単価にほとんど差がありません。")
                        + "使い切れる量かどうかもあわせて選んでください。"))
-    qa.append((f"{name}が安くなる時期は？",
-               "楽天市場では、楽天スーパーセール（例年3・6・9・12月）とお買い物マラソンの期間に、ショップのポイントアップや買い回りで実質価格が下がりやすくなります。"
-               "このページは毎日更新しているので、上の最安値の推移で今が安い水準かを確認できます。"))
+    if not yearend_note(cat, updated):  # 締め切りのある年末物に、次のセールを待つ話は出さない
+        qa.append((f"{name}が安くなる時期は？",
+                   "楽天市場では、楽天スーパーセール（例年3・6・9・12月）とお買い物マラソンの期間に、ショップのポイントアップや買い回りで実質価格が下がりやすくなります。"
+                   "このページは毎日更新しているので、上の最安値の推移で今が安い水準かを確認できます。"))
     pt = max(rows, key=lambda r: r.get("point", 1))
     if pt.get("point", 1) >= 2:
         qa.append((f"楽天ポイントを含めると{name}の実質最安は？",
@@ -2449,7 +2450,19 @@ def per_text_of(cat):
     return cat.get("per_text", f"1{cat['unit']}あたり")
 
 
-def buy_verdict(hist, unit):
+def yearend_note(cat, updated):
+    """年末物には締め切りがあるので「値下がりを待つ」とすすめない（2026-12-18 本人了承）。12月（カニは1/4まで）だけ"""
+    md = updated[5:10]
+    if md >= "12-01" and cat.get("furusato"):
+        return "値下がりを待つより、年内に支払いを終えるほうを優先してください。"
+    if md >= "12-01" and cat["slug"] == "osechi":
+        return "おせちは注文の締め切りがあり、早く終わることもあります。商品ページで締め切りとお届け日を確かめてください。"
+    if cat["slug"] == "kani" and (md >= "12-01" or md <= "01-04"):
+        return "年末年始に食べるなら、商品ページで注文の締め切りとお届け日を先に確かめてください。"
+    return ""
+
+
+def buy_verdict(hist, unit, note=""):
     """過去の最安の推移から「今が買い時か」を1文で。7日分たまるまでは出さない"""
     vals = [p[1] for p in hist[-30:]]
     if len(vals) < 7:
@@ -2460,7 +2473,7 @@ def buy_verdict(hist, unit):
     if now <= sorted(vals)[n // 4]:
         return f"今日の最安は過去{n}日の中でも安い水準です。"
     if now >= lo * 1.05:
-        return f"今日の最安は過去{n}日の最安（{yen(lo)}円/{unit}）より{(now / lo - 1) * 100:.0f}%高いので、急ぎでなければ値下がりを待つのも手です。"
+        return f"今日の最安は過去{n}日の最安（{yen(lo)}円/{unit}）より{(now / lo - 1) * 100:.0f}%高い" + ("水準です。" if note else "ので、急ぎでなければ値下がりを待つのも手です。")
     return f"今日の最安は過去{n}日とほぼ同じ水準です。"
 
 
@@ -2477,8 +2490,9 @@ def tldr_html(cat, rows, updated, hist=None):
     else:
         head = f"{day}時点、楽天で{name}がいちばん安いのは"
         tail = f"{yen(b['unit_price'])}円/{unit}（{b['price']:,}円・{b['count']:,.0f}{base}{'・送料無料' if b['free_ship'] else ''}）"
+    note = yearend_note(cat, updated)
     return (f"<p class=tldr><b>結論：</b>{e(head)}「{e(clean_name(b['name'], 40))}」で、{e(tail)}です。"
-            f"掲載{len(rows)}商品の相場（中央値）は{yen(median_unit(rows))}円/{e(unit)}です。{e(buy_verdict(hist or [], unit))}{cospa_text(cat, rows)}{solo_text(cat, rows)}</p>"
+            f"掲載{len(rows)}商品の相場（中央値）は{yen(median_unit(rows))}円/{e(unit)}です。{e(buy_verdict(hist or [], unit, note))}{e(note)}{cospa_text(cat, rows)}{solo_text(cat, rows)}</p>"
             # 2026-12-16 本人OK: 年内に届かない返礼品で迷う人向け。締め切り前の10〜12月だけ出す
             + ("<p class=tldr><b>届くのが年明けでも、今年の控除の対象です。</b>12月31日までに寄付の支払いが終わっていれば大丈夫です。</p>"
                if cat.get("furusato") and updated[5:7] in ("10", "11", "12") else ""))
