@@ -3078,6 +3078,15 @@ GROUPS = [
 GROUPS = sorted(GROUPS, key=lambda g: {"baby": 0, "pet": 1, "furusato": 2}.get(g[0], 3))
 
 
+def off_season(cat, updated):
+    """年末物を案内から下げる時期か（2026-12-18 本人了承: おせち・ふるさと納税は1/1、カニは1/5から。9月までは下げ、10月に自動で戻る）。
+    トップの売れ筋・値下がり・買い時とROOMのネタ帳だけに使う。ページ自体とジャンル一覧・検索には残す"""
+    md = updated[5:10]
+    if cat.get("furusato") or cat["slug"] == "osechi":
+        return "01-01" <= md < "10-01"
+    return cat["slug"] == "kani" and "01-05" <= md < "10-01"
+
+
 def furusato_banner(updated):
     """12月だけトップの最上段に出す、ふるさと納税の締切の帯（2026-12-05 本人了承の提案）。
     今年の控除に入るのは12/31までの寄付なので、駆け込みが集中する12月に入口を目立たせる"""
@@ -3136,13 +3145,14 @@ def render_index(summary, updated, drops=None, history=None):
                 f"<p class=s>{len(mem)}種類を1ページで比較</p></div></a>")
 
     # 季節の先頭固定（2026-11-29 本人了承）: 11月の成果9件中 カイロ3件・ふるさと納税TP2件。買い時でなくても先頭に出す
-    m = datetime.now(timezone(timedelta(hours=9))).month
+    m = int(updated[5:7])
     pins = [(sl, lb) for sl, lb, ms in (("kairo", "冬の定番", (11, 12, 1, 2)),
                                         ("furusato-toilet-paper-double", "控除は12/31の寄付まで", (10, 11, 12)))
             if m in ms and sl in by_slug and summary.get(sl)]
     pin_lb = dict(pins)
     deals = [by_slug[sl] for sl, _ in pins] + sorted(
-        (c for c in CATEGORIES if c["slug"] in buy and c["slug"] not in pin_lb and not c.get("manga") and summary.get(c["slug"])),
+        (c for c in CATEGORIES if c["slug"] in buy and c["slug"] not in pin_lb and not c.get("manga") and summary.get(c["slug"])
+         and not off_season(c, updated)),
         key=lambda c: (buy[c["slug"]], -summary[c["slug"]].get("fee", 0)))[:6 - len(pins)]
     # 「今が買い時」: カードはジャンルのページへ、下のボタンはそのジャンルの最安商品（楽天）へ直接
     deal_html = "".join(f"""<div class=deal><a class=dlk href='{c['slug']}.html'>
@@ -3158,8 +3168,7 @@ def render_index(summary, updated, drops=None, history=None):
     _since = (datetime.strptime(updated[:10], "%Y-%m-%d") - timedelta(days=45)).strftime("%Y-%m-%d")
     _sold = {sl: [d for d in ds if d >= _since] for sl, ds in SOLD.items()
              if sl in by_slug and not by_slug[sl].get("manga") and (summary.get(sl) or {}).get("count", 0) >= MIN_INDEX}
-    if updated[5:7] not in ("10", "11", "12"):  # ふるさと納税は控除の締め切りが近い時期だけ先頭に出す
-        _sold = {sl: ds for sl, ds in _sold.items() if not by_slug[sl].get("furusato")}
+    _sold = {sl: ds for sl, ds in _sold.items() if not off_season(by_slug[sl], updated)}  # 年末物は時期だけ先頭に出す
     hot = [by_slug[sl] for sl, ds in sorted(_sold.items(), key=lambda x: (len(x[1]), max(x[1], default="")), reverse=True) if ds][:6]
     hot_html = ("<section class='today hot' id=hot><h2>今の売れ筋<small>最近TANKAから実際に買われたジャンル</small></h2><div class=deals>" + "".join(
         f"""<div class=deal><a class=dlk href='{c['slug']}.html'><img src='{e(summary[c['slug']].get('img', ''))}' alt=''>
@@ -3169,7 +3178,7 @@ def render_index(summary, updated, drops=None, history=None):
     # 今日値下がりした商品: 値下がり率と1件あたりの報酬の両方で選ぶ（同じジャンルは2件まで）
     # 日用品を優先し、漫画（中古セットの出品入れ替えで値下がりが出やすい）は合わせて2件まで
     picked, per_cat, manga_n = [], {}, 0
-    for d in sorted(drops or [], key=lambda d: (d["slug"].startswith("manga-"), -d["pct"] * (1 + d["fee"] / 300))):
+    for d in sorted([d for d in drops or [] if not off_season(by_slug[d["slug"]], updated)], key=lambda d: (d["slug"].startswith("manga-"), -d["pct"] * (1 + d["fee"] / 300))):
         is_manga = d["slug"].startswith("manga-")
         if d["pct"] >= 3 and per_cat.get(d["slug"], 0) < 2 and not (is_manga and manga_n >= 2) \
                 and (d["name"], d["price"]) not in {(x["name"], x["price"]) for x in picked}:
@@ -3184,6 +3193,8 @@ def render_index(summary, updated, drops=None, history=None):
     # 掲載がMIN_INDEX未満（検索に載せないページ）はトップの一覧から外す。漫画以外。5件以上に戻れば自動で一覧に戻る
     thin = {sl for sl, v in summary.items() if not by_slug.get(sl, {}).get("manga") and v.get("count", 0) < MIN_INDEX}
     groups = [(gid, label, [sl for sl in sls if sl not in thin]) for gid, label, sls in groups]
+    if off_season({"slug": "", "furusato": True}, updated):  # ふるさと納税の一覧は、時期が過ぎたらいちばん下へ
+        groups = sorted(groups, key=lambda g: g[0] == "furusato")
     chips = "".join(f"<a href='#{gid}'>{e(label)}<i>{len([s for s in sls if s in by_slug])}</i></a>" for gid, label, sls in groups)
     def tile(c):
         """漫画用の小さいタイル: 作品名と1冊あたりの最安だけ"""
@@ -3491,7 +3502,8 @@ def main():
     (OUT / "index.html").write_text(render_index(summary, updated, drops, history), encoding="utf-8")
     (OUT / "about.html").write_text(render_about().replace("__SITE__", site_url()), encoding="utf-8")
     # 楽天ROOMのネタ帳（本人用・検索エンジンには載せない）: 毎日1〜2件投稿するので、報酬の目安が大きい順に日替わりで2件（漫画は除く）
-    rest = sorted([c for c in room_cands if c["kind"] != "manga"], key=lambda c: -c["fee"])
+    rest = sorted([c for c in room_cands if c["kind"] != "manga" and not off_season(CATEGORIES_BY_SLUG[c["slug"]], updated)], key=lambda c: -c["fee"])
+    sold_cands = [c for c in sold_cands if not off_season(CATEGORIES_BY_SLUG[c["slug"]], updated)]
     # まだ出したことのない商品だけを出す（日替わり順送りだと投稿済みの商品が戻ってきた）。出した記録は docs/room_shown.json
     shown_path = OUT / "room_shown.json"
     try:

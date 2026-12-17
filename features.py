@@ -332,7 +332,8 @@ EVENT_JS = ("<script>[].forEach.call(document.querySelectorAll('[data-evs]'),fun
 
 def active(month):
     """今月の特集を先に、それ以外を後ろに"""
-    return sorted(FEATURES, key=lambda f: (not event_band(f, ""), month not in f["months"]))
+    return sorted(FEATURES, key=lambda f: (not event_band(f, ""), month not in f["months"],
+                                           f["slug"] == "tokushu-furusato" and month not in f["months"]))  # 年明けのふるさと納税はいちばん後ろ
 
 
 def feature_cards(month):
