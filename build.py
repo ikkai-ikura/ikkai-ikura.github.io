@@ -2175,6 +2175,11 @@ def variant_table(cat, rows):
     return out
 
 
+def amt(v):
+    """量の表示: 1.8kg を「2kg」と丸めない（2026-12-18）。100以上か整数なら小数なし、それ以外は小数2桁まで"""
+    return f"{v:,.0f}" if v >= 100 or abs(v - round(v)) < 0.005 else f"{v:.2f}".rstrip("0")
+
+
 def yen(u):
     """単価の表示: 100円以上は整数・桁区切り（2349.0円→2,349円）、100円未満は小数1桁"""
     return f"{u:,.0f}" if u >= 100 else f"{u:.1f}"
@@ -2369,7 +2374,7 @@ def faq_items(cat, rows, updated):
     avg = typical_avg(rows)
     qa = [(f"{name}でいちばん安いのはどれ？",
            f"{updated[:10].replace('-', '/')}時点では「{clean_name(best['name'], 50)}」が{yen(best['unit_price'])}円/{unit}で最安です"
-           f"（{best['price']:,}円・{best['count']:,.0f}{base}）。"),
+           f"（{best['price']:,}円・{amt(best['count'])}{base}）。"),
           (f"{name}の{per_text_of(cat)}の相場（平均価格）は？",
            f"掲載している{len(rows)}商品の中央値は{yen(median_unit(rows))}円/{unit}です。最安の商品は相場より{(1 - best['unit_price'] / median_unit(rows)) * 100:.0f}%安くなっています。")]
     vt = variant_table(cat, rows)
@@ -2405,7 +2410,7 @@ def faq_items(cat, rows, updated):
         per = cat.get("per", 1)
         qa[0] = (f"{name}でいちばんコスパがいい返礼品は？",
                  f"{updated[:10].replace('-', '/')}時点では「{clean_name(best['name'], 50)}」が寄付額{yen(best['unit_price'])}円/{unit}でいちばん量が多くもらえます"
-                 f"（寄付{best['price']:,}円で{best['count']:,.0f}{base}）。")
+                 f"（寄付{best['price']:,}円で{amt(best['count'])}{base}）。")
         qa.insert(1, (f"寄付1万円で{name.replace('ふるさと納税 ', '')}はどれくらいもらえる？",
                       f"このページでいちばんコスパのいい返礼品なら、寄付1万円あたり約{10000 / best['unit_price'] * per:,.0f}{base}です。"
                       f"掲載している返礼品の中央値では約{10000 / median_unit(rows) * per:,.0f}{base}です。"))
@@ -2486,10 +2491,10 @@ def tldr_html(cat, rows, updated, hist=None):
     day = f"{int(updated[5:7])}月{int(updated[8:10])}日"
     if cat.get("furusato"):
         head = f"{day}時点、楽天ふるさと納税の{name.replace('ふるさと納税 ', '')}でいちばん量が多くもらえる返礼品は"
-        tail = f"寄付{b['price']:,}円で{b['count']:,.0f}{base}（寄付額{yen(b['unit_price'])}円/{unit}）"
+        tail = f"寄付{b['price']:,}円で{amt(b['count'])}{base}（寄付額{yen(b['unit_price'])}円/{unit}）"
     else:
         head = f"{day}時点、楽天で{name}がいちばん安いのは"
-        tail = f"{yen(b['unit_price'])}円/{unit}（{b['price']:,}円・{b['count']:,.0f}{base}{'・送料無料' if b['free_ship'] else ''}）"
+        tail = f"{yen(b['unit_price'])}円/{unit}（{b['price']:,}円・{amt(b['count'])}{base}{'・送料無料' if b['free_ship'] else ''}）"
     note = yearend_note(cat, updated)
     return (f"<p class=tldr><b>結論：</b>{e(head)}「{e(clean_name(b['name'], 40))}」で、{e(tail)}です。"
             f"掲載{len(rows)}商品の相場（中央値）は{yen(median_unit(rows))}円/{e(unit)}です。{e(buy_verdict(hist or [], unit, note))}{e(note)}{cospa_text(cat, rows)}{solo_text(cat, rows)}</p>"
@@ -2507,7 +2512,7 @@ def solo_text(cat, rows):
         return "いちばん安い商品が少なめの量なので、一人暮らしにも向いています。"
     base = cat.get("base", cat["unit"] + "分")
     return (f"<br><b>一人暮らし向け：</b>{e(SOLO[cat['slug']][1])}で最安は「{e(clean_name(so['name'], 36))}」"
-            f"（{so['price']:,}円・{so['count']:,.0f}{e(base)}）で{yen(so['unit_price'])}円/{e(cat['unit'])}{'' if so['free_ship'] else '（送料別）'}です。")
+            f"（{so['price']:,}円・{amt(so['count'])}{e(base)}）で{yen(so['unit_price'])}円/{e(cat['unit'])}{'' if so['free_ship'] else '（送料別）'}です。")
 
 
 def cospa_text(cat, rows):
@@ -2596,7 +2601,7 @@ def render(cat, rows, updated, hist=None):
 <span class=tag>{e(label)}</span><img src="{e(r['img'])}" alt="" loading=lazy>
 <span class=pn>{e(clean_name(r['name'], 44))}</span>
 <span class=pu><b>{yen(r['unit_price'])}円</b>/{e(unit)}</span>
-<span class=pm>{(e(r['note']) + '・') if r.get('note') else ''}{r['price']:,}円・{r['count']:,.0f}{e(base)}・★{r['rating']:.2f}（{r['reviews']:,}件）{'・送料無料' if r['free_ship'] else ''}</span>
+<span class=pm>{(e(r['note']) + '・') if r.get('note') else ''}{r['price']:,}円・{amt(r['count'])}{e(base)}・★{r['rating']:.2f}（{r['reviews']:,}件）{'・送料無料' if r['free_ship'] else ''}</span>
 <span class=btn>楽天で見る</span></a>""" for label, r in pick_rows(rows, cat))
         fixbar = (f"""<div class=fixbar id=fixbar hidden><span><small>{'寄付額あたりで最多' if cat.get('furusato') else '送料込みで最安' if best['free_ship'] else '今日の最安（送料別）'}</small><b>{yen(best['unit_price'])}円</b>/{e(unit)}</span>"""
                   f"""<a class=go href="{e(best['url'])}" rel="sponsored noopener" target=_blank>この商品を楽天で見る</a></div>""")
@@ -2629,7 +2634,7 @@ def render(cat, rows, updated, hist=None):
 <div class=rb><a class=rn href="{e(r['url'])}" rel="sponsored noopener" target=_blank title="{e(r['name'])}">{e(clean_name(r['name']))}</a>
 <div class=bd>{'<span class="b cp">コスパ最強</span>' if r is cp_row else ''}{'<span class="b so">一人暮らし向けで最安</span>' if r is so_row and r is not best_row(rows) else ''}{f'<span class=b>{e(r["note"])}</span>' if r.get('note') else ''}{'<span class="b ok">送料無料</span>' if r['free_ship'] else '<span class="b sb">送料別（送料を含まない単価）</span>'}<span class=b>★{r['rating']:.2f}（{r['reviews']:,}件）</span>{f'<span class="b dn">前回より{r["drop"]:,}円値下がり</span>' if r.get('drop') else ''}{f'<span class="b pt">ポイント{r["point"]}倍・実質{yen(r["eff_unit"])}円/{e(unit)}</span>' if r.get('point', 1) >= 2 else ''}{f'<span class=b>同じ商品ほか{r["others"]}件の中で最安</span>' if r.get('others') else ''}</div>
 <small>{e(r['shop'])}</small></div>
-<div class=rp><b>{yen(r['unit_price'])}<i>円/{e(unit)}</i></b><small>{r['price']:,}円・{r['count']:,.0f}{e(base)}</small>
+<div class=rp><b>{yen(r['unit_price'])}<i>円/{e(unit)}</i></b><small>{r['price']:,}円・{amt(r['count'])}{e(base)}</small>
 <small class=me hidden></small><a class=go href="{e(r['url'])}" rel="sponsored noopener" target=_blank>楽天で見る</a></div></li>"""
                     for i, r in enumerate(rows, 1))
     controls = """<div class=ctl role=group aria-label="並べ替え">
@@ -2656,7 +2661,7 @@ def render(cat, rows, updated, hist=None):
     _fb = best_row(rows) if rows and cat.get("furusato") else None
     desc = (f"楽天ふるさと納税の{name.replace('ふるさと納税 ', '')}の返礼品を、寄付額{per_text}で比較。寄付1万円でどれだけもらえるかが分かります。毎日自動で更新。"
             # 2026-12-06 Bing「説明文が短すぎる」→ ふるさと納税ページ（ChatGPT経由のクリックが多い）にも今日の答えを入れる
-            + (f"今日いちばん量が多いのは寄付{_fb['price']:,}円で{_fb['count']:,.0f}{cat.get('base', unit)}（{per_text}{_fb['unit_price']:,.0f}円）。今年の控除は12/31の寄付まで。" if _fb else "")
+            + (f"今日いちばん量が多いのは寄付{_fb['price']:,}円で{amt(_fb['count'])}{cat.get('base', unit)}（{per_text}{_fb['unit_price']:,.0f}円）。今年の控除は12/31の寄付まで。" if _fb else "")
             if cat.get("furusato") else f"楽天で{name}を買うならどこが最安？{name}を安い順に比較。楽天市場の価格と内容量から{per_text}の値段に換算して毎日自動で更新。"
             + (f"今日の最安{'（送料無料）' if best_row(rows)['free_ship'] else ''}は{yen(best_row(rows)['unit_price'])}円/{unit}、相場（平均的な値段）は{yen(mu)}円/{unit}。" if rows else "") + "同じ商品は最安の出品だけを掲載。")
     # 検索エンジン向け構造化データ（パンくず＋ランキングの並び）

@@ -13,6 +13,11 @@ TAGS = {
 }
 
 
+def amt(v):
+    """量の表示: 1.8kg を「2kg」と丸めない（2026-12-18）。100以上か整数なら小数なし、それ以外は小数2桁まで"""
+    return f"{v:,.0f}" if v >= 100 or abs(v - round(v)) < 0.005 else f"{v:.2f}".rstrip("0")
+
+
 def pick_day(cands, n=2, today=None):
     """候補（報酬の目安が大きい順）を1日ごとにずらして n 件選ぶ。毎日投稿するので日替わり（2026-11-27〜）"""
     if not cands:
@@ -135,7 +140,7 @@ def future(c):
     s = f"このジャンルの相場は{avg:,.1f}円/{c['unit']}。これなら同じ量でも約{pct:.0f}%浮きます。"
     if c.get("slug") in ("osechi", "kani"):  # 買い置きしない食べ物にストックの話は合わない（2026-12-17）
         return s
-    return s + f"{c['count']:,.0f}{c['base']}入りなので、しばらく買い足しを気にしなくていいのもラク。"
+    return s + f"{amt(c['count'])}{c['base']}入りなので、しばらく買い足しを気にしなくていいのもラク。"
 
 
 def comment(c):
@@ -146,9 +151,9 @@ def comment(c):
     if c.get("manga"):
         item = f"全巻セットなら1冊あたり{c['unit_price']:,.0f}円。まとめて買うならこのセットがいちばん安かったです。"
     elif c["furusato"]:
-        item = f"寄付{c['price']:,}円で{c['count']:,.0f}{c['base']}。寄付額あたりの量で比べるとこれが多くもらえます。"
+        item = f"寄付{c['price']:,}円で{amt(c['count'])}{c['base']}。寄付額あたりの量で比べるとこれが多くもらえます。"
     else:
-        item = f"{c['genre']}なら、{c['count']:,.0f}{c['base']}入りで{c['unit_price']:,.1f}円/{c['unit']}。"
+        item = f"{c['genre']}なら、{amt(c['count'])}{c['base']}入りで{c['unit_price']:,.1f}円/{c['unit']}。"
         if c["kind"] == "cospa":
             item += f"★{c['rating']:.1f}（レビュー{c['reviews']:,}件）の定番です。"
     if c["kind"] == "sold":  # 夜の売れ筋枠（実際にTANKAから買われたジャンル。商品そのものが売れたとは書かない）
