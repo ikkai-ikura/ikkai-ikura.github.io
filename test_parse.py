@@ -301,6 +301,21 @@ if __name__ == "__main__":
     if [r["price"] for r in _fr] != [1986, 8200] or build.best_row(_fr)["price"] != 8200:
         bad.append(("送料無料の最安が消える", [r["price"] for r in _fr], [1986, 8200]))
     CASES = CASES + [None]
+    # 2026-12-18 「×10セット」と「10箱」が同じ数の二重書き、ナプキンの「28個入×2 16個セット」
+    for _n, _e in [("クリネックス ティッシュペーパー 至高3枚重ね480枚(160組)×10セット ティッシュボックス 10箱 消耗品", 1600),
+                   ("ティッシュ 160組 5箱 3セット", 2400)]:
+        _g = build.parse_product(_n, **build.CATEGORIES_BY_SLUG["tissue"]["parser"])
+        if _g != _e:
+            bad.append((_n, _g, _e))
+    for _n, _e in [("花王 ロリエ肌きれいガード昼用羽なし28個入×2 16個セット | ロリエ 昼用 28枚 羽なし", 896),
+                   ("花王 ロリエ肌きれいガード昼用羽なし28個入×2 | ロリエ 昼用 28枚 羽なし", 56),
+                   ("【まとめ買い×12個セット】花王 ロリエ 昼用 羽なし 28個入×2個パック", 672),
+                   ("ケース販売 12個セット(1ケース) ロリエ 昼用 28個入×2パック入り×12個セット(1ケース)", 672),
+                   ("ソフィ はだおもい 多い昼用 羽なし 21cm(32枚入*7個セット)", 224)]:
+        _g = build.parse_count(build.napkin_packs(_n), ["枚入り", "枚入", "枚"], 15, 2000)
+        if _g != _e:
+            bad.append((_n, _g, _e))
+    CASES = CASES + [None] * 7
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
