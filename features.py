@@ -336,11 +336,16 @@ def active(month):
                                            f["slug"] == "tokushu-furusato" and month not in f["months"]))  # 年明けのふるさと納税はいちばん後ろ
 
 
+def event_over(f):
+    """終わったセールの特集（2026-12-18 本人了承: トップの案内から外す。次回の event の日付を入れると自動で戻る。ページは残す）"""
+    return f["slug"] == "tokushu-supersale" and not event_band(f, "")
+
+
 def feature_cards(month):
     e = html.escape
     cards = "".join(
         f"<a class=fc href='{f['slug']}.html'>{'<span class=now>今月</span>' if month in f['months'] else ''}"
-        f"<b>{e(f['short'])}</b><span>{e(f['title'])}</span>{event_band(f, 'evb')}</a>" for f in active(month))
+        f"<b>{e(f['short'])}</b><span>{e(f['title'])}</span>{event_band(f, 'evb')}</a>" for f in active(month) if not event_over(f))
     return ("<style>.tokushu{margin-top:22px;scroll-margin-top:120px}.fcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}"
             ".fc{position:relative;display:grid;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;color:inherit;text-decoration:none}"
             ".fc:hover{border-color:var(--acc)}.fc b{font-size:1.05rem}.fc span{font-size:.78rem;color:var(--mut);line-height:1.4}"
