@@ -325,6 +325,29 @@ if __name__ == "__main__":
         if _g != _e:
             bad.append((_n, _g, _e))
     CASES = CASES + [None] * 7
+    # 2026-12-19 ペットシーツ「(各4パック)」、別の商品の混入
+    _b = dict(postageFlag=0, reviewCount=50, reviewAverage=4.5, shopName="t", affiliateRate=2, itemUrl="https://item.rakuten.co.jp/x/1/")
+    def _cnt(slug, name, code="x:1", price=3000):
+        _r = build.rank([dict(_b, itemName=name, itemCode=code, itemPrice=price)], build.CATEGORIES_BY_SLUG[slug])
+        return _r[0]["count"] if _r else None
+    _F = "f123456-aa:1"
+    _T19 = [
+        ("furusato-pet-sheet", "【ふるさと納税】選べるサイズ/枚数 ネオシーツFX ホワイト レギュラー 148枚 / ワイドサイズ 74枚 (各4パック) ペットシーツ 薄型", _F, 592),
+        ("furusato-pet-sheet", "【ふるさと納税】 ペットシート 「こまめだワン」 選べるサイズ レギュラー640枚 / ワイド320枚 / スーパーワイド128枚", _F, 640),
+        ("furusato-pet-sheet", "【ふるさと納税】 システムトイレ用 各社共通 活性炭消臭シート ペットシーツ 20枚×8袋", _F, None),
+        ("furusato-pet-sheet", "【ふるさと納税】 定期便 年3回 コーチョー ネオシーツ +カーボンDX レギュラー 88枚入×4パックペットシーツ", _F, None),
+        ("furusato-pet-sheet-wide", "【ふるさと納税】ペットシーツ 超吸収 ダブルワイド20枚 CPS-20DW 超吸収ペットシーツ", _F, None),
+        ("furusato-pet-sheet-wide", "【ふるさと納税】LOVEわんシート ペットシーツ ワイド 薄型 80枚×4袋 白色", _F, 320),
+        ("body-soap-refill", "花王 ビオレu 角層まで浸透するバスミルクパウダリーの香り つめかえ用 480ml", "x:1", None),
+        ("body-soap-refill", "花王｜Kao [指定医薬部外品] ビオレu 手指の消毒液 つめかえ用 420mL", "x:1", None),
+        ("body-soap-refill", "ビオレuボディウォッシュつめかえ用(1320ml×4セット)", "x:1", 5280),
+        ("disinfect-wipes", "ペット用ウェットティッシュ 犬 猫 大判 厚手 詰替用150枚 除菌", "x:1", None),
+    ]
+    for _s, _n, _c, _e in _T19:
+        _g = _cnt(_s, _n, _c)
+        if _g != _e:
+            bad.append((_s, _n, _g, _e))
+    CASES = CASES + [None] * len(_T19)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
