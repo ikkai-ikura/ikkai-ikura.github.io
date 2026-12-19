@@ -148,7 +148,7 @@ textarea{{width:100%;font:inherit;font-size:.88rem;border:1px solid var(--line);
 <p class=mut>あなた専用のページです（検索エンジンには載せていません）。{e(day)} の投稿 {len(posts)}本。毎朝の作業で入れ替わります。</p>
 <p class=mut>使い方：①「Threadsの投稿画面を開く」を押す（本文が入った状態で開きます。入っていなければ「本文だけコピー」→貼り付け）② 画像があれば添付 ③ 投稿
 ④ 自分の投稿に返信で「リプ用URLをコピー」したURLを貼る。【PR】とタグは本文に入っています。</p>
-<p class=mut>朝にまとめて予約：各投稿の見出しの時刻（朝<b>7:30</b>・昼<b>12:00</b>・夜<b>21:00</b>・夜PR<b>22:00</b>）を、投稿画面の「…」→「予約」で選ぶ（時刻はリンクでは入れられません）。【PR】の投稿だけは、出たあと（22時すぎ）に自分の投稿へリプでURLを貼る。</p>
+<p class=mut>朝にまとめて予約：各投稿の見出しの時刻（昼<b>12:00</b>・夜<b>21:00</b>、火・金だけ夜PR<b>22:00</b>）を、投稿画面の「…」→「予約」で選ぶ（時刻はリンクでは入れられません）。【PR】の投稿だけは、出たあと（22時すぎ）に自分の投稿へリプでURLを貼る。</p>
 <ol>{''.join(cards) or '<li class=c>今日の投稿文はまだありません</li>'}</ol>
 {"" if not targets else "<h2 style='font-size:1.1rem'>今日の返信先（相談している人へ）</h2><p class=mut>①「返信文をコピー」②「投稿を開く」③ 返信欄に貼って、相手に合わせて一言直して送る。送るかどうかはあなたが決めてください（合わないと思ったら飛ばしてOK）。リンクは貼らない。</p><ol>" + "".join(f"<li class=c data-id='{e(day)}-t{n}'><p class=w>{e(t['about'])}</p><textarea rows=4 readonly>{e(t['text'])}</textarea><p class=b><button type=button class=cp data-t='{e(t['text'])}'>返信文をコピー</button><a class=go href='{e(t['url'])}' target=_blank rel='noopener noreferrer'>投稿を開く</a><label><input type=checkbox class=dn> 返信した</label></p></li>" for n, t in enumerate(targets)) + "</ol>"}
 {"" if not replies else "<h2 style='font-size:1.1rem'>返信の下書き（人の投稿にコメントする用）</h2><p class=mut>「ふるさと納税」「節約」で伸びている投稿に、役に立つ返信をつけると見てもらえます。リンクは貼らない（プロフィールから来てもらう）。1日5〜10件が目安。投稿の内容に合わせて言い回しを少し変えてください。</p><ol>" + "".join(f"<li class=c data-id='{e(day)}-r{n}'><textarea rows=3 readonly>{e(r)}</textarea><p class=b><button type=button class=cp data-t='{e(r)}'>コピー</button><label><input type=checkbox class=dn> 使った</label></p></li>" for n, r in enumerate(replies)) + "</ol>"}
