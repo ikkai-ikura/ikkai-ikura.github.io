@@ -27,13 +27,20 @@ def parse(txt):
         body = []
         for l in lines[i + (lines[i].strip() == "【会話】"):end]:
             # 次の投稿の見出し（【夜（…）】など）・ROOM・返信の欄は本文に入れない（12/10 昼の末尾に夜の見出しが入っていた）
-            if (l.strip() == "---" or l.startswith("リプ欄に貼るURL") or l.startswith("=====") or l.startswith("今日のROOM")
+            if (l.strip() == "---" or l.startswith(("リプ欄に貼るURL", "リプに貼る続き")) or l.startswith("=====") or l.startswith("今日のROOM")
                     or re.match(r"【(追加・)?(朝|昼|夜)|【返信", l)):
                 break
             body.append(l)
         block = lines[i:end]
         url = next((b.strip() for j, b in enumerate(block) if b.strip().startswith("http")
                     and any(x.startswith("リプ欄に貼るURL") for x in block[:j])), "")
+        # 「リプに貼る続き:」の下の行（次の見出し・区切りまで）。夜の投稿の続きを自分のリプに貼る用（2026-12-21〜 本人OK）
+        cont = []
+        j0 = next((j for j, b in enumerate(block) if b.startswith("リプに貼る続き")), None)
+        for b in block[j0 + 1:] if j0 is not None else []:
+            if b.strip() == "---" or b.startswith(("【", "=====", "今日のROOM", "添付する画像", "リプ欄に貼るURL")):
+                break
+            cont.append(b)
         imgs = []
         for j, b in enumerate(block):
             if b.startswith("添付する画像"):
@@ -45,7 +52,7 @@ def parse(txt):
         head = next((l for l in reversed(lines[prev:i]) if re.match(r"【(追加・)?(朝|昼|夜)", l)), "")
         slot = re.sub(r"^【(追加・)?|】.*$", "", head) or ("朝（7〜8時）" if not k else f"{k + 1}本目")
         kind = re.sub(r"^【[^】]*】\s*", "", head) if head else "値下がり"
-        posts.append({"slot": slot, "kind": kind, "text": "\n".join(body).strip(), "url": url, "images": imgs})
+        posts.append({"slot": slot, "kind": kind, "text": "\n".join(body).strip(), "url": url, "images": imgs, "cont": "\n".join(cont).strip()})
     return posts
 
 
@@ -129,8 +136,10 @@ def render(day, posts, replies=(), targets=()):
             f"<button type=button class=cp data-t='{e(p['text'])}'>本文だけコピー</button></p>"
             + (f"<p class=b><span class=n>投稿したら、自分の投稿にリプでURLを貼る：</span>"
                f"<button type=button class=cp data-t='{e(p['url'])}'>リプ用URLをコピー</button></p>" if p["url"] else "")
+            + (f"<p class=n>投稿が出たら、自分の投稿にリプでこの続きを貼る：</p><textarea rows=4 readonly>{e(p['cont'])}</textarea>"
+               f"<p class=b><button type=button class=cp data-t='{e(p['cont'])}'>続きをコピー</button></p>" if p.get("cont") else "")
             + "<p class=b><label><input type=checkbox class=dn> 投稿した</label>"
-            + ("<label><input type=checkbox class=dn2> リプにURL貼った</label>" if p["url"] else "") + "</p></li>")
+            + ("<label><input type=checkbox class=dn2> リプにURL貼った</label>" if p["url"] else "<label><input type=checkbox class=dn2> リプに続きを貼った</label>" if p.get("cont") else "") + "</p></li>")
     return f"""<!doctype html><html lang=ja><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Threadsネタ帳（非公開）｜TANKA</title><meta name=robots content="noindex,nofollow">
 <style>:root{{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73;--card:#f5f5f7;--line:#e3e3e8;--acc:#bf0000}}
