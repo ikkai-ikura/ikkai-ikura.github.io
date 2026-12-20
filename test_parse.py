@@ -371,7 +371,30 @@ if __name__ == "__main__":
     for _n, _e in _C20:
         if build.clean_name(_n) != _e:
             bad.append((_n, build.clean_name(_n), _e))
-    CASES = CASES + [None] * (len(_T20) + len(_C20))
+    # 2026-12-20 銘柄のページ（ドルチェグスト・ジレットなど11ジャンル）: (slug, 商品名, 数, 印の先頭)
+    _B20 = [
+        ("dolce-gusto-capsule", "ネスカフェ ドルチェグスト 専用カプセル カプチーノ 16P(8杯分)×3箱 (L1)", 48, "1杯に2個"),
+        ("dolce-gusto-capsule", "ドルチェグスト 専用カプセル リッチブレンド 16個(16杯分)×3箱入", 48, "リッチ"),
+        ("nespresso-capsule", "【公式】ネスプレッソ アルペジオ 5本セット（50カプセル） オリジナル（ORIGINAL）専用カプセル", 50, "ネスプレッソ公式"),
+        ("brita-cartridge", "【並行輸入品】 ブリタ カートリッジ マクストラ プロ 6個入 交換用 BRITA 互換", 6, "並行輸入"),
+        ("gillette-blades", "ジレット プログライド 替刃 8個 マニュアル 替え刃 5枚刃 Gillette 純正品", 8, "プログライド"),
+        ("gillette-blades", "ジレット プログライド ホルダー 本体 1本 刃付き 5枚刃 替刃", None, ""),
+        ("schick-blades", "シック 替刃 16個 シック ハイドロ5 替刃 5枚刃 ハイドロ5 カスタム プレミアム 極 シック ジャパン", 16, "ハイドロ5 カスタム"),
+        ("hana-celeb", "ネピア 鼻セレブ ティシュ 400枚(200組)×30箱(3箱×10パック)【ケース品】", 6000, ""),
+        ("pampers", "P＆G (ケース販売)パンパースさらさらケア テープ / スーパ-ジャンボ S66枚(4-8kg)×4", 264, "テープ S"),
+        ("pampers", "パンパース はじめての肌へのいちばんテープ ウルトラジャンボ M 6-11kg 56枚×3個 | 新生児 赤ちゃん", 168, "テープ M"),
+        ("merries", "メリーズ ファーストプレミアム 新生児用3000gまで テープタイプ 40枚×6パック(1ケース)", 240, "テープ 新生児用 小さめ"),
+        ("royal-canin-cat", "ロイヤルカナン　猫　インドア　7＋　3．5kg×2袋　お一人様2点限り　ジップ付", 7000, "シニア用"),
+        ("royal-canin-cat", "ロイヤルカナン 食事療法食 猫用 ユリナリー S/O 2kg", None, ""),
+        ("royal-canin-dog", "ロイヤルカナン　チワワ　成犬用　1．5kg　ジップ付", 1500, "チワワ"),
+        ("savas", "ザバス ソイプロテイン100 ココア味( 900g×2袋セット)【ザバス(SAVAS)】", 1800, "ソイ"),
+        ("savas", "ザバス ミルクプロテイン 200ml×24本 ドリンク", None, ""),
+    ]
+    for _s, _n, _q, _m in _B20:
+        _r = build.rank([{"itemName": _n, "itemPrice": 5000, "itemCode": "t:1", "reviewCount": 999}], dict(build.CATEGORIES_BY_SLUG[_s], max_unit=None))
+        if (round(_r[0]["count"]) if _r else None) != _q or (_r and not _r[0]["note"].startswith(_m)):
+            bad.append((_s, _n, [(x["count"], x["note"]) for x in _r], _q, _m))
+    CASES = CASES + [None] * (len(_T20) + len(_C20) + len(_B20))
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]

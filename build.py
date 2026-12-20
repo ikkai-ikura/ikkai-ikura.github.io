@@ -16,6 +16,7 @@ from cooccur import BRANDS as KYOKI_BRANDS, brand_of
 import json
 import os
 import re
+import unicodedata
 import time
 import urllib.parse
 import urllib.error
@@ -632,6 +633,211 @@ CATEGORIES = [
         "tips": ["吸収量（約2回分・約4回分など）が違うと値段も変わる。安さだけでなく、外出用・夜用など使う時間に合わせて選ぶ",
                  "サイズはウエストで選ぶ。大きすぎるとすき間からもれやすいので、まず1袋で確かめてからケースで買う",
                  "医師が必要と認めた場合、おむつ代が医療費控除の対象になることがある。市区町村の支給制度もあるので、買う前に確認する"],
+    },
+    {  # 2026-12-20 本人了承: ChatGPTから「商品名＋最安」で探される銘柄・型番のページ（cosrx-bha・ariel-gelball が訪問の割に強かった）
+        "slug": "dolce-gusto-capsule",
+        "title": "ドルチェグスト カプセル 1個あたり単価ランキング",
+        "keyword": "ドルチェグスト カプセル",
+        "keywords": ["ドルチェグスト カプセル 3箱", "ネスカフェ ドルチェグスト カプセル マグナムパック", "ドルチェグスト 専用カプセル まとめ買い", "ドルチェグスト リッチブレンド 30",
+                     "ドルチェグスト カフェオレ カプセル", "ドルチェグスト アイスコーヒーブレンド", "ドルチェグスト カプチーノ カプセル"],
+        "unit": "個", "base": "個", "per_text": "1個あたり",
+        "nested": {"unit": "個|P|カプセル|杯分"}, "strip": r"\D8杯分",
+        "min_reviews": 3, "range": (10, 400), "group": False, "max_unit": 160,
+        "must": ["ドルチェグスト", "ドルチェ グスト"], "must_all": ["カプセル"],
+        "ng": ["本体", "ジェニオ", "ミニミー", "ミニ ミー", "コーヒーマシン カプセル式", "体験セット", "ホルダー", "ストッカー", "収納", "ラック", "再利用", "詰め替え", "グラス", "選べる", "選取り", "選り取り",
+               "よりどり", "アソート", "種セット", "バラエティ", "お試し", "定期便", "賞味期限", "訳あり"],
+        "variants": [("互換品", ["互換"]), ("スターバックス", ["スターバックス|スタバ"]), ("カフェインレス", ["カフェインレス|デカフェ"]), ("1杯に2個使う種類（カプチーノなど）", ["カプチーノ|チョコチーノ|マキアート"]),
+                     ("リッチブレンド", ["リッチブレンド"]), ("カフェオレ", ["カフェオレ"]), ("アイスコーヒー", ["アイスコーヒー"]), ("レギュラーブレンド", ["レギュラーブレンド"]), ("モカ・ロースト", ["モカ|ロースト"])],
+        "variant_re": True, "per_variant": 6,
+        "tips": ["カプチーノ・ラテマキアート・チョコチーノなどは、1杯に2個（コーヒーとミルク）使う。1杯の値段は1個あたりの2倍になる",
+                 "毎日飲む味が決まっているなら、30個入りのマグナムパックが1個あたり安くなりやすい",
+                 "ネスプレッソ用のカプセルは形が違うので使えない。買う前に「ドルチェグスト」と書いてあるか確かめる"],
+    },
+    {
+        "slug": "nespresso-capsule",
+        "title": "ネスプレッソ カプセル（互換含む） 1個あたり単価ランキング",
+        "keyword": "ネスプレッソ カプセル",
+        "keywords": ["ネスプレッソ 互換 カプセル", "ネスプレッソ カプセル 100個", "ネスプレッソ オリジナル カプセル コーヒー", "カフィタリー カプセル 140個", "キンボ ネスプレッソ カプセル", "ネスプレッソ カプセル 50カプセル"],
+        "unit": "個", "base": "個", "per_text": "1個あたり",
+        "nested": {"unit": "個|カプセル|杯"}, "strip": r"\d+\s*本セット|計\s*\d+\s*杯",
+        "min_reviews": 5, "range": (20, 500), "group": False, "max_unit": 200, "outlier": 0.25,
+        "must": ["ネスプレッソ", "NESPRESSO"], "must_all": ["カプセル"],
+        "ng": ["カプセル式", "カプセル付", "本体", "ヴァーチュオ", "VERTUO", "ホルダー", "スタンド", "収納", "再利用", "詰め替え", "ステンレス", "選べる", "よりどり", "お試し", "定期便", "賞味期限", "訳あり", "ドルチェグスト専用"],
+        "variants": [("互換品", ["互換"]), ("スターバックス", ["スターバックス|スタバ|(?i:starbucks)"]), ("ネスプレッソ公式", ["公式"])],
+        "variant_re": True, "per_variant": 14, "tags": [(r"デカフェ|カフェインレス", "カフェインレス")],
+        "tips": ["互換カプセルは「オリジナル」用の機械で使うもの。丸くて大きい「ヴァーチュオ」用の機械では使えない",
+                 "互換品は純正より1個あたりが安いものが多いが、機械との相性がある。まず少ない数で確かめてから大箱を選ぶ",
+                 "味の好みが分かれるので、アソート（詰め合わせ）を買うときは苦手な味が入っていないかを見る"],
+    },
+    {
+        "slug": "brita-cartridge",
+        "title": "ブリタ マクストラ 交換カートリッジ（互換含む） 1個あたり単価ランキング",
+        "keyword": "ブリタ カートリッジ",
+        "keywords": ["ブリタ カートリッジ マクストラ プロ", "ブリタ 交換用カートリッジ", "BRITA マクストラプラス カートリッジ", "ブリタ カートリッジ 互換品", "ブリタ マクストラプロ 8個", "ブリタ マクストラプロ 12個"],
+        "unit": "個", "base": "個", "per_text": "1個あたり",
+        "nested": {"unit": "個|コ"},
+        "min_reviews": 10, "range": (2, 40), "group": False, "outlier": 0.2, "max_unit": 2500,
+        "must": ["ブリタ", "BRITA"], "must_all": ["カートリッジ"],
+        "ng": ["カートリッジ付", "個付", "ろ過水容量", "ポット本体", "ボトル", "タンブラー", "蛇口", "オンタップ", "選べる", "個/", "定期便", "CLASSIC", "クラシック", "ふた", "パッキン", "中古"],
+        "variants": [("並行輸入品", ["並行輸入"]), ("ブリタ以外の製品", ["互換|に使える|対応カートリッジ|カークランド"]), ("日本正規品・公式", ["正規品|公式"])],
+        "variant_re": True, "per_variant": 14, "tags": [(r"訳アリ|訳あり", "訳あり"), (r"ホットドリンク", "ホットドリンク用")],
+        "tips": ["交換の目安は4週間（約1か月）。1年で13個ほど使うので、1個100円の差は1年で約1,300円になる",
+                 "互換品はメーカーの製品ではない。取り除ける物質や性能の表示が純正と違うので、値段だけで決めずに説明を確かめる",
+                 "今のポットは「マクストラ」の形。古い「クラシック」の形のポットには合わない"],
+    },
+    {
+        "slug": "gillette-blades",
+        "title": "ジレット 替刃 1個あたり単価ランキング",
+        "keyword": "ジレット 替刃",
+        "keywords": ["ジレット プログライド 替刃", "ジレット フュージョン 替刃", "ジレット スキンガード 替刃", "ジレット ラボ 替刃", "ジレット 替刃 12個 純正", "ジレット マッハシン 替刃"],
+        "unit": "個", "base": "個", "per_text": "1個あたり",
+        "nested": {"unit": "個|コ|枚(?!刃)|B"},
+        "min_reviews": 3, "range": (2, 40), "group": False, "max_unit": 900,
+        "must": ["ジレット", "Gillette"], "must_all": ["替刃"],
+        "ng": ["互換", "アレン ジレット", "クリーナー", "研ぐ", "本体", "刃付き", "対応替刃", "選べる", "ヴィーナス", "Venus", "女性用", "スタンド", "ケース", "中古", "定期便"],
+        "tags": [(r"電動|パワー|POWER", "電動タイプ")],
+        "variants": [("ジレットラボ", ["ジレットラボ|ジレット ラボ|(?i:gillette ?labs)"]), ("スキンガード", ["スキンガード"]), ("プログライド", ["プログライド"]), ("フュージョン", ["フュージョン"]), ("マッハシン", ["マッハ"])],
+        "variant_re": True, "per_variant": 8,
+        "tips": ["プログライド・フュージョン・スキンガードの替刃は同じ形のホルダーに付く。マッハシンとジレットラボは形が違うので、今使っているホルダーの名前を先に見る",
+                 "「電動タイプ」の替刃は手動のホルダーにも付くが、値段が高めのことが多い。手動で使うなら手動用で足りる",
+                 "互換品は値段の桁が違うので、このランキングには入れていない（純正品だけで比べている）"],
+    },
+    {
+        "slug": "schick-blades",
+        "title": "シック 替刃 1個あたり単価ランキング",
+        "keyword": "シック 替刃",
+        "keywords": ["シック ハイドロ5 替刃", "シック ハイドロ5 プレミアム 替刃", "シック ハイドロ5 カスタム 替刃 17個", "シック KIWAMI 替刃", "シック 替刃 12個", "シック 替刃 16個"],
+        "unit": "個", "base": "個", "per_text": "1個あたり",
+        "nested": {"unit": "個|コ|枚(?!刃)"},
+        "min_reviews": 3, "range": (2, 40), "group": False, "max_unit": 900,
+        "must": ["シック", "Schick", "SCHICK"], "must_all": ["替刃"],
+        "ng": ["互換", "クリーナー", "選べる", "女性用", "イントゥイション", "クアトロ4", "ヘンソン", "スタンド", "2種", "中古", "定期便", "両刃"],
+                "variants": [("ホルダー付きのセット", ["本体|ホルダー\\s*[(+]|ホルダー\\s*付|ホルダー\\d"]), ("極（KIWAMI）", [r"極\s*\(|極\s*替刃"]), ("ハイドロ5 カスタム", ["^(?:(?!プレミアム).)*カスタム"]), ("ハイドロ5 プレミアム", ["プレミアム"]), ("ハイドロ5", ["ハイドロ"]),
+                     ("プロテクタースリー", ["プロテクター"]), ("クアトロ", ["クアトロ"]), ("2枚刃（スーパーII・ウルトラ）", ["スーパー|ウルトラ"])],
+        "variant_re": True, "per_variant": 8,
+        "tips": ["ハイドロ5のカスタムとプレミアムは、同じハイドロ5のホルダーに付く。プレミアムは敏感肌向けとして売られていて、1個あたりは高めのことが多い",
+                 "ホルダー付きの17個セットは、替刃だけの商品より1個あたりが安いことがある。はじめて買う人にも向く",
+                 "互換品は、このランキングには入れていない（シックの製品だけで比べている）"],
+    },
+    {
+        "slug": "hana-celeb",
+        "title": "鼻セレブ ティッシュ 100組あたり単価ランキング",
+        "keyword": "鼻セレブ ティッシュ",
+        "keywords": ["鼻セレブ ティッシュ 200組", "鼻セレブ まとめ買い", "鼻セレブ 3個パック ケース", "ネピア 鼻セレブ 400枚 200組", "鼻セレブ 12箱", "鼻セレブ 30箱", "鼻セレブ 潤いつづく"],
+        "unit": "100組", "base": "組", "per": 100, "per_text": "100組あたり",
+        "parser": {"size": r"(\d{2,3})\s*組", "pack": r"箱|個|パック|コ", "lo": 100, "hi": 30000},
+        "min_reviews": 0, "group": False, "max_unit": 400,
+        "must": ["鼻セレブ"],
+        "ng": ["ポケット", "ケース付", "カバー", "ティッシュケース", "トイレット", "マスク", "ウェット", "選べる", "お試し", "包装", "挨拶"],
+        "tags": [(r"プレミアム", "プレミアム"), (r"アンパンマン", "アンパンマン")],
+        "tips": ["ふつうのティッシュの何倍もするので、鼻をかむ用だけに使い、ほかはふつうのティッシュと分けると減りが遅い",
+                 "花粉や風邪の時期は減るのが早い。使う量が決まっているなら、3箱パックの値段と30箱ケースの値段を100組あたりで比べてから買う",
+                 "1箱の組数が商品で違う（130組・180組・200組など）。箱の数ではなく、100組あたりで比べる"],
+    },
+    {
+        "slug": "pampers",
+        "title": "パンパース おむつ 1枚あたり単価ランキング",
+        "keyword": "パンパース おむつ",
+        "keywords": ["パンパース パンツ ケース", "パンパース テープ ケース", "パンパース 肌へのいちばん テープ 新生児", "パンパース パンツ Lサイズ", "パンパース パンツ Mサイズ", "パンパース さらさらケア ビッグ",
+                     "パンパース 肌へのいちばん パンツ", "パンパース テープ Sサイズ", "パンパース テープ Mサイズ", "パンパース パンツ ビッグより大きい"],
+        "unit": "枚", "base": "枚", "per_text": "1枚あたり", "words": ["枚入り", "枚入", "枚"], "min_reviews": 0, "range": (30, 600), "group": False,
+        "strip": r"\(?\d+(?:\.\d+)?\s*(?:kg)?\s*[~～〜\-ー－]\s*\d+(?:\.\d+)?\s*kg\)?|生後[^\s]*|\d+\s*[ヵヶか]月[^\s]*",
+        "must": ["パンパース"],
+        "ng": ["おしりふき", "おしり拭き", "ケーキ", "ギフト", "お試し", "バスケット", "選べる", "大人", "水遊び", "名入れ", "ムーニー", "メリーズ", "グーン", "ワイプ", "トレーニング", "サンプル", "定期便"],
+        "variants": [("テープ ビッグより大きい", [r"^(?=.*(?:ビッグ|ビック|BIG)より)(?:(?!パンツ).)*テープ"]),
+                     ("テープ ビッグ", [r"^(?=.*(?:ビッグ|ビック|BIG|XL)(?!より))(?:(?!パンツ).)*テープ"]),
+                     ("テープ L", [r"^(?=.*(?<![A-Za-z0-9])L(?![A-Za-z]))(?:(?!パンツ).)*テープ"]),
+                     ("テープ M", [r"^(?=.*(?<![A-Za-z0-9])M(?![A-Za-z]))(?:(?!パンツ).)*テープ"]),
+                     ("テープ S", [r"^(?=.*(?<![A-Za-z0-9])S(?![A-Za-z]))(?:(?!パンツ).)*テープ"]),
+                     ("テープ 新生児用 小さめ", [r"^(?=.*(?:3S|小さめ|3000g))(?:(?!パンツ).)*テープ"]),
+                     ("テープ 新生児", [r"^(?=.*新生児)(?:(?!パンツ).)*テープ"]),
+                     ("パンツ ビッグより大きい", [r"^(?=.*(?:ビッグ|ビック|BIG)より)(?:(?!テープ).)*パンツ"]),
+                     ("パンツ ビッグ", [r"^(?=.*(?:ビッグ|ビック|BIG|XL)(?!より))(?:(?!テープ).)*パンツ"]),
+                     ("パンツ L", [r"^(?=.*(?<![A-Za-z0-9])L(?![A-Za-z]))(?:(?!テープ).)*パンツ"]),
+                     ("パンツ M", [r"^(?=.*(?<![A-Za-z0-9])M(?![A-Za-z]))(?:(?!テープ).)*パンツ"]),
+                     ("パンツ S", [r"^(?=.*(?<![A-Za-z0-9])S(?![A-Za-z]))(?:(?!テープ).)*パンツ"])],
+        "variant_re": True, "per_variant": 4, "table_rev": True,
+        "tips": ["小さいサイズほど1枚は安い。順位だけで選ばず、今のサイズの行どうしで比べる",
+                 "「さらさらケア」はふつうのタイプ、「肌へのいちばん」は上位のタイプで、1枚あたりの値段が違う",
+                 "サイズアウトがあるので、まとめ買いは1か月分くらいまでにしておくと余らない"],
+    },
+    {
+        "slug": "merries",
+        "title": "メリーズ おむつ 1枚あたり単価ランキング",
+        "keyword": "メリーズ おむつ",
+        "keywords": ["メリーズ パンツ Mサイズ", "メリーズ パンツ Lサイズ", "メリーズ テープ Sサイズ", "メリーズ テープ Mサイズ", "メリーズ エアスルー テープ 新生児", "メリーズ パンツ ビッグ", "メリーズ ファーストプレミアム テープ",
+                     "メリーズ ファーストプレミアム パンツ", "花王 メリーズ ケース 枚×3"],
+        "unit": "枚", "base": "枚", "per_text": "1枚あたり", "words": ["枚入り", "枚入", "枚"], "min_reviews": 0, "range": (30, 600), "group": False,
+        "strip": r"\(?\d+(?:\.\d+)?\s*(?:kg)?\s*[~～〜\-ー－]\s*\d+(?:\.\d+)?\s*kg\)?|生後[^\s]*|\d+\s*[ヵヶか]月[^\s]*",
+        "must": ["メリーズ"],
+        "ng": ["おしりふき", "おしり拭き", "ケーキ", "ギフト", "お試し", "バスケット", "選べる", "大人", "水遊び", "名入れ", "ムーニー", "パンパース", "グーン", "出産祝い", "トレーニング", "サンプル", "定期便"],
+        "variants": [("テープ ビッグより大きい", [r"^(?=.*(?:ビッグ|ビック|BIG)より)(?:(?!パンツ).)*テープ"]),
+                     ("テープ ビッグ", [r"^(?=.*(?:ビッグ|ビック|BIG|XL)(?!より))(?:(?!パンツ).)*テープ"]),
+                     ("テープ L", [r"^(?=.*(?<![A-Za-z0-9])L(?![A-Za-z]))(?:(?!パンツ).)*テープ"]),
+                     ("テープ M", [r"^(?=.*(?<![A-Za-z0-9])M(?![A-Za-z]))(?:(?!パンツ).)*テープ"]),
+                     ("テープ S", [r"^(?=.*(?<![A-Za-z0-9])S(?![A-Za-z]))(?:(?!パンツ).)*テープ"]),
+                     ("テープ 新生児用 小さめ", [r"^(?=.*(?:3S|小さめ|3000g))(?:(?!パンツ).)*テープ"]),
+                     ("テープ 新生児", [r"^(?=.*新生児)(?:(?!パンツ).)*テープ"]),
+                     ("パンツ ビッグより大きい", [r"^(?=.*(?:ビッグ|ビック|BIG)より)(?:(?!テープ).)*パンツ"]),
+                     ("パンツ ビッグ", [r"^(?=.*(?:ビッグ|ビック|BIG|XL)(?!より))(?:(?!テープ).)*パンツ"]),
+                     ("パンツ L", [r"^(?=.*(?<![A-Za-z0-9])L(?![A-Za-z]))(?:(?!テープ).)*パンツ"]),
+                     ("パンツ M", [r"^(?=.*(?<![A-Za-z0-9])M(?![A-Za-z]))(?:(?!テープ).)*パンツ"]),
+                     ("パンツ S", [r"^(?=.*(?<![A-Za-z0-9])S(?![A-Za-z]))(?:(?!テープ).)*パンツ"])],
+        "variant_re": True, "per_variant": 4, "table_rev": True,
+        "tips": ["小さいサイズほど1枚は安い。順位だけで選ばず、今のサイズの行どうしで比べる",
+                 "「エアスルー」はふつうのタイプ、「ファーストプレミアム」は上位のタイプで、1枚あたりの値段が違う",
+                 "サイズアウトがあるので、まとめ買いは1か月分くらいまでにしておくと余らない"],
+    },
+    {
+        "slug": "royal-canin-cat",
+        "title": "ロイヤルカナン 猫用ドライフード 100gあたり単価ランキング",
+        "keyword": "ロイヤルカナン キャットフード ドライ",
+        "keywords": ["ロイヤルカナン インドア キャットフード", "ロイヤルカナン FHN 2kg", "ロイヤルカナン FHN 10kg", "ロイヤルカナン キトン", "ロイヤルカナン センシブル キャットフード", "ロイヤルカナン ユリナリーケア", "ロイヤルカナン インドア 7+", "ロイヤルカナン ステアライズド"],
+        "unit": "100g", "base": "g", "per": 100, "per_text": "100gあたり",
+        "words": {"kg": 1000, "g": 1},
+        "min_reviews": 3, "range": (400, 20000), "group": False,
+        "must": ["猫", "キャット", "FHN", "FBN"], "must_all": ["ロイヤルカナン"],
+        "ng": ["療法", "サポート", "S/O", "S／O", "pHコントロール", "犬", "ドッグ", "ウェット", "パウチ", "缶", "お試し", "スターター", "選べる", "定期便", "並行輸入", "賞味期限間近", "訳あり"],
+        "tags": [(r"ロングヘア", "長毛"), (r"ステアライズド|避妊|去勢", "避妊・去勢した猫")],
+        "variants": [("シニア用（7歳から）", [r"7\+|12\+|中高齢|エイジング"]), ("インドア", ["インドア"]), ("キトン（子猫）", ["キトン"]), ("ユリナリーケア", ["ユリナリー"]), ("センシブル", ["センシブル"]), ("ステアライズド", ["ステアライズド"]), ("エクシジェント", ["エクシジェント"]), ("ヘアボールケア", ["ヘアボール"])],
+        "variant_re": True, "per_variant": 6,
+        "tips": ["動物病院ですすめられる「食事療法食」は入れていない。療法食は獣医師の指示で選ぶもので、値段で切り替えない",
+                 "10kgの大袋は100gあたりが安いが、開けたら1か月ほどで食べ切れる量が目安。1匹なら2kgが目安、2〜3匹なら4kgが食べ切りやすい",
+                 "同じロイヤルカナンでも種類で粒や成分が違う。安いからと急に変えず、1週間ほどかけて混ぜながら切り替える"],
+    },
+    {
+        "slug": "royal-canin-dog",
+        "title": "ロイヤルカナン 犬用ドライフード 100gあたり単価ランキング",
+        "keyword": "ロイヤルカナン ドッグフード ドライ",
+        "keywords": ["ロイヤルカナン ミニ インドア アダルト", "ロイヤルカナン ミニ インドア 8kg", "ロイヤルカナン チワワ 成犬", "ロイヤルカナン プードル 成犬", "ロイヤルカナン ダックスフンド", "ロイヤルカナン 柴犬", "ロイヤルカナン ミニ パピー", "ロイヤルカナン ミディアム アダルト"],
+        "unit": "100g", "base": "g", "per": 100, "per_text": "100gあたり",
+        "words": {"kg": 1000, "g": 1},
+        "min_reviews": 3, "range": (700, 20000), "group": False,
+        "must": ["犬", "ドッグ", "SHN", "BHN"], "must_all": ["ロイヤルカナン"],
+        "ng": ["療法", "サポート", "S/O", "S／O", "pHコントロール", "アミノペプチド", "セレクト", "低分子", "猫", "キャット", "ウェット", "パウチ", "缶", "お試し", "スターター", "選べる", "定期便", "並行輸入", "賞味期限間近", "訳あり"],
+        "tags": [(r"パピー|子犬", "子犬用"), (r"[78][+＋]|12[+＋]|中高齢|高齢犬用|エイジング", "シニア用")],
+        "variants": [("プードル", ["プードル"]), ("チワワ", ["チワワ"]), ("ダックスフンド", ["ダックス"]), ("柴犬", ["柴|シバイヌ"]), ("ほかの犬種専用", ["ヨークシャー|シーズー|シュナウザー|フレンチブル|ポメラニアン|マルチーズ|パグ|ラブラドール|ゴールデン"]),
+                     ("小型犬（ミニ）", ["ミニ|エクストラ ?スモール"]), ("中型犬（ミディアム）", ["ミディアム|中型犬"]), ("大型犬（マキシ）", ["マキシ|ジャイアント"])],
+        "variant_re": True, "per_variant": 6,
+        "tips": ["動物病院ですすめられる「食事療法食」は入れていない。療法食は獣医師の指示で選ぶもので、値段で切り替えない",
+                 "8kgの大袋は100gあたりが安いが、開けたら1か月ほどで食べ切れる量が目安。小型犬1匹なら2〜4kgが無理がない",
+                 "大型犬用は100gあたりが安いが、粒の大きさと成分が違う。体の大きさに合う種類の中で比べる"],
+    },
+    {
+        "slug": "savas",
+        "title": "ザバス プロテイン 100gあたり単価ランキング",
+        "keyword": "ザバス プロテイン",
+        "keywords": ["ザバス ホエイプロテイン100", "ザバス ソイプロテイン100", "ザバス シェイプ&ビューティ", "ザバス プロテイン 2000g", "ザバス ホエイプロテイン100 800g 2袋", "ザバス アクア ホエイプロテイン", "ザバス ウェイトダウン"],
+        "unit": "100g", "base": "g", "per": 100, "per_text": "100gあたり",
+        "words": {"kg": 1000, "g": 1},
+        "min_reviews": 5, "range": (280, 8000), "group": False,
+        "must": ["ザバス", "SAVAS"], "must_all": ["プロテイン"],
+        "ng": ["ml", "ML", "mL", "ドリンク", "シェイカー", "バー", "ジュニア", "タブレット", "お試し", "選べる", "トライアル", "よりどり", "ゼリー", "定期便", "ヨーグルト", "中古"],
+        "variants": [("シェイプ&ビューティ", ["シェイプ"]), ("ウェイトダウン", ["ウ[ェエ]イトダウン"]), ("ウェイトアップ", ["ウ[ェエ]イトアップ|ビッグ"]), ("アクア", ["アクア"]), ("ホエイプロテイン100", ["ホエイ"]), ("ソイプロテイン100", ["ソイ"])],
+        "variant_re": True, "per_variant": 8,
+        "tips": ["ホエイは牛乳、ソイは大豆のたんぱく質。同じザバスでも種類で100gあたりの値段が違うので、同じ種類どうしで比べる",
+                 "1食はおよそ20〜30g。800gなら約28〜40食分になる（量は商品の表示で確かめる）",
+                 "味を選ぶ出品は、味によって値段が違うことがある。カートに入れてから最終の値段を見る"],
     },
     {
         "slug": "cat-food-dry",
@@ -1304,6 +1510,61 @@ TIPS.update({k: v["tips"] for k, v in BABY_GUIDE.items()})
 # 2026-12-13 検索流入の強化（本人了承）: 検索の多い品目だけ、ランキングの下に「知っておきたいこと」と追加の質問を足す。
 # 一般的な事実と計算だけ。体験談・効能は書かない
 GUIDE = {
+    "dolce-gusto-capsule": [
+        ("箱の値段を1個に直すと", "30個入り1,860円なら1個62円、16個入り3箱で3,780円なら1個約79円です。1日1個飲むなら、1か月で約500円の差になります。"),
+        ("カプチーノは1杯2個", "カプチーノやチョコチーノは、コーヒーとミルクのカプセルを1個ずつ使います。16個入りで8杯分なので、1個80円なら1杯160円です。"),
+        ("使えるカプセルの見分け方", "カプセルは機械ごとに形が違います。ドルチェグストの機械で使えるのは「ドルチェグスト専用」または「ドルチェグスト互換」と書いてある物です。"),
+    ],
+    "nespresso-capsule": [
+        ("純正と互換の差を1か月で見る", "純正が50個5,130円なら1個約103円、互換品が140個5,880円なら1個42円です。1日1個飲むなら、1か月で約1,800円の差になります。"),
+        ("使えるカプセルの見分け方", "互換品の多くは「オリジナル」の機械用です。「ヴァーチュオ」の機械はカプセルの形が違うので使えません。"),
+        ("大箱を買う前に", "互換品は機械や味との相性があります。はじめての銘柄は30〜60個くらいで試してから、100個以上の箱を選ぶと無駄が出にくいです。"),
+    ],
+    "brita-cartridge": [
+        ("1日いくらか", "交換の目安は4週間です。1個1,050円なら1日約38円、1個383円の互換品なら1日約14円です。"),
+        ("1年分の数", "4週間に1個なら、1年で13個使います。8個入りと6個入りを1つずつ買うと、1年分とすこしになります。"),
+        ("並行輸入と日本正規品", "並行輸入品は、海外向けに売られているブリタの製品です。箱なしや簡易包装の物もあるので、商品ページの説明を確かめてから選びます。"),
+    ],
+    "gillette-blades": [
+        ("個数で1個の値段が変わる", "プログライドは8個3,500円なら1個約438円、12個4,760円なら1個約397円です。2週間に1個替えるなら、1年（26個）で約1,000円の差になります。"),
+        ("ホルダーに合う替刃", "プログライド・フュージョン・スキンガードは同じ形です。マッハシンとジレットラボは、それぞれ専用のホルダーに付きます。"),
+        ("安い互換品との違い", "商品名に「互換品」とある物は、別の会社が作った替刃です。このページでは「互換」と書かれた物を外しています。"),
+    ],
+    "schick-blades": [
+        ("個数で1個の値段が変わる", "ハイドロ5 カスタムは4個1,200円なら1個300円、16個3,450円なら1個約216円です。2週間に1個替えるなら、1年（26個）で約2,200円の差になります。"),
+        ("ホルダー付きのセットの見方", "「替刃17個」と書かれたセットには、ホルダーに付いている1個を数えた物があります。商品ページの内容の欄で、替刃だけの数を確かめてください。"),
+        ("種類ごとに形が違う", "ハイドロ5、プロテクタースリー、スーパーII・ウルトラは、それぞれ専用のホルダーに付きます。今使っているホルダーの名前を先に見てください。"),
+    ],
+    "hana-celeb": [
+        ("3箱パックとケース買い", "200組の3箱パックが842円なら100組あたり約140円、30箱ケースが7,516円なら約125円です。3箱パックは送料が別にかかる店が多いので、合計の値段で比べます。"),
+        ("1箱は何日もつ？", "1日10組使うなら、200組の1箱は20日です。3箱で約2か月になります。"),
+        ("30箱ケースの置き場所", "30箱は段ボール1箱分の場所を取ります。1人暮らしや来客用なら、3箱パックや20箱入りのほうが置きやすいです。"),
+    ],
+    "pampers": [
+        ("1か月に使う枚数", "1日8枚なら1か月で約240枚です。1枚5円の差は、1か月で約1,200円の差になります。"),
+        ("同じサイズの行で比べる", "新生児やSは1枚30円前後、Lやビッグは40円台からが多く、大きいサイズほど1枚は高くなります。全体の1位ではなく、今のサイズのいちばん安い行を見てください。"),
+        ("テープとパンツの替えどき", "寝返りやはいはいで動くようになると、パンツのほうが替えやすくなります。MとLはテープとパンツの両方があるので、同じサイズの2つの値段を比べて選べます。"),
+    ],
+    "merries": [
+        ("1か月に使う枚数", "1日8枚なら1か月で約240枚です。1枚5円の差は、1か月で約1,200円の差になります。"),
+        ("同じサイズの行で比べる", "新生児やSは1枚20円台から、Lやビッグは30円台後半からが多く、大きいサイズほど1枚は高くなります。全体の1位ではなく、今のサイズのいちばん安い行を見てください。"),
+        ("エアスルーとファーストプレミアム", "エアスルーがふつうのタイプ、ファーストプレミアムが上位のタイプです。同じMサイズでも1枚の値段が違うので、商品名でどちらかを確かめます。"),
+    ],
+    "royal-canin-cat": [
+        ("袋の大きさで100gの値段が変わる", "インドアは10kgで13,000円なら100g130円、4kgで6,000円なら100g150円です。1日50g食べる猫なら、1か月（1.5kg）で300円の差になります。"),
+        ("1袋は何日もつ？", "1日50gなら、2kgは40日、4kgは80日、10kgは200日です。開けてからは早めに食べ切れる量を選びます。"),
+        ("療法食とのちがい", "「ユリナリー S/O」や「〜サポート」は動物病院で使う食事療法食で、このページには入れていません。「ユリナリー ケア」は、ふつうの総合栄養食です。"),
+    ],
+    "royal-canin-dog": [
+        ("袋の大きさで100gの値段が変わる", "プードル成犬用は7.5kgで10,100円なら100g約135円、3kgで4,880円なら100g約163円です。1日80g食べる犬なら、1か月（2.4kg）で約670円の差になります。"),
+        ("1袋は何日もつ？", "1日80gなら、3kgは約37日、8kgは100日です。開けてからは早めに食べ切れる量を選びます。"),
+        ("犬種用とミニ・ミディアム", "プードルやチワワなどの犬種用と、体の大きさで選ぶミニ・ミディアムがあります。同じ小型犬でもミニのほうが100gあたり安いことが多いです。"),
+    ],
+    "savas": [
+        ("袋の大きさで100gの値段が変わる", "ソイプロテイン100は2,000gで7,570円なら100g約379円、900gで3,980円なら100g約442円です。1食21gなら、1食約80円と約93円です。"),
+        ("ホエイとソイの値段", "同じザバスでも、ホエイは100gあたり500円台から、ソイは300円台後半からが多く、ソイのほうが安めです。"),
+        ("ほかのプロテインと比べる", "銘柄にこだわらないなら、ソイもホエイもザバスより100gあたりが安い商品があります。ホエイとソイのランキングも見てから決めると、選ぶ幅が広がります。"),
+    ],
     "beer-350ml": [
         ("ケースの値段を1本に直すと", "24本で4,800円なら1本200円、48本で8,640円なら1本180円です。1本あたり10円の差は、48本で480円の差になります。"),
         ("2ケース買いが安くなりやすい理由", "ビールは重くて送料がかかるので、1ケースだと送料の割合が大きくなります。送料無料の2ケース（48本）は、1本あたりで見ると割安になりやすいです。"),
@@ -1406,6 +1667,40 @@ GUIDE = {
     ],
 }
 GUIDE_QA = {
+    "dolce-gusto-capsule": [
+        ("ドルチェグストのカプセルはネスプレッソの機械で使える？", "使えません。カプセルの形と大きさが違います。買う前に、商品名に自分の機械の名前が入っているかを確かめてください。"),
+    ],
+    "nespresso-capsule": [
+        ("ネスプレッソの互換カプセルはどの機械でも使える？", "多くは「オリジナル」用で、「ヴァーチュオ」の機械では使えません。オリジナル用でも機械との相性があるので、はじめは少ない数で試すと安心です。"),
+    ],
+    "brita-cartridge": [
+        ("ブリタのカートリッジは何日で交換する？", "メーカーの目安は4週間です。1年では13個になります。"),
+        ("互換品でも大丈夫？", "形が合えば取り付けられますが、ブリタの製品ではないので、取り除ける物質や性能は商品ごとに違います。説明と試験結果の表示を確かめて選んでください。"),
+    ],
+    "gillette-blades": [
+        ("プログライドのホルダーにフュージョンの替刃は付く？", "付きます。プログライド・フュージョン・スキンガードは同じ形です。マッハシンとジレットラボの替刃は付きません。"),
+    ],
+    "schick-blades": [
+        ("ハイドロ5のカスタムとプレミアムは同じホルダーで使える？", "使えます。どちらもハイドロ5のホルダーに付きます。"),
+    ],
+    "hana-celeb": [
+        ("鼻セレブはどの買い方がいちばん安い？", "100組あたりでは、3箱×10パックのケース買いが安くなりやすいです。少しだけ欲しい場合は、3箱パックの値段に送料を足して比べてください。"),
+    ],
+    "pampers": [
+        ("さらさらケアと肌へのいちばんは何が違う？", "さらさらケアがふつうのタイプ、肌へのいちばんが上位のタイプです。同じサイズでも1枚あたりの値段が違うので、商品名でどちらかを確かめてください。"),
+    ],
+    "merries": [
+        ("メリーズとパンパースはどちらが安い？", "サイズと時期で変わります。同じサイズの1枚あたりの値段を、このページとパンパースのページで見比べてください。"),
+    ],
+    "royal-canin-cat": [
+        ("ロイヤルカナンの療法食も比べられる？", "このページには入れていません。療法食は獣医師の指示で選ぶものなので、値段だけで選んだり切り替えたりしないでください。"),
+    ],
+    "royal-canin-dog": [
+        ("ロイヤルカナンの療法食も比べられる？", "このページには入れていません。療法食は獣医師の指示で選ぶものなので、値段だけで選んだり切り替えたりしないでください。"),
+    ],
+    "savas": [
+        ("ザバスの2,000gは何食分？", "1食21gで計算すると約95食分です。1日1食なら3か月ほどもちます。"),
+    ],
     "kitchen-paper": [
         ("キッチンペーパー4ロールは何日もつ？", "1日3カット使う場合、50カット×4ロールなら約67日、100カット×4ロールなら約133日、150カット×4ロールなら約200日です。"),
         ("キッチンペーパーとキッチンタオルは違う？", "ほぼ同じ物で、メーカーによって呼び方が違います。このページでは両方をまとめて、100カットあたりの値段で比べています。"),
@@ -1686,7 +1981,7 @@ def is_variant_list(s):
     return False
 
 
-ZEN = str.maketrans("０１２３４５６７８９×Ｘｘ", "0123456789xxx")
+ZEN = str.maketrans("０１２３４５６７８９×Ｘｘ．", "0123456789xxx.")  # 「3．5kg」を5kgと読んでいた（2026-12-20 ロイヤルカナン）
 
 
 def parse_product(name, size, pack, lo, hi, single=False):
@@ -2035,7 +2330,8 @@ def rank(items, cat):
             if n and n < cat.get("min_vol", 0):
                 continue
         elif cat.get("nested"):
-            _ne = parse_nested(it["itemName"], lo=cat["range"][0], hi=cat["range"][1], **cat["nested"])
+            _nn = re.sub(cat["strip"], " ", it["itemName"].translate(ZEN)) if cat.get("strip") else it["itemName"]
+            _ne = parse_nested(_nn, lo=cat["range"][0], hi=cat["range"][1], **cat["nested"])
             n = _ne[0] if _ne else None
             if _ne and _ne[1]:
                 note = f"{_ne[1]:g}g×{_ne[2]}{cat['nested'].get('note_unit', '食')}"
@@ -2076,6 +2372,8 @@ def rank(items, cat):
             note = "互換品" if re.search(r"互換|交換用|対応", it["itemName"]) else ("純正" if re.search(r"純正|正規品", it["itemName"]) else "")
         if cat.get("tags"):  # ペットフード: 年齢・体格の印
             note = "・".join(([note] if cat.get("nested") and note else []) + [lb for pat, lb in cat["tags"] if re.search(pat, it["itemName"])])
+        if cat.get("variant_re"):  # 銘柄のページ: 種類・サイズの印
+            note = "・".join(x for x in [variant_kind(cat, it["itemName"]), note] if x)
         price = it["itemPrice"]
         if price < cat.get("min_price", 0):  # 全巻セットで数百円は1冊だけの出品などの読み違い
             continue
@@ -2125,6 +2423,15 @@ def rank(items, cat):
                 r["others"] = 0
                 kept[key3] = r
                 uniq.append(r)
+        if cat.get("per_variant"):  # 銘柄のページ: 安い順だけだと小さいサイズや安い種類で埋まるので、種類ごとに安い順の数件だけ載せる
+            VARIANT_ROWS[cat["slug"]] = uniq
+            _cnt, _pick = {}, []
+            for r in uniq:
+                k = variant_kind(cat, r["name"])
+                _cnt[k] = _cnt.get(k, 0) + 1
+                if _cnt[k] <= cat["per_variant"]:
+                    _pick.append(r)
+            return add_scores(_pick[:40])
         return add_scores(uniq[:30])
     if cat.get("variants"):  # 種類×入り数の表は、同じ商品をまとめる前の出品（安い順40件）から作る（まとめると入り数違いが消える）
         VARIANT_ROWS[cat["slug"]] = rows[:cat.get("variant_rows", 40)]
@@ -2158,6 +2465,17 @@ def rank(items, cat):
 
 # 関連ジャンル（横のつながり）: 一緒に買われやすい・比べたくなるジャンルを、1位のカードのすぐ下に3〜4個だけ出す
 RELATED = {
+    "dolce-gusto-capsule": ["nespresso-capsule", "stick-latte", "coffee-beans"],
+    "nespresso-capsule": ["dolce-gusto-capsule", "coffee-beans", "stick-latte"],
+    "brita-cartridge": ["water-2l", "tea-500ml", "coffee-beans"],
+    "gillette-blades": ["schick-blades", "toothpaste", "body-soap-refill"],
+    "schick-blades": ["gillette-blades", "toothpaste", "body-soap-refill"],
+    "hana-celeb": ["tissue", "mask", "toilet-paper-double"],
+    "pampers": ["merries", "diaper-pants-l", "diaper-tape-s", "baby-wipes"],
+    "merries": ["pampers", "diaper-pants-l", "diaper-tape-s", "baby-wipes"],
+    "royal-canin-cat": ["cat-food-dry", "cat-litter", "royal-canin-dog"],
+    "royal-canin-dog": ["dog-food-dry", "pet-sheet", "royal-canin-cat"],
+    "savas": ["protein", "protein-soy", "water-2l"],
     "dishwasher-tablet": ["dish-soap-refill", "kitchen-paper", "food-wrap"],
     "dish-soap-refill": ["dishwasher-tablet", "hand-soap-refill", "kitchen-paper"],
     "laundry-gelball": ["ariel-gelball", "liquid-laundry-refill", "softener-refill", "oxygen-bleach"],
@@ -2169,7 +2487,7 @@ RELATED = {
     "food-wrap": ["kitchen-paper", "garbage-bag-45l", "dish-soap-refill"],
     "toilet-paper-double": ["toilet-paper-single", "tissue", "kitchen-paper", "furusato-toilet-paper-double"],
     "toilet-paper-single": ["toilet-paper-double", "tissue", "kitchen-paper", "furusato-toilet-paper-double"],
-    "tissue": ["toilet-paper-double", "kitchen-paper", "disinfect-wipes", "furusato-tissue"],
+    "tissue": ["hana-celeb", "toilet-paper-double", "kitchen-paper", "disinfect-wipes", "furusato-tissue"],
     "garbage-bag-45l": ["food-wrap", "kitchen-paper", "disinfect-wipes"],
     "mask": ["disinfect-wipes", "tissue", "hand-soap-refill"],
     "disinfect-wipes": ["mask", "hand-soap-refill", "baby-wipes"],
@@ -2177,10 +2495,10 @@ RELATED = {
     "aa-battery": ["mobile-battery", "kairo", "water-2l"],
     "kairo": ["kairo-mini", "mask", "aa-battery"],
     "kairo-mini": ["kairo", "mask", "aa-battery"],
-    "diaper-tape-nb": ["diaper-tape-s", "baby-wipes", "baby-formula"],
+    "diaper-tape-nb": ["diaper-tape-s", "pampers", "merries", "baby-wipes", "baby-formula"],
     "diaper-tape-s": ["diaper-tape-m", "baby-wipes", "baby-formula"],
     "diaper-tape-m": ["diaper-pants-m", "baby-wipes", "baby-formula"],
-    "diaper-pants-m": ["diaper-pants-l", "baby-wipes", "liquid-milk"],
+    "diaper-pants-m": ["diaper-pants-l", "pampers", "merries", "baby-wipes", "liquid-milk"],
     "diaper-pants-l": ["diaper-pants-big", "baby-wipes", "liquid-milk"],
     "diaper-pants-big": ["diaper-pants-xbig", "baby-wipes", "disinfect-wipes"],
     "diaper-pants-xbig": ["diaper-pants-big", "baby-wipes", "disinfect-wipes"],
@@ -2195,12 +2513,12 @@ RELATED = {
     "toothpaste": ["sonicare-brush-head", "oralb-brush-head", "cotton-swab"],
     "sonicare-brush-head": ["toothpaste", "oralb-brush-head"],
     "oralb-brush-head": ["toothpaste", "sonicare-brush-head"],
-    "dog-food-dry": ["pet-sheet", "pet-sheet-wide", "cat-food-dry"],
+    "dog-food-dry": ["royal-canin-dog", "pet-sheet", "pet-sheet-wide", "cat-food-dry"],
     "beer-350ml": ["chuhai-350ml", "sparkling-water-500ml", "tea-500ml"],
     "chuhai-350ml": ["beer-350ml", "sparkling-water-500ml", "tea-500ml"],
     "cat-food-wet": ["cat-food-dry", "cat-churu", "cat-litter"],
     "adult-diaper-pants": ["baby-wipes", "disinfect-wipes", "mask"],
-    "cat-food-dry": ["cat-food-wet", "cat-churu", "cat-litter", "pet-sheet", "dog-food-dry"],
+    "cat-food-dry": ["royal-canin-cat", "cat-food-wet", "cat-churu", "cat-litter", "pet-sheet", "dog-food-dry"],
     "cat-churu": ["cat-food-wet", "cat-food-dry", "cat-litter"],
     "pack-rice": ["rice", "furusato-rice", "water-2l"],
     "bath-salt": ["body-soap-refill", "shampoo-refill", "kairo"],
@@ -2215,8 +2533,8 @@ RELATED = {
     "osechi": ["kani", "furusato-kani", "rice"],
     "furusato-kani": ["kani", "furusato-rice", "osechi"],
     "rice": ["soy-sauce", "canola-oil", "water-2l", "furusato-rice"],
-    "coffee-beans": ["water-2l", "sparkling-water-500ml", "protein"],
-    "protein": ["protein-soy", "water-2l", "coffee-beans"],
+    "coffee-beans": ["nespresso-capsule", "dolce-gusto-capsule", "water-2l", "sparkling-water-500ml", "protein"],
+    "protein": ["savas", "protein-soy", "water-2l", "coffee-beans"],
     "protein-soy": ["protein", "water-2l", "soy-sauce"],
     "water-2l": ["sparkling-water-500ml", "tea-500ml", "rice", "furusato-water-2l"],
     "sparkling-water-500ml": ["water-2l", "tea-500ml", "coffee-beans"],
@@ -2310,12 +2628,26 @@ def typical_avg(rows):
 VARIANT_ROWS = {}  # slug → まとめる前の出品（rank が入れる）
 
 
+def variant_kind(cat, name):
+    """銘柄のページ（variant_re）: 種類の語は正規表現。上に書いた種類ほど優先。どれにも当たらなければ None"""
+    s = unicodedata.normalize("NFKC", name)
+    return next((lb for lb, ws in cat["variants"] if any(re.search(w, s) for w in ws)), None)
+
+
 def variant_table(cat, rows):
     """同じ商品の「種類×入り数」ごとの最安。どのサイズ・種類を買えばいちばん安いかを1つの表で答える"""
     vs = cat.get("variants")
     if not vs or not rows:
         return []
     rows = VARIANT_ROWS.get(cat["slug"]) or rows
+    if cat.get("variant_re"):  # 種類ごとの最安を1行ずつ
+        out = []
+        for label, _ in vs:
+            r = min((r for r in rows if variant_kind(cat, r["name"]) == label), key=lambda r: r["unit_price"], default=None)
+            if r:
+                out.append((label, round(r["count"]), r))
+        return out[::-1] if cat.get("table_rev") else out  # おむつは判定の都合で大きいサイズから書いてあるので、表は小さい順に戻す
+
     def kind(name):
         # 商品名の後ろには検索用の語（「部屋干し」など別の種類の名前）が並ぶことが多いので、【】の宣伝を除いた先頭40文字だけで判定。
         # 上に書いた種類ほど優先（「4D 部屋干し用」は部屋干し用）
@@ -2366,6 +2698,8 @@ def best_row(rows):
 # 一人暮らし向けの「少なめの量」の上限（1人で1〜2か月くらいで使い切る量。単位はそのジャンルの base）と、ページに出す言い方
 # 赤ちゃん・ペット・コンタクトなど、世帯の人数で買う量が変わらないジャンルは入れない
 SOLO = {
+    "dolce-gusto-capsule": (48, "48個以下"), "nespresso-capsule": (60, "60個以下"), "brita-cartridge": (3, "3個以下"), "gillette-blades": (4, "4個以下"), "schick-blades": (4, "4個以下"),
+    "hana-celeb": (600, "600組以下（3箱）"), "royal-canin-cat": (2000, "2kg以下"), "royal-canin-dog": (3000, "3kg以下"), "savas": (900, "900g以下"),
     "toilet-paper-double": (700, "700m以下（ダブル約12〜24ロール）"), "toilet-paper-single": (1200, "1,200m以下（シングル約12〜20ロール）"),
     "tissue": (1500, "1,500組以下（約5〜8箱）"), "kitchen-paper": (1000, "1,000カット以下"), "food-wrap": (100, "100m以下"),
     "garbage-bag-45l": (100, "100枚以下"), "mask": (60, "60枚以下"), "disinfect-wipes": (200, "200枚以下"), "cotton-swab": (300, "300本以下"),
@@ -3234,17 +3568,17 @@ POPULAR = ["toilet-paper-double", "diaper-pants-m", "rice", "laundry-gelball", "
 
 GROUPS = [
     ("laundry", "洗濯・キッチン", ["dishwasher-tablet", "dish-soap-refill", "laundry-gelball", "ariel-gelball", "liquid-laundry-refill", "softener-refill",
-                               "oxygen-bleach", "kitchen-paper", "food-wrap"]),
-    ("paper", "紙・生活用品", ["toilet-paper-double", "toilet-paper-single", "tissue", "garbage-bag-45l", "mask",
+                               "oxygen-bleach", "kitchen-paper", "food-wrap", "brita-cartridge"]),
+    ("paper", "紙・生活用品", ["toilet-paper-double", "toilet-paper-single", "tissue", "hana-celeb", "garbage-bag-45l", "mask",
                           "disinfect-wipes", "cotton-swab", "aa-battery", "kairo", "kairo-mini"]),
-    ("baby", "ベビー・衛生用品", ["diaper-pants-m", "diaper-pants-l", "diaper-pants-big", "diaper-tape-nb", "diaper-tape-s",
+    ("baby", "ベビー・衛生用品", ["pampers", "merries", "diaper-pants-m", "diaper-pants-l", "diaper-pants-big", "diaper-tape-nb", "diaper-tape-s",
                                  "diaper-pants-xbig", "diaper-tape-m", "baby-formula", "liquid-milk", "baby-wipes",
                                  "sanitary-napkin", "sanitary-napkin-night"]),
     ("care", "バス・ケア", ["hand-soap-refill", "body-soap-refill", "shampoo-refill", "bath-salt", "adult-diaper-pants", "toothpaste",
-                         "sonicare-brush-head", "oralb-brush-head"]),
-    ("pet", "ペット", ["dog-food-dry", "cat-food-dry", "pet-sheet", "pet-sheet-wide", "cat-litter", "cat-food-wet", "cat-churu"]),
+                         "sonicare-brush-head", "oralb-brush-head", "gillette-blades", "schick-blades"]),
+    ("pet", "ペット", ["dog-food-dry", "cat-food-dry", "royal-canin-dog", "royal-canin-cat", "pet-sheet", "pet-sheet-wide", "cat-litter", "cat-food-wet", "cat-churu"]),
     ("skincare", "スキンケア（運営者が使っている物）", ["curel-milk", "kiso-gg", "obagi-x-lotion", "cosrx-bha"]),
-    ("food", "食品・飲料", ["rice", "pack-rice", "coffee-beans", "stick-latte", "protein", "protein-soy", "water-2l", "sparkling-water-500ml", "tea-500ml", "soy-sauce", "canola-oil", "beer-350ml", "chuhai-350ml", "kani", "osechi"]),
+    ("food", "食品・飲料", ["rice", "pack-rice", "coffee-beans", "stick-latte", "dolce-gusto-capsule", "nespresso-capsule", "protein", "protein-soy", "savas", "water-2l", "sparkling-water-500ml", "tea-500ml", "soy-sauce", "canola-oil", "beer-350ml", "chuhai-350ml", "kani", "osechi"]),
     ("eye", "コンタクトレンズ", ["contact-1day", "contact-2week"]),
     ("phone", "スマホ・通信", ["mobile-battery"]),
     ("furusato", "ふるさと納税", ["furusato-toilet-paper-double", "furusato-tissue", "furusato-rice", "furusato-water-2l",
