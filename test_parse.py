@@ -396,6 +396,15 @@ if __name__ == "__main__":
         if (round(_r[0]["count"]) if _r else None) != _q or (_r and not _r[0]["note"].startswith(_m)):
             bad.append((_s, _n, [(x["count"], x["note"]) for x in _r], _q, _m))
     CASES = CASES + [None] * (len(_T20) + len(_C20) + len(_B20))
+    # 2026-12-21 キッチンペーパー: 「160シート」を読む・大手3社はレビュー3件から
+    _K21 = [("【送料無料】カークランド ペーパータオル キッチンペーパー 24ロール 160シート コストコ", 50, 3840),
+            ("日本製紙クレシア scottle fine 3倍巻きキッチンタオル 2ロール(150カット) 【日用消耗品】", 7, 300),
+            ("ハロー キッチンタオル(100カット×4ロール)【ハロー】", 9, None)]
+    for _n, _rv, _q in _K21:
+        _r = build.rank([{"itemName": _n, "itemPrice": 600, "itemCode": "t:1", "reviewCount": _rv}], dict(build.CATEGORIES_BY_SLUG["kitchen-paper"], max_unit=None))
+        if (round(_r[0]["count"]) if _r else None) != _q:
+            bad.append(("kitchen-paper", _n, [x["count"] for x in _r], _q))
+    CASES = CASES + [None] * len(_K21)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
