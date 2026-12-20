@@ -19,6 +19,20 @@ FAQ = [
 ]
 
 
+# 2026-12-20 本人了承: Bingで実際にクリックされた検索語「１枚あたりの値段を求める」に答える節
+HOWTO = """<h2 id=howto>1枚あたりの値段の求め方</h2>
+<p><b>1枚あたりの値段 ＝ 値段 ÷ 全部の枚数</b></p>
+<ol><li>全部の枚数を出す（1袋の枚数 × 袋の数）</li><li>送料がかかるなら、値段に足す</li><li>値段を全部の枚数で割る</li></ol>
+<table class=ht><caption>計算の例</caption><thead><tr><th>買うもの</th><th>計算</th><th>1つあたり</th></tr></thead><tbody>
+<tr><td>おしりふき 80枚×12袋 1,920円</td><td>1,920 ÷ 960枚</td><td><b>1枚 2.0円</b></td></tr>
+<tr><td>おむつ 58枚×3袋 4,350円</td><td>4,350 ÷ 174枚</td><td><b>1枚 25.0円</b></td></tr>
+<tr><td>マスク 50枚 600円＋送料400円</td><td>1,000 ÷ 50枚</td><td><b>1枚 20.0円</b></td></tr>
+<tr><td>洗剤 1.5kg 900円</td><td>900 ÷ 1,500g × 100</td><td><b>100g 60.0円</b></td></tr>
+<tr><td>トイレットペーパー 50m×12ロール 720円</td><td>720 ÷ 600m × 100</td><td><b>100m 120.0円</b></td></tr>
+</tbody></table>
+<p class=mut>値段は計算のための例です。「何枚で1円か」を知りたいときは逆に、枚数 ÷ 値段 で出せます（960枚 ÷ 1,920円 ＝ 1円で0.5枚）。比べるときは、1枚あたりの値段が小さいほうが安い商品です。</p>"""
+
+
 def render_calc(site, groups, by_slug, short, per_text_of):
     e = html.escape
     url = f"{site}calc.html"
@@ -35,9 +49,9 @@ def render_calc(site, groups, by_slug, short, per_text_of):
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]},
         ensure_ascii=False)
     title = "単価計算ツール｜1個・1枚・100gあたりの値段を計算して比較【無料】｜TANKA"
-    desc = "価格と内容量を入れるだけで、1個・1枚・100g・100mlあたりの値段を自動計算。最大4商品を並べて、どれが何%安いかすぐ分かります。セット数・ポイント還元にも対応。"
+    desc = "価格と内容量を入れるだけで、1個・1枚・100g・100mlあたりの値段を自動計算。最大4商品を並べて、どれが何%安いかすぐ分かります。1枚あたりの値段の求め方（式と計算例）つき。セット数・ポイント還元にも対応。"
     page = PAGE.replace("@@TITLE@@", e(title)).replace("@@DESC@@", e(desc)).replace("@@URL@@", e(url))
-    return page.replace("@@LINKS@@", links).replace("@@FAQ@@", faq_html).replace("@@LD@@", ld)
+    return page.replace("@@LINKS@@", links).replace("@@HOWTO@@", HOWTO).replace("@@FAQ@@", faq_html).replace("@@LD@@", ld)
 
 
 PAGE = """<!doctype html><html lang=ja><head><meta charset=utf-8>
@@ -61,6 +75,7 @@ label{font-size:.75rem;color:var(--mut);display:block}input{width:100%;font:16px
 .out{grid-column:1/-1;font-size:.95rem}.out strong{font-size:1.25rem}.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;padding:0 6px;font-size:.75rem;margin-left:6px}
 .lk{display:flex;flex-wrap:wrap;gap:6px}.lk a{border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-decoration:none;color:var(--fg);background:var(--card);font-size:.88rem}
 .lk a small{display:block;color:var(--mut);font-size:.72rem}
+.ht{width:100%;border-collapse:collapse;font-size:.88rem}.ht th,.ht td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}.ht caption{text-align:left;color:var(--mut);font-size:.8rem}
 details{border-bottom:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}
 @media(max-width:520px){.row{grid-template-columns:1fr 1fr}}</style></head><body><main>
 <p class=mut><a href="./">TANKA</a> › 単価計算ツール</p>
@@ -69,6 +84,7 @@ details{border-bottom:1px solid var(--line);padding:8px 0}summary{cursor:pointer
 <div class=units id=units></div>
 <div id=rows></div>
 <p class=mut>送料がかかる商品は、価格に送料を足して入力してください。ポイント倍率は任意です（例: 5倍なら 5）。</p>
+@@HOWTO@@
 <h2>計算済みの最安ランキング（毎日更新）</h2>
 <p>よく買う日用品は、TANKAが楽天市場の商品を毎日自動で単価計算しています。自分で計算しなくても、安い順にすぐ分かります。</p>
 @@LINKS@@

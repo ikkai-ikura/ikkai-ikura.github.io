@@ -6,7 +6,7 @@
 """
 import html
 from calc_page import render_calc
-from features import FEATURES, HUBS, HUB_OF, feature_cards, render_feature
+from features import FEATURES, HUBS, HUB_OF, event_strip, feature_cards, render_feature
 from monthly import PAGES as MONTHLY, render_monthly
 from report import SLUG as REPORT_SLUG, render_report
 from report_bulk import SLUG as BULK_SLUG, bulk_stat, render_bulk
@@ -3482,6 +3482,7 @@ a:focus-visible,input:focus-visible{{outline:2px solid var(--acc);outline-offset
 </section>
 <div class=bar><input id=q type=search placeholder="さがす（例：洗剤、猫、トイレットペーパー、キュキュット、呪術廻戦）" aria-label="ジャンルをさがす" autocomplete=off>
 <nav class=chips aria-label="カテゴリ">{"<a href='#hot'>売れ筋</a>" if hot_html else ""}{"<a href='#drops'>値下がり</a>" if picked else ""}{"<a href='#today'>今が買い時</a>" if deal_html else ""}<a href='#tokushu'>特集</a><a href="calc.html">単価計算ツール</a>{chips}</nav></div>
+{event_strip()}
 {hot_html}
 {drop_html}
 {feature_cards(int(updated[5:7])).replace("<div class=fcs>", "<div class=fcs>" + "".join(f"<a class=fc href='{p['slug']}.html'><span class=now>新</span><b>{e(p['short'])}</b><span>{e(p['title'])}</span></a>" for p in MONTHLY), 1)}
