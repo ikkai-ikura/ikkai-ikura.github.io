@@ -36,6 +36,8 @@ FEATURES = [
         "desc": "貼るカイロ（レギュラー・ミニ）・不織布マスク・ティッシュ・水2L・乾電池など、冬に買い置きしたい消耗品を楽天市場の1枚・1本あたりの安い順で比較。ひと冬に使う量の目安と、買い置きのコツもまとめました。毎朝更新。",
         "lead": "寒さと風邪のシーズンは、カイロ・マスク・ティッシュの減りが早くなります。どれも未開封なら長くもつので、安いときの箱買いが向いています。",
         "months": [11, 12, 1, 2],
+        # 2026-12-21 本人OK: 1〜2月はトップのカードの題名を「乾燥・かぜの季節の買い置き」に（ページ本体の題名は変えない）
+        "card_title_months": ([1, 2], "冬の乾燥・かぜの季節の買い置き（マスク・ティッシュ・鼻セレブ・ハンドソープ）"),
         "guide": [
             ("買い置きの目安", "マスクは1人1日1枚として、4人家族なら1か月で約120枚。カイロは通勤・通学で1日1〜2枚使うと、冬のあいだ（約3か月）で1人100〜180枚ほどです。どちらも未開封なら長く保管できるので、安いときの箱買いが向いています。"),
             ("水と電池の備え", "飲み水は1人1日3Lが目安で、最低3日分、できれば1週間分の備蓄がすすめられています。4人家族の3日分なら2Lペットボトルで18本です。停電に備えるライトやラジオは単3電池を使うものが多いので、40本パックを1つ置いておくと安心です。"),
@@ -50,6 +52,8 @@ FEATURES = [
             ("kairo-mini", "首・肩・お腹など狙って貼るならミニ。1枚あたりはレギュラーより安いことが多い"),
             ("mask", "風邪・インフルエンザの季節に。1枚あたりで見ると差が大きい"),
             ("tissue", "鼻かぜの時期は消費が倍に。5箱パックのまとめ買いで"),
+            ("hana-celeb", "鼻をかむ回数が多い時期に。1組あたりはふつうのティッシュより高めなので、箱数で比べて"),
+            ("hand-soap-refill", "手洗いの回数が増える季節に。詰め替えの大容量ほど100mlあたりが下がる"),
             ("water-2l", "雪や停電の備えにも。1人1日3Lが目安"),
             ("aa-battery", "停電時のライト・ラジオ用に"),
             ("tea-500ml", "乾燥する季節の水分補給に。箱買いで1本あたりが下がる"),
@@ -364,11 +368,19 @@ def event_strip():
             "<script>[].forEach.call(document.querySelectorAll('[data-evend]'),function(x){if(Date.now()>Date.parse(x.dataset.evend))x.remove()});</script>")
 
 
+def card_title(f, month):
+    """トップのカードの題名。card_title_months の月だけ差し替える"""
+    cm = f.get("card_title_months")
+    if cm and month in cm[0]:
+        return cm[1]
+    return f.get("card_title") or f["title"]
+
+
 def feature_cards(month):
     e = html.escape
     cards = "".join(
         f"<a class=fc href='{f['slug']}.html'>{'<span class=now>今月</span>' if month in f['months'] else ''}"
-        f"<b>{e(f['short'])}</b><span>{e(f.get('card_title') or f['title'])}</span>{event_band(f, 'evb')}</a>" for f in active(month) if not event_over(f))
+        f"<b>{e(f['short'])}</b><span>{e(card_title(f, month))}</span>{event_band(f, 'evb')}</a>" for f in active(month) if not event_over(f))
     return ("<style>.tokushu{margin-top:22px;scroll-margin-top:120px}.fcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}"
             ".fc{position:relative;display:grid;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;color:inherit;text-decoration:none}"
             ".fc:hover{border-color:var(--acc)}.fc b{font-size:1.05rem}.fc span{font-size:.78rem;color:var(--mut);line-height:1.4}"
