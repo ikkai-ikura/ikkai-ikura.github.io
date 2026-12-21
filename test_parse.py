@@ -367,6 +367,13 @@ if __name__ == "__main__":
         ("P5倍キャンペーン！12/19の20時から※要エントリー※ エルコンワンデー 30枚入 2箱セット", "エルコンワンデー 30枚入 2箱セット"),
         ("大感謝祭期間中はエントリーで全品ポイント5倍! サンガリア あなたのお茶 500ml", "サンガリア あなたのお茶 500ml"),
         ("ライオン 4kg×4本／ケース", "ライオン 4kg×4本／ケース"),
+        # 2026-12-22 終わりの時刻が無い宣伝で「12/21 20:00〜12 48本」になっていた
+        ("12/21 20:00〜12/25までP2倍 【最強配送】【送料無料】サントリー こだわり酒場のレモンサワー 追い足しレモン 5％ 350ml×2ケース/48本 【一部地域送料無料対象外】 YTR ssyn",
+         "サントリー こだわり酒場のレモンサワー 追い足しレモン 5％ 350ml×2ケース/48本"),
+        ("【楽天1位】【送料無料】12/22 23:59迄 マスク 30枚", "マスク 30枚"),
+        ("本日限りSALE 12/22 23:59迄 マスク 不織布 立体 20枚", "マスク 不織布 立体 20枚"),
+        ("≪激アツ価格！24日10時まで≫ ロイヤルカナン 10kg", "ロイヤルカナン 10kg"),
+        ("1/2サイズ 12/24本入 お茶", "1/2サイズ 12/24本入 お茶"),
     ]
     for _n, _e in _C20:
         if build.clean_name(_n) != _e:
@@ -405,6 +412,13 @@ if __name__ == "__main__":
         if (round(_r[0]["count"]) if _r else None) != _q:
             bad.append(("kitchen-paper", _n, [x["count"] for x in _r], _q))
     CASES = CASES + [None] * len(_K21)
+    # 2026-12-22 顔に貼る美容のシートマスクは不織布マスクに入れない
+    _M22 = [("楽天1位★シートマスク 30枚 大容量 パック 個包装 VC200 ヒト幹細胞", None), ("不織布マスク 50枚入 ふつうサイズ", 50)]
+    for _n, _q in _M22:
+        _r = build.rank([{"itemName": _n, "itemPrice": 600, "itemCode": "t:1", "reviewCount": 999}], build.CATEGORIES_BY_SLUG["mask"])
+        if (round(_r[0]["count"]) if _r else None) != _q:
+            bad.append(("mask", _n, [x["count"] for x in _r], _q))
+    CASES = CASES + [None] * (len(_M22) + 5)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
