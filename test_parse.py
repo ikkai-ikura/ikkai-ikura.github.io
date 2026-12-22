@@ -428,6 +428,21 @@ if __name__ == "__main__":
         if _got != (_b, _g):
             bad.append(("検索に出す条件", _s, _n, _got))
     CASES = CASES + [None] * len(_I)
+    # 2026-12-23 宣伝の【】の中だけに「炭酸水」がある普通の水は入れない／「（詰替用）×3本」を読む／先頭の宣伝を消す
+    _D23 = [("sparkling-water-500ml", "【New！炭酸水が1本49.5円！】国産 天然水 500ml 42本 水 送料無料 ナチュラルミネラルウォーター", None),
+            ("sparkling-water-500ml", "【最安値挑戦中】炭酸水 500ml 送料無料 24本 強炭酸水", 24),
+            ("dish-soap-refill", "ライオン　チャーミーグリーン　4L　業務用（詰替用）×3本／ケース", 12000),
+            ("dish-soap-refill", "ライオン チャーミーグリーン 4L 業務用 大容量 詰め替え 詰替タイプ", 4000)]
+    for _s, _n, _q in _D23:
+        _r = build.rank([{"itemName": _n, "itemPrice": 2000, "itemCode": "t:1", "reviewCount": 999}], build.CATEGORIES_BY_SLUG[_s])
+        if (round(_r[0]["count"]) if _r else None) != _q:
+            bad.append((_s, _n, [x["count"] for x in _r], _q))
+    _C23 = [("(1/1 09:59迄)コーヒー豆 粉 2kg", "コーヒー豆 粉 2kg"), ("15%OFFクーポン★モバイルバッテリー 軽量", "モバイルバッテリー 軽量"),
+            ("枚数限定10％OFFクーポンあり【楽天オリジナル】炭酸水 500ml×48本", "炭酸水 500ml×48本")]
+    for _n, _q in _C23:
+        if build.clean_name(_n) != _q:
+            bad.append(("clean_name", _n, build.clean_name(_n), _q))
+    CASES = CASES + [None] * (len(_D23) + len(_C23))
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
