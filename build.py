@@ -77,6 +77,8 @@ def DIAPER(kind, size):
         "trusted": ["メリーズ", "パンパース", "ムーニー", "グーン", "マミーポコ", "ジェンキー", "GENKI"], "min_reviews_brand": 0,
         "tips": DIAPER_TIPS[kind],
     }
+MIN_INDEX_OWNER = 3  # 2026-12-22 本人OK: 運営者が使っている物（OWNER_SMALL）だけは3件から Bing に出す。Google には5件未満のあいだ出さない
+OWNER_SMALL = {"cosrx-bha", "kiso-gg"}
 MIN_INDEX = 5  # 掲載がこれ未満のページは中身が薄いので検索エンジンに載せない（サイトマップからも外す）
 try:  # TANKA経由で売れたジャンル（13時のアフィ集計で追記）。ROOMの夜の売れ筋枠に使う
     SOLD = {k: v for k, v in json.loads((ROOT / "sold.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
@@ -105,8 +107,10 @@ GOOGLE_KEEP = {
 }
 
 
-def google_ok(cat):
-    """Googleに出すか（indexable を満たしたうえで）。ふるさと納税は12月が本番なので全部出す"""
+def google_ok(cat, count=MIN_INDEX):
+    """Googleに出すか（indexable を満たしたうえで）。ふるさと納税は12月が本番なので全部出す。掲載5件未満は出さない"""
+    if count < MIN_INDEX:
+        return False
     if cat.get("manga"):
         # 2026-12-06 本人了承: 漫画は Google にだけ出さない（約50の似た一覧ページがサイト全体の評価を下げている可能性。
         # SCは11/10以降「クロール済み未登録」でサイト単位に止まっている）。Bing（Copilot引用は漫画ページ）には全部出す
@@ -116,7 +120,7 @@ def google_ok(cat):
 
 def indexable(cat, count):
     """検索エンジンに載せるページか。まとめページに入ったジャンル・表示のない漫画・掲載5件未満は載せない"""
-    if count < MIN_INDEX or cat["slug"] in HUB_OF:
+    if count < (MIN_INDEX_OWNER if cat["slug"] in OWNER_SMALL else MIN_INDEX) or cat["slug"] in HUB_OF:
         return False
     # 2026-11-22: 検索で表示ゼロだった ONE PIECE 全巻セットから実際に売れた（12,075円）ので、漫画の絞り込みはやめて全作品を検索対象に戻す。
     # MANGA_INDEXED は「検索で表示がある作品」の記録として残す
@@ -3217,7 +3221,7 @@ def render(cat, rows, updated, hist=None):
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>{e(seo_title)}</title>
 <meta name=description content="{e(desc)}">
-<link rel=canonical href="{url}">{("" if google_ok(cat) else "<meta name=googlebot content='noindex,follow'>") if indexable(cat, len(rows)) else "<meta name=robots content='noindex,follow'>"}
+<link rel=canonical href="{url}">{("" if google_ok(cat, len(rows)) else "<meta name=googlebot content='noindex,follow'>") if indexable(cat, len(rows)) else "<meta name=robots content='noindex,follow'>"}
 <meta property=og:title content="{e(seo_title)}"><meta property=og:description content="{e(desc)}">
 <meta property=og:url content="{url}"><meta property=og:type content=article><meta property=og:site_name content="TANKA">
 <meta property=og:image content="{e(rows[0]['img'] if rows else '')}"><meta name=twitter:card content=summary>
@@ -4091,7 +4095,7 @@ def main():
     idx = [c for c in CATEGORIES if indexable(c, summary.get(c["slug"], {}).get("count", 0))]
     # 2026-12-02 検索対策: Google用の sitemap.xml には googlebot noindex のページを入れない（38件が混ざり矛盾した合図になっていた）。
     # Bing（IndexNow）は全部に出すので、全ページの一覧は sitemap-all.xml に分ける（robots.txt には載せない）
-    for name, cats in (("sitemap.xml", [c for c in idx if google_ok(c)]), ("sitemap-all.xml", idx)):
+    for name, cats in (("sitemap.xml", [c for c in idx if google_ok(c, summary.get(c["slug"], {}).get("count", 0))]), ("sitemap-all.xml", idx)):
         xml = "".join(f"<url><loc>{u}</loc><lastmod>{day}</lastmod></url>" for u in base + [f"{site}{c['slug']}.html" for c in cats])
         (OUT / name).write_text(
             '<?xml version="1.0" encoding="UTF-8"?>' + chr(10)

@@ -419,6 +419,15 @@ if __name__ == "__main__":
         if (round(_r[0]["count"]) if _r else None) != _q:
             bad.append(("mask", _n, [x["count"] for x in _r], _q))
     CASES = CASES + [None] * (len(_M22) + 5)
+    # 2026-12-22 検索に出す条件: 運営者が使っている2ページは3件から Bing だけ、ほかは5件から
+    _I = [("cosrx-bha", 2, False, False), ("cosrx-bha", 4, True, False), ("cosrx-bha", 5, True, True), ("kiso-gg", 4, True, False),
+          ("mask", 4, False, False), ("mask", 30, True, True), ("hana-celeb", 30, True, False)]
+    for _s, _n, _b, _g in _I:
+        _c = build.CATEGORIES_BY_SLUG[_s]
+        _got = (build.indexable(_c, _n), build.indexable(_c, _n) and build.google_ok(_c, _n))
+        if _got != (_b, _g):
+            bad.append(("検索に出す条件", _s, _n, _got))
+    CASES = CASES + [None] * len(_I)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]

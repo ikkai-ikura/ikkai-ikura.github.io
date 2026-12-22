@@ -30,6 +30,30 @@ FEATURES = [
         ],
     },
     {
+        # 2026-12-22 本人OK: 2〜4月だけトップに出す（冬の備えより先）。ページは先に公開しておく
+        "slug": "tokushu-kafun",
+        "short": "花粉の季節",
+        "title": "花粉の季節の買い置き 最安まとめ（マスク・鼻セレブ・ティッシュ）",
+        "desc": "花粉の季節に減りが早い不織布マスク・鼻セレブ・ティッシュを、楽天市場の1枚・100組あたりの安い順で比較。2か月でどれくらい使うかの計算例と、ふつうのティッシュと保湿ティッシュの使い分けもまとめました。毎朝更新。",
+        "lead": "花粉の季節は、マスクとティッシュがふだんより早く減ります。どちらも長くもつ消耗品なので、始まる前に使う量を見積もって、1枚・1組あたりで比べて買うと無駄が出にくいです。",
+        "months": [2, 3, 4],
+        "only_months": True,
+        "guide": [
+            ("2か月で使う量の計算例", "マスクを1人1日1枚使うと、2か月（60日）で60枚。4人家族なら240枚です。ティッシュは、1日20回・1回1組で計算すると60日で1,200組。1箱200組なら6箱、150組なら8箱にあたります。使う回数は人によって違うので、ご自身の回数に置きかえて計算してください。"),
+            ("鼻セレブとふつうのティッシュの使い分け", "保湿タイプの鼻セレブは、ふつうのティッシュより1組あたりの値段が高めです。鼻をかむときは保湿タイプ、テーブルを拭くときなどはふつうのティッシュ、と分けると減り方を抑えられます。どちらも箱によって組数が違うので、箱の値段ではなく100組あたりで比べてください。"),
+            ("買う時期の目安", "スギの花粉は、関東から西では2月ごろから飛び始め、3月ごろに多くなる年が多いです。地域や年によって時期が変わるので、お住まいの地域の飛散情報を見て、始まる前にそろえておくと慌てません。"),
+        ],
+        "faq": [
+            ("マスクは何枚入りを買えばいい？", "1人で2か月使うなら60枚前後が目安です。枚数の多い箱がいつも1枚あたり安いとは限らないので、このページの1枚あたりの値段で比べてください。初めての商品は、大きさやつけ心地を小さい箱で確かめてからのほうが無駄になりません。"),
+            ("ティッシュの「組」は何枚のこと？", "2枚重ねのティッシュは、2枚で1組です。「400枚（200組）」と書かれていれば、使える回数は200回分です。枚数だけで比べると見誤りやすいので、このページでは100組あたりの値段にそろえています。"),
+        ],
+        "items": [
+            ("mask", "1人1日1枚で2か月60枚。1枚あたりの差が合計に効く"),
+            ("hana-celeb", "鼻をかむ回数が多い人に。ふつうのティッシュより高めなので100組あたりで比べて"),
+            ("tissue", "鼻をかむ以外の用途はこちらに回すと、保湿タイプが長もちする"),
+        ],
+    },
+    {
         "slug": "tokushu-winter",
         "short": "冬の備え",
         "title": "冬の備え 消耗品の最安まとめ（カイロ・マスク・ティッシュ）",
@@ -380,7 +404,7 @@ def feature_cards(month):
     e = html.escape
     cards = "".join(
         f"<a class=fc href='{f['slug']}.html'>{'<span class=now>今月</span>' if month in f['months'] else ''}"
-        f"<b>{e(f['short'])}</b><span>{e(card_title(f, month))}</span>{event_band(f, 'evb')}</a>" for f in active(month) if not event_over(f))
+        f"<b>{e(f['short'])}</b><span>{e(card_title(f, month))}</span>{event_band(f, 'evb')}</a>" for f in active(month) if not event_over(f) and not (f.get("only_months") and month not in f["months"]))
     return ("<style>.tokushu{margin-top:22px;scroll-margin-top:120px}.fcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}"
             ".fc{position:relative;display:grid;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;color:inherit;text-decoration:none}"
             ".fc:hover{border-color:var(--acc)}.fc b{font-size:1.05rem}.fc span{font-size:.78rem;color:var(--mut);line-height:1.4}"
