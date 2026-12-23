@@ -443,6 +443,26 @@ if __name__ == "__main__":
         if build.clean_name(_n) != _q:
             bad.append(("clean_name", _n, build.clean_name(_n), _q))
     CASES = CASES + [None] * (len(_D23) + len(_C23))
+    # 2026-12-24 先頭に続けて並ぶ宣伝を消す・商品名は残す／ペットの食器用は入れない／レビュー0件を「総合おすすめ」にしない
+    _C24 = [("明日23:59迄P3倍★最大P12倍！最安値挑戦12,499円送料無料！メガ盛り3kg！ボイル 本ズワイガニ足", "メガ盛り3kg！ボイル 本ズワイガニ足"),
+            ("12月19日20時〜エントリーしてポイント5倍★ネスレ ネスカフェ ドルチェグスト", "ネスレ ネスカフェ ドルチェグスト"),
+            ("SS限定 最安で1780円 モバイルバッテリー 軽量", "モバイルバッテリー 軽量"),
+            ("レビュー投稿で100円クーポン ネスプレッソ コーヒーカプセル 100個", "ネスプレッソ コーヒーカプセル 100個"),
+            ("50％OFFクーポン おせち おせち料理 2027", "おせち おせち料理 2027"),
+            ("P10倍★最大20倍！ 『新作 若狭』カニ・あわび", "『新作 若狭』カニ・あわび"),
+            ("レビューキャンペーン目玉品◎激安2箱セット◎2箱合計10.52キロ", "激安2箱セット◎2箱合計10.52キロ"),
+            ("P&G アリエールジェルボール4D微香 83個", "P&G アリエールジェルボール4D微香 83個"),
+            ("トイレットペーパー ダブル 2倍巻き 12ロール", "トイレットペーパー ダブル 2倍巻き 12ロール")]
+    for _n, _q in _C24:
+        if build.clean_name(_n) != _q:
+            bad.append(("clean_name", _n, build.clean_name(_n), _q))
+    if build.rank([{"itemName": "わんにゃん食器の洗剤 詰替え用 1L", "itemPrice": 2000, "itemCode": "t:1", "reviewCount": 999}], build.CATEGORIES_BY_SLUG["dish-soap-refill"]):
+        bad.append(("dish-soap-refill", "ペットの食器用が入った", None))
+    _pr = [{"rating": 0, "reviews": 0, "unit_price": 49, "count": 30, "free_ship": False, "score": 90},
+           {"rating": 4.0, "reviews": 15, "unit_price": 60, "count": 90, "free_ship": True, "score": 80}]
+    if any("総合" in lb and r["reviews"] < 10 for lb, r in build.pick_rows(_pr, None)):
+        bad.append(("pick_rows", "レビュー0件が総合おすすめ", None))
+    CASES = CASES + [None] * (len(_C24) + 2)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
