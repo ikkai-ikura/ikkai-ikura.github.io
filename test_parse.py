@@ -463,6 +463,13 @@ if __name__ == "__main__":
     if any("総合" in lb and r["reviews"] < 10 for lb, r in build.pick_rows(_pr, None)):
         bad.append(("pick_rows", "レビュー0件が総合おすすめ", None))
     CASES = CASES + [None] * (len(_C24) + 2)
+    # 動いていない値段を「買い時」「最安値」と言わない。下がった時は言う。7日未満は出さない
+    _h = lambda vs: [(f"2026-12-{i + 1:02d}", v) for i, v in enumerate(vs)]
+    for _vs, _buy, _same in [([50.0] * 9, False, True), ([50.0] * 8 + [40.0], True, False), ([40.0] + [50.0] * 8, False, False), ([50.0] * 6, False, False)]:
+        _v, _t = build.buy_verdict(_h(_vs), "個"), build.trend_html(_h(_vs), "個")
+        if ("買い時" in _v, "変わっていません" in _v, "最安値" in _t, "変わっていません" in _t) != (_buy, _same, _buy, _same):
+            bad.append(("buy_verdict", _vs, _v))
+    CASES = CASES + [None] * 4
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]

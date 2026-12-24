@@ -2916,6 +2916,8 @@ def trend_html(hist, unit):
     now = vals[-1]
     if len(pts) < 7:
         badge = f"<span class=tb>価格を記録中（{len(pts)}日目）</span>"
+    elif max(vals) == min(vals):  # 一度も動いていないだけの値段を「最安値」と呼ばない
+        badge = f"<span class=tb>この{len(vals)}日間、値段は変わっていません</span>"
     elif now <= min(vals):
         badge = f"<span class='tb hot'>過去{len(vals)}日で最安値</span>"
     elif now <= sorted(vals)[len(vals) // 4]:
@@ -3045,6 +3047,8 @@ def buy_verdict(hist, unit, note=""):
     if len(vals) < 7:
         return ""
     now, lo, n = vals[-1], min(vals), len(vals)
+    if max(vals) == lo:  # 動いていないだけなので「買い時」とは言わない（2026-12-24 本人了承）
+        return f"最安の値段は、この{n}日間変わっていません。"
     if now <= lo:
         return f"今日の最安は過去{n}日でいちばん安い水準で、買い時です。"
     if now <= sorted(vals)[n // 4]:
