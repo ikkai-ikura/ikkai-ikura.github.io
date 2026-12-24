@@ -3711,7 +3711,7 @@ def render_index(summary, updated, drops=None, history=None):
     buy = {}
     for slug, h in (history or {}).items():
         vals = [v for _, v in h[-30:]]
-        if len(vals) >= 7:
+        if len(vals) >= 7 and max(vals) > min(vals):  # 一度も動いていないジャンルは「買い時」にしない（2026-12-24 本人了承）
             if vals[-1] <= min(vals):
                 buy[slug] = (0, len(vals))
             elif vals[-1] <= sorted(vals)[len(vals) // 4]:
