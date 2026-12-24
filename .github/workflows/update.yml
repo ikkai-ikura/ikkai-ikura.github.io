@@ -21,6 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 待っている間に前のビルドが公開した分も含めて、最新の main から作る（起動時の版から作ると、公開時に2回分のページが行単位で混ざる。2026-12-25 に12ページで発生）
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
