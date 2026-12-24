@@ -439,7 +439,7 @@ CATEGORIES = [
                "ミニ", "mini", "MINI", "イヤリング", "直貼", "肌に直接", "温熱用具"],
         "tips": ["レギュラーは背中・腰など広い範囲を長く温めたいとき向け。ミニは「貼るカイロ（ミニ）」のページで別に比べている",
                  "低温やけど防止のため、直接肌に貼らず寝るときは使わない",
-                 "未開封なら数年もつので、シーズン前の箱買いが安い"],
+                 "未開封なら使用期限まで数年あるものが多いので、余っても次の冬に使える（期限は袋で確認）。どの枚数が割安かは、枚数ごとの早見表で比べる"],
     },
     {
         "slug": "kairo-mini",
@@ -553,7 +553,7 @@ CATEGORIES = [
         "min_reviews": 5, "range": (4, 500),
         "must": ["ちゅ～る", "ちゅ〜る", "ちゅーる", "チュール"],
         "ng": ["動物病院", "療法", "低リン", "pHコントロール", "投薬用", "犬用", "ドッグ", "わんちゅ", "ワンちゅ", "ドレス", "ワンピース", "スカート", "リボン",
-               "ちゅ〜るゼリー", "ちゅ～るゼリー", "お試し", "定期便", "ごはんちゅ", "おもちゃ", "スプーン", "ホルダー", "ぬいぐるみ"],
+               "ちゅ〜るゼリー", "ちゅ～るゼリー", "お試し", "定期便", "ごはんちゅ", "おもちゃ", "スプーン", "ホルダー", "ぬいぐるみ", "ちゅ〜る代替", "ちゅ～る代替", "ちゅーる代替"],
         "tags": [(r"総合栄養食", "総合栄養食"), (r"1[15]歳|シニア", "シニア用"), (r"子猫|仔猫", "子猫用")],
         "tips": ["「総合栄養食」と書かれたもの以外は、おやつ（間食）。主食の代わりにはしない",
                  "1日に与える本数の目安は商品の表示で確認し、そのぶん主食を減らす",
@@ -1217,7 +1217,7 @@ for _slug, _title, _must, _minv in MANGA:
         "manga": True, "min_vol": _minv, "min_price": 500, "group": False, "pages": 2, "min_reviews": 0, "outlier": 0.2, "max_unit": 3000, "tips": MANGA_TIPS,
         "must": _must, "must_all": ["全巻"],
         "ng": ["グッズ", "Blu-ray", "DVD", "ポスター", "アクリル", "カード", "フィギュア", "ファンブック", "画集",
-               "小説", "ノベライズ", "ぬいぐるみ", "Tシャツ", "収納", "ブックカバー", "シール", "缶バッジ",
+               "小説", "ノベライズ", "ライトノベル", "ヒーロー文庫", "ぬいぐるみ", "Tシャツ", "収納", "ブックカバー", "シール", "缶バッジ",
                "すまっしゅ", "外伝", "スピンオフ", "モブサイコ", "オメガトライブ", "Before the fall", "ゼロの日常",
                "警察学校", "犯沢", "パーティー", "EPISODE", "エピソード", "ポケット", "ポケモン", "モンスターハンター",
                "黙示録", "SPARE BIKE", "銀の匙", "転ちゅら", "番外編", "アンソロジー", "リバーシ", "セイの格率",
@@ -1516,6 +1516,13 @@ TIPS.update({k: v["tips"] for k, v in BABY_GUIDE.items()})
 # 2026-12-13 検索流入の強化（本人了承）: 検索の多い品目だけ、ランキングの下に「知っておきたいこと」と追加の質問を足す。
 # 一般的な事実と計算だけ。体験談・効能は書かない
 GUIDE = {
+    # 2026-12-25 カイロ（Google対象・成果あり・需要期）。一般的な事実と計算だけ。使う枚数は仮定と明記
+    "kairo": [
+        ("ひと冬で何枚使う？", "12月から2月までの90日間、毎日1枚使うと90枚、背中と腰に1枚ずつで1日2枚なら180枚です。平日だけ1日1枚なら約65枚になります。"),
+        ("ひと冬でどれくらい差が出る？", "90枚使う人なら、1枚あたり10円の差はひと冬で900円、20円の差なら1,800円です。180枚使う人はその2倍になります。"),
+        ("低温やけどに注意する", "心地よく感じる温度でも、同じ場所に長く当て続けると低温やけどになることがあります。衣類の上から貼り、寝るときや、こたつ・電気毛布などの暖房器具と一緒には使わないでください。"),
+        ("箱買いは使用期限も見る", "使用期限は外袋に書かれています。大きい箱はひと冬で使い切れないこともあるので、期限を確かめて、湿気や直射日光を避けて保管してください。"),
+    ],
     "laundry-gelball": [
         ("1年でどれくらい使う？", "1日1回の洗濯で1個ずつ使うと、1か月で約30個、1年で365個です。1日2回洗う家なら730個になります（1回に使う数は、洗濯物の量と商品で変わります）。"),
         ("1年でどれくらい差が出る？", "1日1回・1個なら、1個あたり10円の差は1年で3,650円、20円の差なら7,300円です。"),
@@ -1699,6 +1706,10 @@ GUIDE = {
     ],
 }
 GUIDE_QA = {
+    "kairo": [
+        ("貼るカイロ240枚は何日分？", "1日1枚なら240日分、1日2枚なら120日分です。12月から2月の90日間に毎日1枚使う場合、240枚で2シーズン半ほどになります。家族3人で1日1枚ずつなら80日分です。"),
+        ("貼るカイロのレギュラーとミニはどう違う？", "大きさと、温かさが続く時間の目安が違います。レギュラーは12時間前後、ミニは10時間前後と表示された商品が多く、1枚あたりの値段はミニのほうが安い傾向です。続く時間は商品ごとに違うので、外袋の表示で確かめてください。"),
+    ],
     "laundry-gelball": [
         ("ジェルボール83個入りは何日もつ？", "1日1回・1個なら83日（約2か月半）、1日2回なら約41日です。83個×4袋のセット（332個）は、1日1回で約11か月分になります。"),
         ("ジェルボールと液体洗剤はどちらが安い？", "使う量で変わります。1回あたりの値段で比べるのが確実で、液体洗剤は「100mlあたりの値段 × 1回に使うml ÷ 100」で出せます。たとえば100mlあたり90円で1回25mlなら約23円です。このページのジェルボールの1回あたりの値段と比べてください。"),
@@ -1815,6 +1826,7 @@ GUIDE_QA = {
 }
 # 入り数（ふるさと納税は寄付額）ごとの単価の早見表。(下限, 上限, 表示)
 SIZE_BINS = {
+    "kairo": ("count", [(0, 20, "20枚以下"), (21, 30, "21〜30枚"), (31, 120, "31〜120枚"), (121, 10**9, "121枚以上（箱買い）")]),
     "laundry-gelball": ("count", [(0, 60, "60個以下"), (61, 120, "61〜120個"), (121, 10**9, "121個以上（まとめ買い）")]),
     "softener-refill": ("count", [(0, 1000, "1L以下"), (1001, 2400, "1L超〜2.4L"), (2401, 6000, "2.4L超〜6L"), (6001, 10**9, "6L超（まとめ買い）")]),
     "mask": ("count", [(0, 40, "40枚以下"), (41, 60, "41〜60枚（1箱）"), (61, 150, "61〜150枚"), (151, 10**9, "151枚以上（まとめ買い）")]),
@@ -1834,6 +1846,19 @@ SIZE_BINS = {
     "furusato-rice": ("price", [(0, 10000, "寄付1万円以下"), (10001, 15000, "1万円超〜1.5万円"), (15001, 25000, "1.5万円超〜2.5万円"), (25001, 10**9, "2.5万円超")]),
     "furusato-water-2l": ("price", [(0, 10000, "寄付1万円以下"), (10001, 15000, "1万円超〜1.5万円"), (15001, 25000, "1.5万円超〜2.5万円"), (25001, 10**9, "2.5万円超")]),
 }
+
+
+def size_best(cat, rows):
+    """早見表で真ん中の単価がいちばん安い帯の名前（2件以上ある帯だけ）。表が無いジャンルは None"""
+    spec = SIZE_BINS.get(cat["slug"])
+    if not spec or cat.get("furusato") or len(rows) < 6:
+        return None
+    meds = []
+    for lo, hi, lb in spec[1]:
+        ups = sorted(r["unit_price"] for r in rows if lo <= r[spec[0]] <= hi)
+        if len(ups) >= 2:
+            meds.append((ups[len(ups) // 2], lb))
+    return min(meds)[1] if len(meds) >= 2 else None
 
 
 def size_table(cat, rows):
@@ -2672,7 +2697,13 @@ PROMO_MORE = re.compile(r"^[\s★!！‼◎]*(?:(?:明日|本日|今日)\s*\d{1,
                         r"|大感謝祭(?:\s*リピーター様続出)?|レビュー投稿で\d+円クーポン|の?クーポン(?:あり|有)|クーポンで最安[\d,]+円"
                         r"|\d{1,2}[%％]\s*OFF\s*(?:クーポン|実施中)|楽天1位(?:\d冠)?(?=\s)"
                         r"|(?:数量限定)?レビューキャンペーン(?:目玉品|価格品)(?:\s*[(（][^)）]*[)）])?(?:◎テープ連結梱包から段ボール梱包に改善しました)?"
-                        r"|〔[^〕]*(?:倍|OFF|クーポン)[^〕]*〕|『ポイント\d+倍』)[\s★!！‼◎]*")
+                        r"|〔[^〕]*(?:倍|OFF|クーポン)[^〕]*〕|『ポイント\d+倍』"
+                        # 2026-12-25 「12/25 限定★抽選で最大100％Pバック」「生活応援キャンペーン実施中」「特売SALE★7999円送料無料！」「楽天ランキング受賞」など
+                        r"|\d{1,2}/\d{1,2}\s*限定(?=[\s★!！])|抽選で最大\d+[%％](?:P|ポイント)バック|生活応援キャンペーン実施中"
+                        r"|特売\s*SALE(?:\s*★?\s*[\d,]+円送料無料[!！]?)?|\d{1,2}/\d{1,2}まで在庫限り[!！]?(?:\s*実質[\d,]+円[~～〜])?(?:\s*[|｜])?"
+                        r"|年末大感謝クーポンで最安[\d,]+円|5の倍数日は楽天カードエントリーで\d+倍|「まとめ買いで\d+[%％]OFF」"
+                        r"|[＜『「]楽天[^＞』」]{0,16}(?:1位|受賞)[＞』」]|楽天1位(?:\d冠)?[!！]|(?:楽天)?ランキング(?:1位)?(?:受賞|入賞)(?=\s)"
+                        r"|[\d,]+円\s*OFF\s*sale(?:\s*(?:セール|値引|割引|限定|特別|お得)(?=\s))*|\d[\d,]*円/個\s*\d+個一括/送料無料[|｜])[\s★!！‼◎]*")
 
 
 def clean_name(name, n=60):
@@ -2861,6 +2892,11 @@ def cospa_row(rows, cat=None):
     return r if r["unit_price"] <= median_unit(rows) * 1.3 else None
 
 
+def stars(r):
+    """評価の表示。レビュー0件を「★0.00」と出すと低評価に見えるので「レビューなし」（2026-12-25）"""
+    return f"★{r['rating']:.2f}（{r['reviews']:,}件）" if r["reviews"] else "レビューなし"
+
+
 def pick_rows(rows, cat=None):
     """冒頭の「結論」に出す3つ。送料別の商品は送料を含まない単価なので、1枠目は送料無料の最安にする"""
     if not rows:
@@ -3011,7 +3047,8 @@ def faq_items(cat, rows, updated):
             qa.append((f"{name}はまとめ買いのほうが安い？",
                        (f"このページの商品では、内容量の多い半分のほうが{per_text_of(cat)}で平均{d:.0f}%安く、まとめ買い・ケース買いが割安です。"
                         if d >= 5 else f"このページの商品では、内容量の多い商品のほうが平均{-d:.0f}%高く、大容量だから安いとは限りません。"
-                        if d <= -5 else "このページの商品では、内容量の多い少ないで単価にほとんど差がありません。")
+                        if d <= -5 else "このページの商品では、内容量の多い半分と少ない半分で、平均の単価にほとんど差がありません。"
+                        + (f"細かく分けて真ん中の値で比べると「{sb}」がいちばん割安です（ページ内の早見表）。" if (sb := size_best(cat, rows)) else ""))
                        + "使い切れる量かどうかもあわせて選んでください。"))
     if not yearend_note(cat, updated):  # 締め切りのある年末物に、次のセールを待つ話は出さない
         qa.append((f"{name}が安くなる時期は？",
@@ -3177,7 +3214,7 @@ def render(cat, rows, updated, hist=None):
 <span class=tag>{e(label)}</span><img src="{e(r['img'])}" alt="" loading=lazy>
 <span class=pn>{e(clean_name(r['name'], 44))}</span>
 <span class=pu><b>{yen(r['unit_price'])}円</b>/{e(unit)}</span>
-<span class=pm>{(e(r['note']) + '・') if r.get('note') else ''}{r['price']:,}円・{amt(r['count'])}{e(base)}・★{r['rating']:.2f}（{r['reviews']:,}件）{'・送料無料' if r['free_ship'] else ''}</span>
+<span class=pm>{(e(r['note']) + '・') if r.get('note') else ''}{r['price']:,}円・{amt(r['count'])}{e(base)}・{stars(r)}{'・送料無料' if r['free_ship'] else ''}</span>
 <span class=btn>楽天で見る</span></a>""" for label, r in pick_rows(rows, cat))
         fixbar = (f"""<div class=fixbar id=fixbar hidden><span><small>{'寄付額あたりで最多' if cat.get('furusato') else '送料込みで最安' if best['free_ship'] else '今日の最安（送料別）'}</small><b>{yen(best['unit_price'])}円</b>/{e(unit)}</span>"""
                   f"""<a class=go href="{e(best['url'])}" rel="sponsored noopener" target=_blank>この商品を楽天で見る</a></div>""")
@@ -3208,7 +3245,7 @@ def render(cat, rows, updated, hist=None):
 <span class="rk {medal.get(i, '')}">{i}</span>
 <a class=ri href="{e(r['url'])}" rel="sponsored noopener" target=_blank><img src="{e(r['img'])}" alt="" loading=lazy></a>
 <div class=rb><a class=rn href="{e(r['url'])}" rel="sponsored noopener" target=_blank title="{e(r['name'])}">{e(clean_name(r['name']))}</a>
-<div class=bd>{'<span class="b cp">コスパ最強</span>' if r is cp_row else ''}{'<span class="b so">一人暮らし向けで最安</span>' if r is so_row and r is not best_row(rows) else ''}{f'<span class=b>{e(r["note"])}</span>' if r.get('note') else ''}{'<span class="b ok">送料無料</span>' if r['free_ship'] else '<span class="b sb">送料別（送料を含まない単価）</span>'}<span class=b>★{r['rating']:.2f}（{r['reviews']:,}件）</span>{f'<span class="b dn">前回より{r["drop"]:,}円値下がり</span>' if r.get('drop') else ''}{f'<span class="b pt">ポイント{r["point"]}倍・実質{yen(r["eff_unit"])}円/{e(unit)}</span>' if r.get('point', 1) >= 2 else ''}{f'<span class=b>同じ商品ほか{r["others"]}件の中で最安</span>' if r.get('others') else ''}</div>
+<div class=bd>{'<span class="b cp">コスパ最強</span>' if r is cp_row else ''}{'<span class="b so">一人暮らし向けで最安</span>' if r is so_row and r is not best_row(rows) else ''}{f'<span class=b>{e(r["note"])}</span>' if r.get('note') else ''}{'<span class="b ok">送料無料</span>' if r['free_ship'] else '<span class="b sb">送料別（送料を含まない単価）</span>'}<span class=b>{stars(r)}</span>{f'<span class="b dn">前回より{r["drop"]:,}円値下がり</span>' if r.get('drop') else ''}{f'<span class="b pt">ポイント{r["point"]}倍・実質{yen(r["eff_unit"])}円/{e(unit)}</span>' if r.get('point', 1) >= 2 else ''}{f'<span class=b>同じ商品ほか{r["others"]}件の中で最安</span>' if r.get('others') else ''}</div>
 <small>{e(r['shop'])}</small></div>
 <div class=rp><b>{yen(r['unit_price'])}<i>円/{e(unit)}</i></b><small>{r['price']:,}円・{amt(r['count'])}{e(base)}</small>
 <small class=me hidden></small><a class=go href="{e(r['url'])}" rel="sponsored noopener" target=_blank>楽天で見る</a></div></li>"""

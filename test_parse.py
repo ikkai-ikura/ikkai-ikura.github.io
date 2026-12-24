@@ -470,6 +470,29 @@ if __name__ == "__main__":
         if ("買い時" in _v, "変わっていません" in _v, "最安値" in _t, "変わっていません" in _t) != (_buy, _same, _buy, _same):
             bad.append(("buy_verdict", _vs, _v))
     CASES = CASES + [None] * 4
+    # 2026-12-25 先頭の宣伝の追加分・商品名は残す／漫画に小説を入れない／ちゅ〜るの代替品を入れない／レビュー0件は★0.00と出さない
+    _C25 = [("【12/25 限定★抽選で最大100％Pバック】ザバス ソイプロテイン100", "ザバス ソイプロテイン100"),
+            ("12/25 限定★抽選で最大100％Pバック ザバス ソイプロテイン100", "ザバス ソイプロテイン100"),
+            ("■生活応援キャンペーン実施中■ロイヤルカナン FHN センシブル", "ロイヤルカナン FHN センシブル"),
+            ("特売SALE★7999円送料無料！ 特大3L 生ずわいがに", "特大3L 生ずわいがに"),
+            ("12/31まで在庫限り！実質12,967円~｜超特大10Lタラバ2.2kg", "超特大10Lタラバ2.2kg"),
+            ("「楽天2026上半期ランキング受賞」楽天1位！モバイルバッテリー 半固体", "モバイルバッテリー 半固体"),
+            ("楽天ランキング受賞 米30kg 送料無料", "米30kg 送料無料"),
+            ("101円OFF sale セール 値引 割引 限定 特別 お得 新米 米 白米 10kg", "新米 米 白米 10kg"),
+            ("おしりナップ やわらか厚手仕上げ 限定デザイン", "おしりナップ やわらか厚手仕上げ 限定デザイン"),
+            ("トイレットペーパー 5倍巻き 芯なし シングル", "トイレットペーパー 5倍巻き 芯なし シングル")]
+    for _n, _q in _C25:
+        if build.clean_name(_n) != _q:
+            bad.append(("clean_name", _n, build.clean_name(_n), _q))
+    for _s, _n, _in in [("manga-kusuriya", "薬屋のひとりごと ライトノベル版（1〜16巻 全巻セット）ヒーロー文庫", False),
+                        ("manga-kusuriya", "薬屋のひとりごと コミック 1-17巻 全巻セット スクウェア・エニックス", True),
+                        ("cat-churu", "ねこぴゅーれ 無添加ピュア 13g×4本 猫用おやつ チャオちゅ〜る代替に", False),
+                        ("cat-churu", "チャオ ちゅ〜る まぐろバラエティ 14g×40本入 猫用おやつ", True)]:
+        if bool(build.rank([{"itemName": _n, "itemPrice": 1543 if "churu" in _s else 9000, "itemCode": "t:1", "reviewCount": 999}], build.CATEGORIES_BY_SLUG[_s])) != _in:
+            bad.append((_s, _n, not _in, _in))
+    if build.stars({"rating": 0, "reviews": 0}) != "レビューなし" or build.stars({"rating": 4.5, "reviews": 1200}) != "★4.50（1,200件）":
+        bad.append(("stars", "レビュー0件の表示", None))
+    CASES = CASES + [None] * (len(_C25) + 5)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
