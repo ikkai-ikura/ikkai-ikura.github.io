@@ -3682,8 +3682,9 @@ h2{font-size:1.1rem;margin-top:1.6em}.mut{color:var(--mut);font-size:.85rem}</st
 </main></body></html>"""
 
 
-POPULAR = ["toilet-paper-double", "diaper-pants-m", "rice", "laundry-gelball", "dog-food-dry", "water-2l", "dishwasher-tablet",
-           "baby-formula", "contact-1day", "cat-litter", "tissue", "protein"]
+# 2026-12-25 GA4の28日（11/27〜12/24）で楽天へのクリックが多かった通年ジャンルを先頭に（季節物・漫画は入れない）
+POPULAR = ["aa-battery", "oxygen-bleach", "garbage-bag-45l", "tissue", "coffee-beans", "pack-rice", "cosrx-bha",
+           "toilet-paper-double", "contact-1day", "rice", "dishwasher-tablet", "dog-food-dry", "baby-formula", "water-2l"]
 
 GROUPS = [
     ("laundry", "洗濯・キッチン", ["dishwasher-tablet", "dish-soap-refill", "laundry-gelball", "ariel-gelball", "liquid-laundry-refill", "softener-refill",
