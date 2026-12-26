@@ -514,6 +514,26 @@ if __name__ == "__main__":
         if build.links_down(_it) != _q:
             bad.append(("links_down", len(_it), _q))
     CASES = CASES + [None] * 6
+    # 2026-12-26 Googleに見せるページを日付で絞る（1/5から。冬の備えだけ3/1から）。ページ自体は消さない
+    import tempfile
+    from pathlib import Path
+    _G = [("osechi", "2027-01-04", True), ("osechi", "2027-01-05", False), ("furusato-rice", "2027-01-05", True), ("furusato-ikura", "2027-01-05", False),
+          ("cat-litter", "2027-01-04", True), ("cat-litter", "2027-01-05", False), ("kairo", "2027-06-01", True)]
+    for _s, _d, _q in _G:
+        if bool(build.google_ok(build.CATEGORIES_BY_SLUG[_s], 30, _d)) != _q:
+            bad.append(("google_ok", _s, _d, _q))
+    with tempfile.TemporaryDirectory() as _td:
+        _td = Path(_td)
+        for _s in ("sim", "tokushu-winter", "calc"):
+            (_td / f"{_s}.html").write_text("<html><head><link rel=canonical href='x'></head><body></body></html>", encoding="utf-8")
+        for _d, _q in [("2027-01-04", []), ("2027-01-05", ["sim"]), ("2027-01-06", ["sim"]), ("2027-03-01", ["sim", "tokushu-winter"])]:
+            build.mark_google_trimmed(_td, _d)
+            _got = sorted(p.stem for p in _td.glob("*.html") if p.read_text(encoding="utf-8").count("noindex") == 1)
+            if _got != _q:
+                bad.append(("mark_google_trimmed", _d, _got, _q))
+    _known = set(build.CATEGORIES_BY_SLUG) | {f["slug"] for f in build.FEATURES + build.HUBS + build.MONTHLY} | {"sim"}
+    bad += [("GOOGLE_TRIM", s, "知らないページ名", None) for s in build.GOOGLE_TRIM if s not in _known]
+    CASES = CASES + [None] * (len(_G) + 4 + len(build.GOOGLE_TRIM))
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]

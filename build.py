@@ -107,9 +107,30 @@ GOOGLE_KEEP = {
 }
 
 
-def google_ok(cat, count=MIN_INDEX):
-    """Googleに出すか（indexable を満たしたうえで）。ふるさと納税は12月が本番なので全部出す。掲載5件未満は出さない"""
-    if count < MIN_INDEX:
+# 2026-12-26 本人了承: Googleに見せるページを、年が明けたら60→約35に絞る（12月に55ページを見に来て登録0。似たページを減らして残りの評価を上げる狙い）。
+# 値=Googleに見せるのをやめる日（日本時間）。ページは消さない（Bing・ChatGPTからは今までどおり来られる）。季節が来て戻すときは行を消す
+GOOGLE_TRIM = {
+    **dict.fromkeys([
+        # 11/27〜12/25 に動きがほぼ無かったふるさと納税（米・トイレットペーパー・ティッシュ・豚肉・ホタテは残す）
+        "furusato-hamburg", "furusato-ikura", "furusato-kani", "furusato-kitchen-paper", "furusato-liquid-laundry-refill",
+        "furusato-pet-sheet", "furusato-pet-sheet-wide", "furusato-softener-refill", "furusato-water-2l",
+        # 季節が終わったもの
+        "osechi", "tokushu-osouji", "tokushu-supersale", "tokushu-furusato",
+        # 楽天クリック0で、ほかのページと中身の違いが小さいもの・サイトの主題から遠いもの
+        "tokushu-baby", "sim", "brush-head", "canola-oil", "cat-food-dry", "cat-litter", "mobile-battery", "napkin",
+        "pet-sheets", "protein-powder", "soy-sauce"], "2027-01-05"),
+    "tokushu-winter": "2027-03-01",  # 冬の備えは2月いっぱい使う
+}
+
+
+def google_trimmed(slug, day=None):
+    """Googleに見せるのをやめる日を過ぎたか（day は YYYY-MM-DD。省略すると日本時間の今日）"""
+    return (day or datetime.now(JST).strftime("%Y-%m-%d")) >= GOOGLE_TRIM.get(slug, "9999")
+
+
+def google_ok(cat, count=MIN_INDEX, day=None):
+    """Googleに出すか（indexable を満たしたうえで）。掲載5件未満と、GOOGLE_TRIM の日を過ぎたページは出さない"""
+    if count < MIN_INDEX or google_trimmed(cat["slug"], day):
         return False
     if cat.get("manga"):
         # 2026-12-06 本人了承: 漫画は Google にだけ出さない（約50の似た一覧ページがサイト全体の評価を下げている可能性。
@@ -4018,6 +4039,37 @@ a:focus-visible,input:focus-visible{{outline:2px solid var(--acc);outline-offset
 </script></body></html>"""
 
 
+def slug_of(url):
+    return url.rsplit("/", 1)[-1].removesuffix(".html")
+
+
+def hidden_from_google(page):
+    """ページのHTMLに、Google向けの noindex があるか"""
+    return any("noindex" in m for m in re.findall(r"<meta[^>]*name=[\"']?(?:robots|googlebot)[^>]*>", page))
+
+
+def mark_google_trimmed(out, day=None):
+    """特集など、ジャンル以外のページにも GOOGLE_TRIM の印を付ける（ジャンルのページは google_ok で付く）"""
+    for slug in GOOGLE_TRIM:
+        p = out / f"{slug}.html"
+        if google_trimmed(slug, day) and p.exists():
+            page = p.read_text(encoding="utf-8")
+            if not hidden_from_google(page):
+                p.write_text(page.replace("</head>", "<meta name=googlebot content='noindex,follow'></head>", 1)
+                             if "</head>" in page else re.sub(r"(<link rel=[\"']?canonical[^>]*>)", r"\1<meta name=googlebot content='noindex,follow'>", page, count=1),
+                             encoding="utf-8")
+
+
+def recheck_slugs(out):
+    """見せない印が付いているのに、Googleがまだ見直していないページ。google_recheck.json（前回クロール日つき）から、毎週クロールされた分を消していく"""
+    try:
+        old = json.loads((ROOT / "google_recheck.json").read_text(encoding="utf-8"))
+    except Exception:
+        old = {}
+    slugs = list(old) + [s for s in GOOGLE_TRIM if google_trimmed(s) and s not in old]
+    return [s for s in slugs if (out / f"{s}.html").exists() and hidden_from_google((out / f"{s}.html").read_text(encoding="utf-8"))]
+
+
 def main():
     load_env()
     live = bool(os.environ.get("RAKUTEN_APP_ID"))
@@ -4208,6 +4260,7 @@ def main():
             f"<link rel=canonical href='{site_url()}{new}.html'><meta http-equiv=refresh content='0;url={new}.html'>"
             f"<meta name=robots content=noindex></head><body><p><a href='{new}.html'>新しいページへ移動しました</a></p></body></html>",
             encoding="utf-8")
+    mark_google_trimmed(OUT)
     # 検索エンジン向けのサイトマップ
     site = site_url()
     day = updated[:10]
@@ -4216,10 +4269,15 @@ def main():
     # 2026-12-02 検索対策: Google用の sitemap.xml には googlebot noindex のページを入れない（38件が混ざり矛盾した合図になっていた）。
     # Bing（IndexNow）は全部に出すので、全ページの一覧は sitemap-all.xml に分ける（robots.txt には載せない）
     for name, cats in (("sitemap.xml", [c for c in idx if google_ok(c, summary.get(c["slug"], {}).get("count", 0))]), ("sitemap-all.xml", idx)):
-        xml = "".join(f"<url><loc>{u}</loc><lastmod>{day}</lastmod></url>" for u in base + [f"{site}{c['slug']}.html" for c in cats])
+        xml = "".join(f"<url><loc>{u}</loc><lastmod>{day}</lastmod></url>" for u in (base if name == "sitemap-all.xml" else [u for u in base if not google_trimmed(slug_of(u))]) + [f"{site}{c['slug']}.html" for c in cats])
         (OUT / name).write_text(
             '<?xml version="1.0" encoding="UTF-8"?>' + chr(10)
             + f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{xml}</urlset>' + chr(10), encoding="utf-8")
+    # Googleに「見せない印」を読みに来てもらうための一時的な一覧（Search Console にだけ登録する。robots.txt には載せない）
+    (OUT / "sitemap-recheck.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>' + chr(10) + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        + "".join(f"<url><loc>{site}{s}.html</loc><lastmod>{day}</lastmod></url>" for s in recheck_slugs(OUT))
+        + "</urlset>" + chr(10), encoding="utf-8")
     (OUT / "robots.txt").write_text(chr(10).join(["User-agent: *", "Allow: /", f"Sitemap: {site}sitemap.xml", ""]),
                                     encoding="utf-8")
     add_analytics()
