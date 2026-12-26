@@ -507,6 +507,13 @@ if __name__ == "__main__":
         if build.clean_name(_n) != _q:
             bad.append(("clean_name", _n, build.clean_name(_n), _q))
     CASES = CASES + [None] * len(_C26)
+    # 報酬リンクが取れない時（楽天のリンク作成機能の停止）を見分ける。1件だけの欠けでは止めない
+    _ok, _ng = {"affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/x"}, {"affiliateUrl": "", "itemUrl": "https://item.rakuten.co.jp/a/b/"}
+    for _it, _q in [([_ok] * 30, False), ([_ng] * 30, True), ([{"itemUrl": "x"}] * 3, True), ([_ok] * 29 + [_ng], False), ([], False),
+                    ([{"affiliateUrl": "https://item.rakuten.co.jp/a/b/"}] * 30, True)]:
+        if build.links_down(_it) != _q:
+            bad.append(("links_down", len(_it), _q))
+    CASES = CASES + [None] * 6
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]

@@ -2311,6 +2311,16 @@ def add_scores(rows):
     return rows
 
 
+NOLINK_STOP = 10  # 報酬リンクが取れないジャンルがこの数になったら、その回の更新をやめる
+
+
+def links_down(items):
+    """楽天がアフィリエイトリンクを返していないか（ふだんは全件 hb.afl.rakuten.co.jp）。
+    2026-12-26 本人了承: リンク作成機能の停止中（12/28 12:30〜23:00 など）に、報酬の付かないリンクでページを作り直さないため"""
+    ng = sum("afl.rakuten.co.jp" not in (it.get("affiliateUrl") or "") for it in items)
+    return bool(items) and ng > len(items) * 0.1
+
+
 def plain_item_url(u):
     """アフィリエイトリンク（hb.afl.rakuten.co.jp/...?pc=商品ページ）から本来の商品ページのURLを取り出す"""
     if "item.rakuten.co.jp" in u and "afl." not in u:
@@ -4013,7 +4023,7 @@ def main():
     live = bool(os.environ.get("RAKUTEN_APP_ID"))
     OUT.mkdir(exist_ok=True)
     updated = datetime.now(JST).strftime("%Y-%m-%d %H:%M")
-    failed = 0
+    failed = nolink = 0
     room_cands = []  # 楽天ROOMのネタ帳の候補
     # 2026-12-06 料率アップ（本人の楽天アフィリエイト画面から週1回 rateup.py で取り込み。公開APIの料率には入らない）。
     # 順位（単価の安い順）には使わず、ROOMで紹介する商品の選び方（報酬の目安）だけに使う
@@ -4063,6 +4073,12 @@ def main():
                     print(f"::warning::{cat['slug']}: " + " / ".join(errors))
                 if not items:
                     raise RuntimeError("すべての検索語で取得に失敗")
+                if os.environ.get("RAKUTEN_AFFILIATE_ID") and links_down(items):
+                    nolink += 1
+                    if nolink >= NOLINK_STOP:  # ここで終われば公開（commit）まで進まないので、サイトは前回のまま
+                        print("::error::楽天の報酬リンクが取れないため、今回の更新をやめました（サイトは前回のまま）")
+                        raise SystemExit(1)
+                    raise RuntimeError("報酬リンクが取れないため、前回のページを残す")
             except RuntimeError as e:
                 # 1ジャンルの失敗で全体を止めない。前回のページはそのまま残る
                 print(f"::warning::{cat['slug']}: {e}")
