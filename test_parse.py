@@ -534,6 +534,20 @@ if __name__ == "__main__":
     _known = set(build.CATEGORIES_BY_SLUG) | {f["slug"] for f in build.FEATURES + build.HUBS + build.MONTHLY} | {"sim"}
     bad += [("GOOGLE_TRIM", s, "知らないページ名", None) for s in build.GOOGLE_TRIM if s not in _known]
     CASES = CASES + [None] * (len(_G) + 4 + len(build.GOOGLE_TRIM))
+    # 2026-12-27 漫画: 送料別の中古を「新品・中古の表記なし」と出さない／同じ冊数のセットを「大容量」と比べない
+    _mk = lambda note, up, free, n=14: {"name": "五等分の花嫁 全巻", "note": note, "unit_price": up, "free_ship": free, "count": n, "price": int(up * n),
+                                        "rating": 0, "reviews": 0, "url": "u", "img": "i", "shop": "s"}
+    _mc = build.CATEGORIES_BY_SLUG["manga-gotoubun"]
+    _mr = [_mk("全14巻・中古", 72, False), _mk("1〜14巻・中古", 82, True), _mk("1〜14巻・新品", 596, False)]
+    _nr = [_mk("全14巻", 60, False)] + _mr
+    _L = [("中古", [x for x, _ in build.pick_rows(_mr, _mc)][-1], "表示価格がいちばん安い中古（送料別）"),
+          ("表記なし", [x for x, _ in build.pick_rows(_nr, _mc)][-1], "新品・中古の表記なしで最安（送料別）"),
+          ("漫画の大容量", any("大容量" in x or "まとめ買い" in x for x in build.data_insights(_mc, _mr * 3, [])), False),
+          ("量が同じ", build.bulk_comparable({}, [_mk("", 100, True, n) for n in (100, 100, 100, 105)]), False),
+          ("量が違う", build.bulk_comparable({}, [_mk("", 100, True, n) for n in (50, 100, 200, 400)]), True),
+          ("本日P2倍", build.clean_name("本日P2倍！年内発送 間に合う！最安値挑戦12,499円送料無料！メガ盛り3kg！ボイル 本ズワイ"), "メガ盛り3kg！ボイル 本ズワイ")]
+    bad += [(k, g, q) for k, g, q in _L if g != q]
+    CASES = CASES + [None] * len(_L)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]

@@ -1009,7 +1009,7 @@ CATEGORIES = [
         "keywords": ["液体ミルク まとめ買い", "ほほえみ らくらくミルク", "すこやかM1 液体ミルク", "アイクレオ 液体ミルク", "はぐくみ 液体ミルク",
                      "らくらくミルク 240ml 24本", "液体ミルク 紙パック 24本"],
         "unit": "100ml", "base": "ml", "per": 100, "per_text": "100mlあたり",
-        "parser": {"size": r"(\d{2,3})\s*(?:ml|mL|ML|ｍｌ)", "pack": r"本|個|缶|パック", "lo": 500, "hi": 20000}, "min_reviews": 0,
+        "parser": {"size": r"(\d{2,3})\s*(?:ml|mL|ML|ｍｌ)", "pack": r"本|個|缶|パック", "lo": 500, "hi": 20000}, "min_reviews": 0, "max_unit": 450,  # 1箱6本が10,920円（本数の書き方があいまい・910円/100ml）を除く 2026-12-27
         "strip": r"\(?\d+\s*[ヵヶか]?月?\s*[~～〜\-]\s*\d+\s*(?:[ヵヶか]月|歳)\)?|\d+\s*[ヵヶか]月[^\s]*|\d+\s*歳[^\s]*",
         "ng": ["粉", "アタッチメント", "乳首", "ニップル", "哺乳", "ミルクケース", "選べる", "ステップ", "コーヒー", "カフェ", "紅茶"],
     },
@@ -1230,7 +1230,7 @@ MANGA_KW = {"chi": "地球の運動について", "yuyu": "幽遊白書", "drsto
             "monster": "MONSTER 浦沢直樹", "kaguya": "かぐや様は告らせたい", "tensura": "転生したらスライムだった件"}
 MANGA_TIPS = ["中古の全巻セットは1冊あたりがかなり安いが、日焼けや書き込みなどの状態はショップごとに違う。商品ページの状態説明を確認する",
               "「1〜30巻」のように最新刊まで入っていないセットもある。冊数と巻数の表示を見比べる",
-              "新品セットはきれいな状態で特典が付くこともあるが、1冊あたりは中古より高い"]
+              "新品セットはきれいな状態で特典が付くこともある。1冊あたりは中古より高いことが多いが、連載中の作品などでは中古と変わらないこともあるので両方見る"]
 for _slug, _title, _must, _minv in MANGA:
     CATEGORIES.append({
         "slug": f"manga-{_slug}", "title": f"{_title} 全巻セット 1冊あたり単価ランキング",
@@ -2748,7 +2748,7 @@ PROMO_MORE = re.compile(r"^[\s★!！‼◎]*(?:(?:明日|本日|今日)\s*\d{1,
                         r"|[＜『「]楽天[^＞』」]{0,16}(?:1位|受賞)[＞』」]|楽天1位(?:\d冠)?[!！]|(?:楽天)?ランキング(?:1位)?(?:受賞|入賞)(?=\s)"
                         r"|[\d,]+円\s*OFF\s*sale(?:\s*(?:セール|値引|割引|限定|特別|お得)(?=\s))*|\d[\d,]*円/個\s*\d+個一括/送料無料[|｜]"
                         # 2026-12-26 「年内発送 間に合う！最安値挑戦12,499円送料無料！」「完売間近」「高評価★4.74 総合1位」「数量限定目玉品◎」など
-                        r"|年内\s*(?:発送|配送|お届け)?\s*(?:に|まだ)?\s*間に合う(?=[\s!！])|年内(?:お届け可|配送|発送)(?=\s)|値上げ前に[!！]|完売間近(?=\s)"
+                        r"|(?:本日|今日|明日)\s*(?:P|ポイント)\s*\d+倍(?=[\s!！★])|年内\s*(?:発送|配送|お届け)?\s*(?:に|まだ)?\s*間に合う(?=[\s!！])|年内(?:お届け可|配送|発送)(?=\s)|値上げ前に[!！]|完売間近(?=\s)"
                         r"|\d{1,2}月\d{1,2}日まで受付(?=\s)|限定数量のみ(?=\s)|数量限定目玉品(?=◎)|最短発送中(?=\s)|配送無料(?=\s)"
                         r"|高評価★\d\.\d+(?=\s)|総合1位(?=\s)|[\d,]+円\s*OFFクーポンで[\d,]+円[~～〜])[\s★!！‼◎]*")
 
@@ -2977,7 +2977,9 @@ def pick_rows(rows, cat=None):
                 picks.append((label + ("" if r["free_ship"] else "（送料別）"), r))
         r = next((r for r in rows if id(r) not in used), None)
         if r and r["unit_price"] < min(p[1]["unit_price"] for p in picks or [(0, {"unit_price": 1e9})]):
-            picks.append(("新品・中古の表記なしで最安" + ("" if r["free_ship"] else "（送料別）"), r))
+            # 2026-12-27 送料別の中古が「表記なし」の枠に入っていた → 中身に合わせて見出しを変える
+            label = "表示価格がいちばん安い中古" if old(r) else "表示価格がいちばん安い新品" if new(r) else "新品・中古の表記なしで最安"
+            picks.append((label + ("" if r["free_ship"] else "（送料別）"), r))
         if picks:
             return picks
     # 送料別でも表示価格がもっと安いものがあれば、送料別と明記して並べる
@@ -3084,7 +3086,7 @@ def faq_items(cat, rows, updated):
         qa.append((f"{name}はどのメーカーがいちばん安い？",
                    f"{per_text_of(cat)}で比べると、" + "、".join(f"{b}が{yen(u)}円" for b, u in low[:5])
                    + "です（各メーカーの最安の商品で比較）。同じメーカーでも内容量やセット数で単価が変わります。"))
-    if len(rows) >= 6:
+    if len(rows) >= 6 and bulk_comparable(cat, rows):
         by_n = sorted(rows, key=lambda r: r["count"])
         half = len(by_n) // 2
         sm = sum(r["unit_price"] for r in by_n[:half]) / half
@@ -3186,6 +3188,16 @@ def cospa_text(cat, rows):
             f"（★{cp['rating']:.1f}・{cp['reviews']:,}件）が{yen(cp['unit_price'])}円/{e(cat['unit'])}{'' if cp['free_ship'] else '（送料別）'}です。")
 
 
+def bulk_comparable(cat, rows):
+    """「内容量が多いほど安い／高い」を言ってよいか。漫画（巻数はどのセットもほぼ同じ）と、
+    量がほとんど変わらないジャンルでは、量ではなく新品・中古や店の差を見ているだけなので言わない（2026-12-27）"""
+    if cat.get("manga") or len(rows) < 3:
+        return False
+    n = sorted(r["count"] for r in rows)
+    half = len(n) // 2
+    return sum(n[-half:]) >= sum(n[:half]) * 1.2
+
+
 def data_insights(cat, rows, hist):
     """そのジャンルのその日のデータから書く短い解説（ページごとに中身が変わる）"""
     if len(rows) < 3:
@@ -3198,7 +3210,7 @@ def data_insights(cat, rows, hist):
     half = len(by_n) // 2
     small = sum(r["unit_price"] for r in by_n[:half]) / half
     large = sum(r["unit_price"] for r in by_n[-half:]) / half
-    if small > 0 and abs(large / small - 1) >= 0.05:
+    if small > 0 and abs(large / small - 1) >= 0.05 and bulk_comparable(cat, rows):
         word = "安く" if large < small else "高く"
         out.append(f"内容量の多い半分の商品は、少ない半分より{per_text_of(cat)}の値段が平均{abs(1 - large / small) * 100:.0f}%{word}なっています。"
                    + ("まとめ買いのほうが割安な傾向です。" if large < small else "大容量だから安いとは限りません。"))
