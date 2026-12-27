@@ -5,7 +5,7 @@
 .env が無い場合は sample_items.json を使って見た目だけ確認できる。
 """
 import html
-from calc_page import render_calc
+from calc_page import market_list, render_calc
 from features import FEATURES, HUBS, HUB_OF, event_strip, feature_cards, render_feature
 from monthly import PAGES as MONTHLY, render_monthly
 from report import SLUG as REPORT_SLUG, render_report
@@ -4308,7 +4308,9 @@ def main():
     rep = render_report(site_url(), ROOT / "report_bf2026.json")  # 調査レポート（ブラックフライデー・集計は固定）
     if rep:
         (OUT / f"{REPORT_SLUG}.html").write_text(rep, encoding="utf-8")
-    (OUT / "calc.html").write_text(render_calc(site_url(), GROUPS, CATEGORIES_BY_SLUG, short, per_text_of), encoding="utf-8")
+    (OUT / "calc.html").write_text(render_calc(
+        site_url(), GROUPS, CATEGORIES_BY_SLUG, short, per_text_of,
+        market_list(GROUPS, CATEGORIES_BY_SLUG, summary, short, per_text_of, lambda c: off_season(c, updated)), updated), encoding="utf-8")
     for f in FEATURES + HUBS:
         (OUT / f"{f['slug']}.html").write_text(render_feature(f, summary, CATEGORIES_BY_SLUG, site_url(), updated, short, per_text_of),
                                                encoding="utf-8")

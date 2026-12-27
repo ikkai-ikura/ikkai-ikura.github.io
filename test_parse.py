@@ -567,6 +567,21 @@ if __name__ == "__main__":
         ("*当店1番人気* ティッシュ 箱なし", "ティッシュ 箱なし")]]
     bad += [(k, g, q) for k, g, q in _L if g != q]
     CASES = CASES + [None] * len(_L)
+    # 2026-12-28 計算ツールの「相場と比べる」: 寄付額・漫画・5件未満・季節外れを入れない／単位の読み取り
+    _sv = lambda n: {"count": n, "med": 100.0, "unit_price": 50.0, "url": "https://x/?a=1&b=2", "top10": [{"u": "https://x/?a=1&b=2", "fs": True}]}
+    _sm = {s: _sv(4 if s == "osechi" else 10) for s in build.CATEGORIES_BY_SLUG}
+    _ml = lambda d: {i[0]: i for _, it in build.market_list(build.GROUPS, build.CATEGORIES_BY_SLUG, _sm, build.short, build.per_text_of,
+                                                          lambda c: build.off_season(c, d)) for i in it}
+    _m1, _m2 = _ml("2026-12-28 05:00"), _ml("2027-01-05 05:00")
+    _want = [c["slug"] for c in build.CATEGORIES if not c.get("manga") and not c.get("furusato") and c["slug"] != "osechi"]
+    _cp = build.render_calc("https://x/", build.GROUPS, build.CATEGORIES_BY_SLUG, build.short, build.per_text_of,
+                            build.market_list(build.GROUPS, build.CATEGORIES_BY_SLUG, _sm, build.short, build.per_text_of), "2026-12-28 05:00")
+    _L = [("相場の一覧", sorted(_m1), sorted(_want)), ("カニは1/5から外す", ("kani" in _m1, "kani" in _m2), (True, False)),
+          ("相場の単位", [_m1[s][2:5] for s in ("mask", "coffee-beans", "mobile-battery", "bath-salt", "cat-litter")],
+           [["枚", "1枚", 1], ["g", "100g", 100], ["mAh", "1000mAh", 1000], ["回", "1回分", 1], ["L", "1L", 1]]),
+          ("計算ツールの置き換え残し", "@@" in _cp, False), ("計算ツールのPR表記", "PR：楽天アフィリエイト" in _cp, True)]
+    bad += [(k, g, q) for k, g, q in _L if g != q]
+    CASES = CASES + [None] * len(_L)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
