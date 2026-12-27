@@ -2750,6 +2750,9 @@ PROMO_MORE = re.compile(r"^[\s★!！‼◎]*(?:(?:明日|本日|今日)\s*\d{1,
                         # 2026-12-26 「年内発送 間に合う！最安値挑戦12,499円送料無料！」「完売間近」「高評価★4.74 総合1位」「数量限定目玉品◎」など
                         r"|(?:本日|今日|明日)\s*(?:P|ポイント)\s*\d+倍(?=[\s!！★])|年内\s*(?:発送|配送|お届け)?\s*(?:に|まだ)?\s*間に合う(?=[\s!！])|年内(?:お届け可|配送|発送)(?=\s)|値上げ前に[!！]|完売間近(?=\s)"
                         r"|\d{1,2}月\d{1,2}日まで受付(?=\s)|限定数量のみ(?=\s)|数量限定目玉品(?=◎)|最短発送中(?=\s)|配送無料(?=\s)"
+                        # 2026-12-28 「12/31までの寄附でスピード配送 高評価★4.74…」「最短翌日配送 訳あり」「P最大10倍！年内発送 『新作」など
+                        r"|\d{1,2}/\d{1,2}まで(?:の寄[附付]で)?(?:スピード|最短)(?:配送|発送)(?=\s)|最短翌日(?:配送|発送)(?=\s)|(?:P|ポイント)最大\d+倍(?=[\s!！★])"
+                        r"|\d週間以内発送(?=\s)|ランキング1位獲得[!！](?:\s*_)?|\*当店1番人気\*"
                         r"|高評価★\d\.\d+(?=\s)|総合1位(?=\s)|[\d,]+円\s*OFFクーポンで[\d,]+円[~～〜])[\s★!！‼◎]*")
 
 
@@ -3024,6 +3027,37 @@ def trend_html(hist, unit):
     return f"<div class=trend>{badge}{svg}</div>"
 
 
+# 検索語が「全巻 値段／いくら／何円」の作品で、ページ名・説明文・最初の質問に全巻セットの総額を入れる試し（2026-12-28 開始、1/15に判定）
+SET_PRICE_TITLE = {"manga-gotoubun", "manga-medalist", "manga-bluelock"}
+
+
+def set_price(cat, rows):
+    """全巻セットの総額 (巻数の書き方, 巻数, 新品の最安, 中古の最安)。いちばん多く売られている「1〜N巻」のN以上がそろうセットだけで比べる
+    （途中までのセットや、別の本を足したセットの値段を「全巻の値段」と言わないため）。送料無料があれば送料無料の最安"""
+    if cat["slug"] not in SET_PRICE_TITLE:
+        return None
+    vol = lambda r: re.match(r"(全|1〜)(\d+)巻", r.get("note", ""))
+    rs = [r for r in rows if vol(r) and int(vol(r)[2]) == r["count"]]
+    if not rs:
+        return None
+    ns = [int(r["count"]) for r in rs]
+    n = max(set(ns), key=lambda x: (ns.count(x), x))
+    rs = [r for r in rs if r["count"] == n]
+
+    def low(kind):
+        c = sorted((r for r in rs if kind in r["note"]), key=lambda r: r["price"])
+        return next((r for r in c if r["free_ship"]), c[0] if c else None)
+    new, old = low("新品"), low("中古")
+    if not new and not old:
+        return None
+    return (f"全{n}巻" if any(vol(r)[1] == "全" for r in rs) else f"1〜{n}巻"), n, new, old
+
+
+def set_price_text(sp):
+    """「新品が8,349円（送料別）、中古が1,151円（送料無料）」"""
+    return "、".join(f"{k}が{r['price']:,}円（{'送料無料' if r['free_ship'] else '送料別'}）" for k, r in (("新品", sp[2]), ("中古", sp[3])) if r)
+
+
 def faq_items(cat, rows, updated):
     """その日のデータから作る「よくある質問」"""
     if not rows:
@@ -3036,6 +3070,13 @@ def faq_items(cat, rows, updated):
            f"（{best['price']:,}円・{amt(best['count'])}{base}{'' if cat.get('furusato') else '・送料無料' if best['free_ship'] else '・送料別'}）。"),
           (f"{name}の{per_text_of(cat)}の相場は？",
            f"掲載している{len(rows)}商品の中央値は{yen(median_unit(rows))}円/{unit}です。最安の商品は相場より{(1 - best['unit_price'] / median_unit(rows)) * 100:.0f}%安くなっています。")]
+    sp = set_price(cat, rows)
+    if sp:
+        _t = name.replace(" 全巻セット", "")
+        both = f"差は{abs(sp[2]['price'] - sp[3]['price']):,}円です。" if sp[2] and sp[3] else ""
+        miss = "" if sp[3] else f"中古で{sp[1]}巻までそろったセットは、今日は見つかりませんでした。" if sp[2] else f"新品で{sp[1]}巻までそろったセットは、今日は見つかりませんでした。"
+        qa.insert(0, (f"{_t}の漫画を全巻そろえると値段はいくら？",
+                      f"{updated[:10].replace('-', '/')}時点の楽天では、{sp[0]}のセットは{set_price_text(sp)}からです（送料無料のセットがあれば、その中でいちばん安い値段）。{both}{miss}"))
     vt = variant_table(cat, rows)
     if vt:  # 「どのサイズがいちばん安い？」に答える
         lb, k, r = min(vt, key=lambda x: x[2]["unit_price"])
@@ -3330,12 +3371,20 @@ def render(cat, rows, updated, hist=None):
     seo_title = (f"【楽天】{name}の最安値｜{from_} 新品・中古を比較｜TANKA" if cat.get("manga")
                  else f"【楽天ふるさと納税】{name.replace('ふるさと納税 ', '')}のコスパ比較｜寄付額{from_} 量が多い順｜TANKA" if cat.get("furusato")
                  else f"【楽天】{name}の最安値と相場｜{from_}・相場{mtxt} 安い順｜TANKA")
+    _sp = set_price(cat, rows) if rows else None
+    if _sp:
+        _t = name.replace(" 全巻セット", "")
+        seo_title = (f"【楽天】{_t} 全巻の値段はいくら？{_sp[0]}セット "
+                     + "・".join(f"{k}{r['price']:,}円" for k, r in (("新品", _sp[2]), ("中古", _sp[3])) if r) + "｜TANKA")
     _fb = best_row(rows) if rows and cat.get("furusato") else None
     desc = (f"楽天ふるさと納税の{name.replace('ふるさと納税 ', '')}の返礼品を、寄付額{per_text}で比較。寄付1万円でどれだけもらえるかが分かります。毎日自動で更新。"
             # 2026-12-06 Bing「説明文が短すぎる」→ ふるさと納税ページ（ChatGPT経由のクリックが多い）にも今日の答えを入れる
             + (f"今日いちばん量が多いのは寄付{_fb['price']:,}円で{amt(_fb['count'])}{cat.get('base', unit)}（{per_text}{_fb['unit_price']:,.0f}円）。今年の控除は12/31の寄付まで。" if _fb else "")
             if cat.get("furusato") else f"楽天で{name}を買うならどこが最安？{name}を安い順に比較。楽天市場の価格と内容量から{per_text}の値段に換算して毎日自動で更新。"
             + (f"今日の最安{'（送料無料）' if best_row(rows)['free_ship'] else ''}は{yen(best_row(rows)['unit_price'])}円/{unit}、相場（中央値）は{yen(mu)}円/{unit}。" if rows else "") + "同じ商品は最安の出品だけを掲載。")
+    if _sp:
+        desc = (f"{_t}の漫画を全巻そろえるといくら？楽天の{_sp[0]}セットの値段は、{set_price_text(_sp)}から（{updated[:10].replace('-', '/')}時点）。"
+                f"新品と中古の{len(rows)}商品を、セットの値段と1冊あたりの値段で比較。毎日自動で更新。")
     # 検索エンジン向け構造化データ（パンくず＋ランキングの並び）
     ld = json.dumps([
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [

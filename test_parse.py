@@ -548,6 +548,25 @@ if __name__ == "__main__":
           ("本日P2倍", build.clean_name("本日P2倍！年内発送 間に合う！最安値挑戦12,499円送料無料！メガ盛り3kg！ボイル 本ズワイ"), "メガ盛り3kg！ボイル 本ズワイ")]
     bad += [(k, g, q) for k, g, q in _L if g != q]
     CASES = CASES + [None] * len(_L)
+    # 2026-12-28 漫画の「全巻の値段」: 途中までのセット・別の本を足したセットの値段を使わない／先頭の宣伝を消す
+    _bl = build.CATEGORIES_BY_SLUG["manga-bluelock"]
+    _br = [_mk("1〜40巻・中古", 400, True, 40), _mk("1〜41巻", 531, True, 41), _mk("1〜41巻・新品", 580, True, 41),
+           _mk("1〜41巻・新品", 570, False, 41), _mk("42冊・新品", 300, True, 42)]
+    _sb, _sg = build.set_price(_bl, _br), build.set_price(_mc, _mr)
+    _bq = build.faq_items(_bl, _br, "2026-12-28 05:48")[0]
+    _L = [("全巻の値段 途中まで", (_sb[0], _sb[2]["price"], _sb[3]), ("1〜41巻", 580 * 41, None)),
+          ("全巻の値段 完結", (_sg[0], _sg[2]["price"], _sg[3]["price"]), ("全14巻", 596 * 14, 82 * 14)),
+          ("全巻の値段 対象外", build.set_price(build.CATEGORIES_BY_SLUG["manga-kaguya"], _mr), None),
+          ("全巻の値段 質問", ("いくら" in _bq[0], "中古で41巻までそろったセットは" in _bq[1]), (True, True))]
+    _L += [("宣伝", build.clean_name(a), b) for a, b in [
+        ("12/31までの寄附でスピード配送 高評価★4.74 総合1位 いくら 醤油漬け 250g", "いくら 醤油漬け 250g"),
+        ("最短翌日配送 訳あり 北海道 ほたて 貝柱 1kg", "訳あり 北海道 ほたて 貝柱 1kg"),
+        ("P最大10倍！年内発送 『新作 若狭』カニ・あわび", "『新作 若狭』カニ・あわび"),
+        ("ランキング1位獲得! _クラリスボックスティッシュ", "クラリスボックスティッシュ"),
+        ("1週間以内発送 ハイキュー！！ 1-45巻", "ハイキュー！！ 1-45巻"),
+        ("*当店1番人気* ティッシュ 箱なし", "ティッシュ 箱なし")]]
+    bad += [(k, g, q) for k, g, q in _L if g != q]
+    CASES = CASES + [None] * len(_L)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
