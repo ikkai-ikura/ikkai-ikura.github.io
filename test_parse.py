@@ -620,6 +620,12 @@ if __name__ == "__main__":
           ("相場が無ければ表を出さない", now_table((), ""), "")]
     bad += [(k, g, q) for k, g, q in _L if g != q]
     CASES = CASES + [None] * len(_L)
+    _p = lambda *v: [[f"2026-12-{20 + i}", x] for i, x in enumerate(v)]
+    _L = [("値下がり " + k, build.drop_from(a, b, n), w) for k, a, b, n, w in [
+        ("ふつう", _p(600, 600, 600), 530, "マスク 50枚", 600), ("1日だけの高値", _p(33216), 15926, "コミック", 0),
+        ("途中だけ高い", _p(500, 900, 900), 530, "マスク", 0), ("中古", _p(900, 900, 900), 500, "【中古コミック】ブルーロック", 0), ("同じ値段", _p(5, 5, 5), 5, "x", 0)]]
+    bad += [(k, g, q) for k, g, q in _L if g != q]
+    CASES = CASES + [None] * len(_L)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]

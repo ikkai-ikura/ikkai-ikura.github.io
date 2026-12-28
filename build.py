@@ -2361,6 +2361,15 @@ def add_scores(rows):
 NOLINK_STOP = 10  # 報酬リンクが取れないジャンルがこの数になったら、その回の更新をやめる
 
 
+def drop_from(past, price, name):
+    """「値下がり」と言ってよければ比べる前の値段、だめなら0。直近3回の記録のいちばん安い値段より安い時だけ。
+    2026-12-29 1日だけ33,216円だった中古の漫画（店の入れ替え）が「52%値下がり」と出ていた。中古は1点物なので対象外"""
+    if len(past) < 3 or "中古" in name:
+        return 0
+    was = min(p[1] for p in past[-3:])
+    return was if was > price else 0
+
+
 def links_down(items):
     """楽天がアフィリエイトリンクを返していないか（ふだんは全件 hb.afl.rakuten.co.jp）。
     2026-12-26 本人了承: リンク作成機能の停止中（12/28 12:30〜23:00 など）に、報酬の付かないリンクでページを作り直さないため"""
@@ -4249,10 +4258,11 @@ def main():
         rows = rank(items, cat)
         for r in rows:
             past = [p for p in item_hist.get(r["code"], []) if p[0] != today]
-            if past and past[-1][1] > r["price"]:
-                r["drop"] = past[-1][1] - r["price"]
+            was = drop_from(past, r["price"], r["name"])
+            if was:
+                r["drop"] = was - r["price"]
                 drops.append({"slug": cat["slug"], "name": clean_name(r["name"], 36), "url": r["url"], "img": r["img"],
-                              "price": r["price"], "drop": r["drop"], "pct": r["drop"] / past[-1][1] * 100,
+                              "price": r["price"], "drop": r["drop"], "pct": r["drop"] / was * 100,
                               "unit": cat["unit"], "unit_price": r["unit_price"], "fee": r["price"] * r["rate"] / 100})
             if live:
                 item_hist[r["code"]] = (past + [[today, r["price"]]])[-14:]
