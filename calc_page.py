@@ -9,6 +9,8 @@ FAQ = [
      "「価格 ÷ 個数（枚数）」で計算します。例えば 1,980円で 3袋×60枚 なら、1,980 ÷ 180 = 1枚あたり 11.0円です。セット数がある時は、1袋の量にセット数を掛けた合計で割ります。"),
     ("楽天市場の商品の1個あたりの単価は？",
      "商品名にある入り数とセット数を掛けた合計で、送料込みの価格を割ります。例えば「83個×4セット 8,200円」なら 8,200 ÷ 332 = 1個あたり 約24.7円です。TANKAでは楽天市場の日用品をこの方法で毎朝計算し、1個・1枚・100gあたりの安い順に並べています。"),
+    ("本体価格（税抜き）から1個あたりの税込の値段を出すには？",
+     "「本体価格 × 1.10 ÷ 個数」です（日用品＝消費税10%の場合）。例えば本体価格 980円で 10個入りなら、980 × 1.10 ÷ 10 = 1個あたり 107.8円です。食品は軽減税率なので、値札の税込価格を個数で割るのが確実です。税抜きと税込みを混ぜて比べると結果が変わるので、どちらかにそろえてください。"),
     ("100gあたり・100mlあたりの値段は？",
      "「価格 ÷ 内容量 × 100」で計算します。例えば 2kg（2,000g）で 1,580円なら、1,580 ÷ 2,000 × 100 = 100gあたり 79.0円です。"),
     ("トイレットペーパーはどう比べる？",
@@ -28,6 +30,7 @@ HOWTO = """<h2 id=howto>1枚あたりの値段の求め方</h2>
 <tr><td>おしりふき 80枚×12袋 1,920円</td><td>1,920 ÷ 960枚</td><td><b>1枚 2.0円</b></td></tr>
 <tr><td>おむつ 58枚×3袋 4,350円</td><td>4,350 ÷ 174枚</td><td><b>1枚 25.0円</b></td></tr>
 <tr><td>マスク 50枚 600円＋送料400円</td><td>1,000 ÷ 50枚</td><td><b>1枚 20.0円</b></td></tr>
+<tr><td>歯ブラシ 5本 本体価格 700円（税抜き）</td><td>700 × 1.10 ÷ 5本</td><td><b>1本 154.0円</b></td></tr>
 <tr><td>洗剤 1.5kg 900円</td><td>900 ÷ 1,500g × 100</td><td><b>100g 60.0円</b></td></tr>
 <tr><td>トイレットペーパー 50m×12ロール 720円</td><td>720 ÷ 600m × 100</td><td><b>100m 120.0円</b></td></tr>
 </tbody></table>
@@ -54,6 +57,25 @@ def market_list(groups, by_slug, summary, short, per_text_of, skip=lambda c: Fal
     return out
 
 
+# 本文に出す相場の表。選ぶ前でも（検索エンジンやAIにも）読めるように、よく買う物だけ並べる
+NOW_SLUGS = ["diaper-pants-m", "baby-wipes", "mask", "tissue", "toilet-paper-double", "laundry-gelball", "liquid-laundry-refill", "dishwasher-tablet",
+             "garbage-bag-45l", "aa-battery", "pet-sheet", "water-2l", "rice", "coffee-beans"]
+
+
+def now_table(market, updated):
+    """「1枚あたりいくらなら安い？」に、その日の楽天の相場と最安で答える表。3行未満なら出さない"""
+    by = {i[0]: i for _, items in market for i in items}
+    y = lambda v: f"{v:,.0f}" if v >= 100 else f"{v:.2f}" if v < 10 else f"{v:.1f}"
+    rows = "".join(f"<tr><td><a href='{html.escape(i[0])}.html'>{html.escape(i[1])}</a></td><td>{html.escape(i[3])}あたり</td><td>{y(i[5])}円</td>"
+                   f"<td><b>{y(i[6])}円</b>{'' if i[7] else '（送料別）'}</td></tr>" for i in (by[s] for s in NOW_SLUGS if s in by))
+    if rows.count("<tr>") < 3:
+        return ""
+    day = html.escape(updated[:10].replace("-", "/"))
+    return (f"<h2 id=now>1枚・1個あたり、いくらなら安い？（楽天の相場）</h2><p>計算した値段が、この表の「相場」より小さければ、ふつうより安い買い物です。</p>"
+            f"<table class=ht><caption>{day}時点の楽天市場。相場は掲載商品の真ん中の値（送料別の商品も含む）、最安は送料無料の商品</caption>"
+            f"<thead><tr><th>商品</th><th>単位</th><th>相場</th><th>最安</th></tr></thead><tbody>{rows}</tbody></table>")
+
+
 def render_calc(site, groups, by_slug, short, per_text_of, market=(), updated=""):
     e = html.escape
     url = f"{site}calc.html"
@@ -78,7 +100,7 @@ def render_calc(site, groups, by_slug, short, per_text_of, market=(), updated=""
     page = page.replace("@@PR@@", " › PR：楽天アフィリエイトを利用しています" if opts else "")
     page = page.replace("@@MJS@@", json.dumps([i for _, items in market for i in items], ensure_ascii=False).replace("</", "<\\/"))
     page = page.replace("@@UPD@@", e(updated[5:10].replace("-", "/")))
-    return page.replace("@@LINKS@@", links).replace("@@HOWTO@@", HOWTO).replace("@@FAQ@@", faq_html).replace("@@LD@@", ld)
+    return page.replace("@@LINKS@@", links).replace("@@HOWTO@@", HOWTO + now_table(market, updated)).replace("@@FAQ@@", faq_html).replace("@@LD@@", ld)
 
 
 PAGE = """<!doctype html><html lang=ja><head><meta charset=utf-8>

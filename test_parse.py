@@ -610,6 +610,16 @@ if __name__ == "__main__":
     build.FUKU_ROWS.clear()
     bad += [(k, g, q) for k, g, q in _L if g != q]
     CASES = CASES + [None] * len(_L)
+    # 2026-12-29 「小箱」入りの業務用アタックは粉末（説明文に計量スプーン20g）。液体の1位に出ていた
+    _r29 = build.rank([{"itemName": n, "itemPrice": p, "itemUrl": u, "reviewCount": 50, "reviewAverage": 4.5, "postageFlag": 1, "shopName": u, "itemCode": u} for n, p, u in [
+        ("花王 アタック 業務用 2.5kg×6小箱／ケース 花王プロシリーズ【衣料用洗剤/詰替】", 7909, "a"),
+        ("花王 アタック 消臭ストロングジェル 4kg×4本 業務用 衣料用洗剤 詰め替え", 8525, "b")]], build.CATEGORIES_BY_SLUG["liquid-laundry-refill"])
+    from calc_page import now_table
+    _nt = now_table(build.market_list(build.GROUPS, build.CATEGORIES_BY_SLUG, _sm, build.short, build.per_text_of), "2026-12-29 06:00")
+    _L = [("粉末の小箱", [r["price"] for r in _r29], [8525]), ("相場の表", (_nt.count("<tr><td>"), "2026/12/29時点" in _nt, "送料別）" in _nt), (14, True, False)),
+          ("相場が無ければ表を出さない", now_table((), ""), "")]
+    bad += [(k, g, q) for k, g, q in _L if g != q]
+    CASES = CASES + [None] * len(_L)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
