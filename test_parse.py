@@ -582,6 +582,19 @@ if __name__ == "__main__":
           ("計算ツールの置き換え残し", "@@" in _cp, False), ("計算ツールのPR表記", "PR：楽天アフィリエイト" in _cp, True)]
     bad += [(k, g, q) for k, g, q in _L if g != q]
     CASES = CASES + [None] * len(_L)
+    # 2026-12-28 本人了承: おせちの冒頭は1/1から「注文は終わり・今年の相場」。12月・10月以降・ほかのジャンルは変えない
+    _os, _ka = build.CATEGORIES_BY_SLUG["osechi"], build.CATEGORIES_BY_SLUG["kani"]
+    _row = {"name": "おせち 三段重 4人前", "price": 20000, "count": 4, "unit_price": 5000.0, "eff_unit": 4950.0, "free_ship": True, "url": "https://x/", "item_url": "https://x/",
+            "img": "", "note": "", "others": 0, "point": 1, "rate": 4.0, "rating": 4.5, "reviews": 50, "score": 50, "shop": "店", "code": "a:1", "biz": False, "vx": None}
+    _pg = lambda c, d, rows: build.render(c, rows, d, [])
+    _new, _old = "<h2>2027年分の注文は終わり・今年の相場</h2>", "はこれが安い</h2>"
+    _L = [("おせち見出し " + d, (_new in _pg(_os, d + " 05:00", [_row] * n), _old in _pg(_os, d + " 05:00", [_row] * n)), w)
+          for d, n, w in (("2026-12-31", 3, (False, True)), ("2027-01-01", 3, (True, False)), ("2027-01-01", 0, (True, False)), ("2027-09-30", 3, (True, False)),
+                          ("2027-10-01", 3, (False, True)))]
+    _L += [("カニは変えない", _old in _pg(_ka, "2027-01-06 05:00", [dict(_row, name="ズワイガニ 1kg")] * 3), True),
+           ("記録の無い年は数字を出さない", "真ん中の値段" in build.osechi_closed(_os, "2028-01-02 05:00"), False)]
+    bad += [(k, g, q) for k, g, q in _L if g != q]
+    CASES = CASES + [None] * len(_L)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]

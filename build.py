@@ -3163,9 +3163,27 @@ def yearend_note(cat, updated):
         return "値下がりを待つより、年内に支払いを終えるほうを優先してください。"
     if md >= "12-01" and cat["slug"] == "osechi":
         return "おせちは注文の締め切りがあり、早く終わることもあります。商品ページで締め切りとお届け日を確かめてください。"
+    if osechi_closed(cat, updated):
+        return f"{updated[:4]}年分のおせちの注文は終わっているので、お届け日を必ず確かめてください。"
     if cat["slug"] == "kani" and (md >= "12-01" or md <= "01-04"):
         return "年末年始に食べるなら、商品ページで注文の締め切りとお届け日を先に確かめてください。"
     return ""
+
+
+# おせちの相場の記録（掲載商品の真ん中の値・円/人前）。安い物から売り切れて、残り物だけの値は「今年の相場」にならないので、注文が多い時期の値を残す
+OSECHI_MARKET = {"2027": [("12月10日", 30, 4433), ("12月20日", 30, 5450), ("12月25日", 27, 5900)]}
+
+
+def osechi_closed(cat, updated):
+    """1/1〜9月のおせちページの冒頭。「これが安い」のままにしない（2026-12-28 本人了承）。それ以外の時期・ジャンルは空"""
+    if cat["slug"] != "osechi" or not off_season(cat, updated):
+        return ""
+    y = updated[:4]
+    m = OSECHI_MARKET.get(y, [])
+    txt = "・".join(f"{d}は{v:,}円（{n}商品）" for d, n, v in m)
+    return (f"<h2>{y}年分の注文は終わり・今年の相場</h2>"
+            + (f"<p>1人前あたりの真ん中の値段は、{txt}でした。日がたつほど高くなったのは、安い商品から売り切れたためとみられます。次に選ぶときの目安にどうぞ。</p>" if m else "")
+            + "<p>下に商品が出ている場合は、まだ売り場に残っている物です。お正月用とは限らないので、買う前にお届け日を確かめてください。</p>")
 
 
 def buy_verdict(hist, unit, note=""):
@@ -3303,7 +3321,8 @@ def render(cat, rows, updated, hist=None):
                                 for i in promo["items"]) + "</section>")
 
     # 結論ボックス
-    hero = fixbar = ""
+    closed = osechi_closed(cat, updated)
+    hero, fixbar = (f"<section class=hero>{closed}</section>" if closed else ""), ""
     if rows:
         avg = median_unit(rows)
         best = best_row(rows)
@@ -3326,7 +3345,7 @@ def render(cat, rows, updated, hist=None):
                            f"<td>{r['price']:,}円{'・送料無料' if r['free_ship'] else ''}</td>"
                            f"<td><a href='{e(r['url'])}' rel='sponsored noopener' target=_blank>楽天で見る</a></td></tr>" for lb, k, r in vt)
                  + "</table></div></div>") if vt else ""
-        hero = (f"<section class=hero><h2>結論：{e(short(cat))}はこれが安い</h2>{saving}"
+        hero = (f"<section class=hero>{closed or f'<h2>結論：{e(short(cat))}はこれが安い</h2>{saving}'}"
                 f"<div class=picks>{cards}</div>{trend_html(hist or [], unit)}{vhtml}</section>")
     insights = data_insights(cat, rows, hist or [])
     tips_html = (f"<section class=tips><h2>データで見る{e(short(cat))}</h2><ul>" + "".join(f"<li>{e(t)}</li>" for t in insights)
