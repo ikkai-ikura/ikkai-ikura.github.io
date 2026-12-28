@@ -595,6 +595,21 @@ if __name__ == "__main__":
            ("記録の無い年は数字を出さない", "真ん中の値段" in build.osechi_closed(_os, "2028-01-02 05:00"), False)]
     bad += [(k, g, q) for k, g, q in _L if g != q]
     CASES = CASES + [None] * len(_L)
+    # 2026-12-28 コーヒーの福袋の比較: 条件（送料無料・1〜2kg・カフェインレス以外）をそろえ、5件未満は出さない
+    _co = build.CATEGORIES_BY_SLUG["coffee-beans"]
+    _cr = lambda n, u, **k: dict(_row, name=n, unit_price=float(u), count=1000, price=u * 10, **k) if "count" not in k else dict(_row, name=n, unit_price=float(u), price=u * 10, **k)
+    def _fk(f, o, extra=()):
+        build.FUKU_ROWS["coffee-beans"] = [_cr("珈琲福袋 1kg", u) for u in f] + [_cr("コーヒー豆 1kg", u) for u in o] + list(extra)
+        return build.fuku_section(_co)
+    _o5 = [300, 340, 360, 380, 400]
+    _x = [_cr("福袋 送料別", 100, free_ship=False), _cr("カフェインレス 福袋", 100), _cr("福袋 4kg", 224, count=4000)]
+    _L = [("福袋ほぼ同じ", "ほぼ同じ" in _fk([350, 360, 370, 380, 390], _o5), True), ("福袋が高い", "福袋のほうが25%高め" in _fk([450] * 5, _o5), True),
+          ("福袋が安い", "福袋のほうが17%安め" in _fk([300] * 5, _o5), True), ("福袋4件は出さない", _fk([300] * 4, _o5), ""), ("ほか4件は出さない", _fk([300] * 5, _o5[:4], _x), ""),
+          ("条件外は数えない", ("5件" in _fk([360] * 5, _o5, _x), "6件" in _fk([360] * 5, _o5, _x), "100gあたり224円" in _fk([360] * 5, _o5, _x)), (True, False, True)),
+          ("ほかのジャンルには出さない", build.fuku_section(_ka), "")]
+    build.FUKU_ROWS.clear()
+    bad += [(k, g, q) for k, g, q in _L if g != q]
+    CASES = CASES + [None] * len(_L)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]

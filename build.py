@@ -14,6 +14,7 @@ import tax2027
 from room import pick_day, pick_new, render_room
 from cooccur import BRANDS as KYOKI_BRANDS, brand_of
 import json
+import statistics
 import os
 import re
 import unicodedata
@@ -1437,7 +1438,7 @@ TIPS = {
     "mask": ["まとめ買いがいつも安いとは限らない。1箱（50枚前後）が割安な日もあるので、入り数ごとの早見表で比べる", "子供用・小さめ・大きめなどサイズ違いが混ざるので、商品ページでサイズを確認する", "日本製や個包装は単価が高め。持ち歩きが多いなら個包装が便利"],
     "sonicare-brush-head": ["型番（HX6014=スタンダード、HX6024=ミニ、HX6064=ダイヤモンドクリーンなど）で形が決まる", "互換品は純正の数分の1の値段だが、毛の品質や耐久性は製品ごとに差がある", "交換の目安は約3か月。年間の本数から1本あたりの差を考えると選びやすい"],
     "oralb-brush-head": ["EB17・EB20・EB50など型番でブラシの種類が決まる。手持ちの本体に合うか確認する", "互換品は純正よりかなり安いが、毛の硬さや品質には差がある", "交換の目安は約3か月"],
-    "coffee-beans": ["大袋は安いが、開封後は風味が落ちやすい。冷凍保存すると長持ちする", "「豆のまま」と「粉」がある。ミルがなければ粉を選ぶ", "福袋やセットは1kgあたりが安い一方、好みの銘柄が入るとは限らない"],
+    "coffee-beans": ["大袋は安いが、開封後は風味が落ちやすい。冷凍保存すると長持ちする", "「豆のまま」と「粉」がある。ミルがなければ粉を選ぶ", "福袋は、好みの銘柄が入るとは限らない。安いとも限らないので、100gあたりの値段で見る"],
     "laundry-gelball": ["基本は1回1個。洗濯物の量が多い日に2個使うと単価は倍になる", "つめかえ用の大袋ほど1回あたりが安い", "部屋干し用・柔軟剤入りなど機能で値段が変わる"],
     "cat-litter": ["紙・木・おから・ベントナイト（鉱物）で、固まり方や処分方法が違う", "ここでは容量（L）で比べている。重さ（kg）表記の商品は含まれない", "トイレに流せるタイプかどうかは商品ごとに確認する"],
     "baby-wipes": ["厚手は1枚で拭ける範囲が広く、薄手は単価が安い", "水99%などの成分や、手口ふき兼用かどうかで選ぶ", "ケース買い（12個入りなど）が1枚あたり最安になりやすい"],
@@ -1892,6 +1893,31 @@ def size_best(cat, rows):
         if len(ups) >= 2:
             meds.append((ups[len(ups) // 2], lb))
     return min(meds)[1] if len(meds) >= 2 else None
+
+
+FUKU_ROWS = {}  # slug → 同じ商品をまとめた後の全商品（30件に絞る前。rank が入れる）
+
+
+def fuku_section(cat):
+    """コーヒー豆ページの「福袋は本当に安い？」（2026-12-28 本人了承）。量と送料の条件をそろえ、どちらかが5件未満なら出さない"""
+    rows = FUKU_ROWS.get(cat["slug"]) or []
+    e, is_f = html.escape, lambda r: "福袋" in r["name"]
+    ok = [r for r in rows if r["free_ship"] and not r["biz"] and not re.search("カフェインレス|デカフェ|ディカフェ|眠れる珈琲", r["name"])]
+    same = [r for r in ok if 1000 <= r["count"] <= 2000]
+    a, b = [r["unit_price"] for r in same if is_f(r)], [r["unit_price"] for r in same if not is_f(r)]
+    if min(len(a), len(b)) < 5:
+        return ""
+    ma, mb = statistics.median(a), statistics.median(b)
+    d = (ma / mb - 1) * 100
+    txt = (f"真ん中の値段はほぼ同じでした。福袋だから安いとは言えません。" if abs(d) < 10
+           else f"真ん中の値段は、福袋のほうが{abs(d):.0f}%{'高め' if d > 0 else '安め'}でした。" + ("福袋だから安いとは言えません。" if d > 0 else ""))
+    best = min((r for r in ok if is_f(r)), key=lambda r: r["unit_price"])
+    tr = "".join(f"<tr><td>{lb}</td><td>{len(u)}件</td><td><b>{min(u):,.0f}円</b></td><td>{statistics.median(u):,.0f}円</td></tr>" for lb, u in (("福袋", a), ("福袋ではない豆", b)))
+    return (f"<section class=tips><h2>コーヒーの福袋は本当に安い？</h2><p>{txt}</p><div class=vt><div class=tw><table>"
+            f"<tr><th>種類</th><th>件数</th><th>最安（100gあたり）</th><th>真ん中（100gあたり）</th></tr>{tr}</table></div></div>"
+            f"<p>いま送料無料でいちばん安い福袋は「<a href='{e(best['url'])}' rel='sponsored noopener' target=_blank>{e(clean_name(best['name'], 40))}</a>」で、"
+            f"{amt(best['count'])}gで{best['price']:,}円、100gあたり{best['unit_price']:,.0f}円です。</p>"
+            "<p class=pr>楽天で見つかった送料無料・1〜2kgの商品を比べて、毎日計算しています（カフェインレスは除く）。</p></section>")
 
 
 def size_table(cat, rows):
@@ -2573,6 +2599,8 @@ def rank(items, cat):
                 break
         else:
             groups.append({"sig": sig, "row": r, "others": 0, "maker": maker})
+    if cat["slug"] == "coffee-beans":
+        FUKU_ROWS[cat["slug"]] = [g["row"] for g in groups]
     out = []
     for g in groups[:30]:
         g["row"]["others"] = g["others"]
@@ -2889,7 +2917,7 @@ DEMAND_KW = {
     "pet-sheet": ["ペットシーツ レギュラー 1200枚", "デオシート レギュラー", "ユニチャーム ペットシーツ レギュラー"],
     "sonicare-brush-head": ["ソニッケアー 替えブラシ 純正", "ソニッケアー 替えブラシ 互換"],
     "oralb-brush-head": ["オーラルB io 替えブラシ", "オーラルB 替えブラシ 互換"],
-    "coffee-beans": ["コーヒー豆 1kg", "コーヒー豆 2kg"],
+    "coffee-beans": ["コーヒー豆 1kg", "コーヒー豆 2kg", "コーヒー 福袋", "コーヒー豆 福袋"],  # 福袋は2026-12-28 本人了承
     "water-2l": ["ミネラルウォーター 2L 6本 送料無料", "天然水 2L 12本"],
     "protein-soy": ["バルクス ソイプロテイン", "グロング ソイプロテイン"],
     "hand-soap-refill": ["ミヨシ 泡ハンドソープ 詰め替え"],
@@ -3349,7 +3377,7 @@ def render(cat, rows, updated, hist=None):
                 f"<div class=picks>{cards}</div>{trend_html(hist or [], unit)}{vhtml}</section>")
     insights = data_insights(cat, rows, hist or [])
     tips_html = (f"<section class=tips><h2>データで見る{e(short(cat))}</h2><ul>" + "".join(f"<li>{e(t)}</li>" for t in insights)
-                 + "</ul></section>" if insights else "") + size_table(cat, rows) + tips_html
+                 + "</ul></section>" if insights else "") + (fuku_section(cat) if rows else "") + size_table(cat, rows) + tips_html
     guide = GUIDE.get(cat["slug"])
     if guide:
         tips_html += ("<section class=tips><h2>知っておきたいこと</h2>"
@@ -4234,6 +4262,9 @@ def main():
             # 2026-12-16 だけ: 隠れていた送料無料の最安を戻したジャンルは、過去の記録（高いほうの値）とつなげると
             # 「値下がり」に見えてしまうので、推移を今日から記録し直す（前日の記録とほぼ同じ値なら残す）
             if today == "2026-12-16" and _b.get("rescued") and h and abs(_b["unit_price"] / h[-1][1] - 1) > 0.03:
+                h = []
+            # コーヒー豆は検索に「福袋」を足した日から最安が下がる。値下がりではないので、推移をこの日から記録し直す
+            if today in ("2026-12-28", "2026-12-29") and cat["slug"] == "coffee-beans" and h and abs(_b["unit_price"] / h[-1][1] - 1) > 0.03:
                 h = []
             history[cat["slug"]] = (h + [[today, round(best_row(rows)["unit_price"], 2)]])[-90:]
         (OUT / f"{cat['slug']}.html").write_text(render(cat, rows, updated, history.get(cat["slug"], [])),
