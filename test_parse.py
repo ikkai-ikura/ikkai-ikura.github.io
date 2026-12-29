@@ -1,4 +1,5 @@
 """数量解析の回帰テスト: python test_parse.py"""
+import re
 import build
 
 CW = ["個入り", "個入", "個", "錠", "粒", "枚入", "枚", "回"]
@@ -618,6 +619,26 @@ if __name__ == "__main__":
     _nt = now_table(build.market_list(build.GROUPS, build.CATEGORIES_BY_SLUG, _sm, build.short, build.per_text_of), "2026-12-29 06:00")
     _L = [("粉末の小箱", [r["price"] for r in _r29], [8525]), ("相場の表", (_nt.count("<tr><td>"), "2026/12/29時点" in _nt, "送料別）" in _nt), (14, True, False)),
           ("相場が無ければ表を出さない", now_table((), ""), "")]
+    bad += [(k, g, q) for k, g, q in _L if g != q]
+    CASES = CASES + [None] * len(_L)
+    # 2026-12-30 本人了承: ふるさと納税の「今年の控除は12/31まで」は1/1から年明け用に替え、10/1に戻る。ワンストップの案内は1/10まで→締め切り後→3/16から出さない
+    import features as _ft
+    _fc = [c for c in build.CATEGORIES if c.get("furusato")]
+    _tf = next(f for f in build.FEATURES if f["slug"] == "tokushu-furusato")
+    _fs = {c["slug"]: {"count": 10, "med": 1.0, "unit_price": 1.0, "top3": [{"i": "", "u": "https://x/", "n": "品", "up": 1.0, "p": 10000}] * 3} for c in build.CATEGORIES}
+    _ff = lambda f, d: _ft.render_feature(f, _fs, build.CATEGORIES_BY_SLUG, "https://x/", d + " 05:00", build.short, build.per_text_of)
+    _all = lambda d: [_pg(c, d + " 05:00", [_row] * 3) for c in _fc] + [re.sub("<span class='evp'.*?</span>", "", _ff(_tf, d))]  # 締切の帯は実際の今日の日付で出る・消えるので除く
+    _old30 = ("今年の控除", "今年の分になります", "年末の注意点")
+    _L = [("ふるさと納税のページ数", len(_fc), 14)]
+    for d, new, before, after in (("2026-12-31", False, False, False), ("2027-01-01", True, True, False), ("2027-01-10", True, True, False), ("2027-01-11", True, False, True),
+                                  ("2027-03-15", True, False, True), ("2027-03-16", True, False, False), ("2027-09-30", True, False, False), ("2027-10-01", False, False, False)):
+        ps = _all(d)
+        _L += [("年明け用 " + d, [x for x in range(len(ps)) if ("2027年12月31日" in ps[x], any(o in ps[x] for o in _old30)) != (new, not new)], []),
+               ("ワンストップ " + d, [x for x in range(len(ps)) if ("2026年分でワンストップ" in ps[x], "1月10日で締め切られました" in ps[x]) != (before, after)], [])]
+    _of = next(f for f in build.FEATURES if f["slug"] == "tokushu-winter")
+    _L += [("ほかの特集は変えない", _ft.by_season(_of, "2027-01-01 05:00") is _of, True),
+           ("ほかの特集の一覧に自分を出さない", "href='tokushu-furusato.html'" in _ff(_tf, "2027-01-01"), False),
+           ("ふつうのジャンルに出さない", "何年分の控除" in _pg(_ka, "2027-01-01 05:00", [_row] * 3), False)]
     bad += [(k, g, q) for k, g, q in _L if g != q]
     CASES = CASES + [None] * len(_L)
     _p = lambda *v: [[f"2026-12-{20 + i}", x] for i, x in enumerate(v)]

@@ -345,6 +345,31 @@ HUBS = [
 HUB_OF = {sl: h for h in HUBS for sl, _ in h["items"]}  # ジャンル → まとめページ
 
 
+def furusato_year(updated):
+    """ふるさと納税の控除の年の案内。1/1〜9/30だけ {year, short, onestop} を返す（2026-12-30 本人了承）。10〜12月は空で、これまでの「今年の控除は12/31まで」のまま。
+    onestop は前年分のワンストップ特例の案内で、1/10まで→締め切り後（3/15まで）→それ以降は出さない"""
+    y, md = int(updated[:4]), updated[5:10]
+    if md >= "10-01":
+        return {}
+    onestop = (f"{y - 1}年分でワンストップ特例を使う場合は、申請書が{y}年1月10日までに寄付先の自治体へ届くように送ります。" if md <= "01-10" else
+               f"{y - 1}年分のワンストップ特例の申請は{y}年1月10日で締め切られました。間に合わなかった分は、確定申告をすると控除を受けられます。" if md <= "03-15" else "")
+    return {"year": y, "short": f"{y}年分の控除は{y}年12月31日の寄付まで。", "onestop": onestop}
+
+
+def by_season(f, updated):
+    """ふるさと納税の特集の文を、1〜9月は「今年の控除は12/31まで」から年明け用に替える。ほかの特集・10〜12月はそのまま"""
+    t = furusato_year(updated) if f["slug"] == "tokushu-furusato" else {}
+    if not t:
+        return f
+    y = t["year"]
+    guide = [(h, x) if h != "年末の注意点" else
+             ("いま寄付すると何年分？",
+              f"{y}年分の控除の対象になります（{y}年12月31日までに決済が終わった寄付）。{y - 1}年12月31日までに決済が終わった寄付は、返礼品が年明けに届いても{y - 1}年分です。{t['onestop']}"
+              "控除の上限額は年収や家族構成で変わるので、楽天ふるさと納税のシミュレーターなどで確認してください。") for h, x in f["guide"]]
+    return dict(f, lead=f["lead"].replace("今年の控除に入るのは12月31日までの寄付です。", f"いま寄付すると{y}年分の控除になります（{y}年12月31日の寄付まで）。"), guide=guide,
+                items=[(sl, why.replace("年末年始に届くかは返礼品ページで確認", "届く時期は返礼品ページで確認")) for sl, why in f["items"]])
+
+
 def event_band(f, cls):
     """開催期間の帯。表示はブラウザの現在時刻で切り替える（ビルドは1日1回なので）"""
     ev = f.get("event")
@@ -415,7 +440,7 @@ def feature_cards(month):
 
 
 def render_feature(f, summary, by_slug, site, updated, short, per_text_of):
-    e = html.escape
+    e, f = html.escape, by_season(f, updated)
     url = f"{site}{f['slug']}.html"
     blocks, n_items, toc = "", 0, ""
     for slug, why in f["items"]:
@@ -458,7 +483,7 @@ def render_feature(f, summary, by_slug, site, updated, short, per_text_of):
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in f.get("faq", []))
     extra = (f"<section class=guide><h2>知っておきたいこと</h2>{guide}</section>" if guide else "") + \
             (f"<section class=faq><h2>よくある質問</h2>{faq}</section>" if faq else "")
-    others = "".join(f"<a href='{o['slug']}.html'>{e(o['title'])}</a>" for o in (HUBS if f.get("hub") else FEATURES) if o is not f)
+    others = "".join(f"<a href='{o['slug']}.html'>{e(o['title'])}</a>" for o in (HUBS if f.get("hub") else FEATURES) if o["slug"] != f["slug"])
     lds = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "TANKA", "item": site},
         {"@type": "ListItem", "position": 2, "name": f["title"], "item": url}]}]

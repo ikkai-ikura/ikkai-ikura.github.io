@@ -6,7 +6,7 @@
 """
 import html
 from calc_page import market_list, render_calc
-from features import FEATURES, HUBS, HUB_OF, event_strip, feature_cards, render_feature
+from features import FEATURES, HUBS, HUB_OF, event_strip, feature_cards, furusato_year, render_feature
 from monthly import PAGES as MONTHLY, render_monthly
 from report import SLUG as REPORT_SLUG, render_report
 from report_bulk import SLUG as BULK_SLUG, bulk_stat, render_bulk
@@ -3151,7 +3151,12 @@ def faq_items(cat, rows, updated):
         qa.insert(1, (f"寄付1万円で{name.replace('ふるさと納税 ', '')}はどれくらいもらえる？",
                       f"このページでいちばんコスパのいい返礼品なら、寄付1万円あたり約{10000 / best['unit_price'] * per:,.0f}{base}です。"
                       f"掲載している返礼品の中央値では約{10000 / median_unit(rows) * per:,.0f}{base}です。"))
-        qa.append(("返礼品が届くのが年明けでも、今年の控除の対象になる？",
+        fy = furusato_year(updated)  # 1〜9月は「今年＝12/31まで」の言い方をやめる（2026-12-30 本人了承）
+        qa.append(("いま寄付すると、何年分の控除になる？",
+                   f"{fy['year']}年分です。控除の年は返礼品が届いた日ではなく、寄付の支払い（決済）が終わった日で決まります。{fy['year']}年12月31日までに支払いが終われば{fy['year']}年分で、"
+                   f"{fy['year'] - 1}年12月31日までに支払いが終わった寄付は、返礼品が年明けに届いても{fy['year'] - 1}年分です。"
+                   + (fy["onestop"] or "ワンストップ特例を使う場合は、申請書が翌年1月10日までに寄付先の自治体へ届くように送ります。")) if fy else
+                  ("返礼品が届くのが年明けでも、今年の控除の対象になる？",
                    "なります。控除の年は返礼品が届いた日ではなく、寄付の支払い（決済）が終わった日で決まります。12月31日までに支払いが終わっていれば、届くのが翌年でもその年の分です。"
                    "ワンストップ特例を使う場合は、申請書が翌年1月10日までに寄付先の自治体へ届くように送ります。"))
         qa.append(("ふるさと納税はいつまでに寄付すればいい？",
@@ -3435,7 +3440,7 @@ def render(cat, rows, updated, hist=None):
     _fb = best_row(rows) if rows and cat.get("furusato") else None
     desc = (f"楽天ふるさと納税の{name.replace('ふるさと納税 ', '')}の返礼品を、寄付額{per_text}で比較。寄付1万円でどれだけもらえるかが分かります。毎日自動で更新。"
             # 2026-12-06 Bing「説明文が短すぎる」→ ふるさと納税ページ（ChatGPT経由のクリックが多い）にも今日の答えを入れる
-            + (f"今日いちばん量が多いのは寄付{_fb['price']:,}円で{amt(_fb['count'])}{cat.get('base', unit)}（{per_text}{_fb['unit_price']:,.0f}円）。今年の控除は12/31の寄付まで。" if _fb else "")
+            + (f"今日いちばん量が多いのは寄付{_fb['price']:,}円で{amt(_fb['count'])}{cat.get('base', unit)}（{per_text}{_fb['unit_price']:,.0f}円）。" + (furusato_year(updated).get("short") or "今年の控除は12/31の寄付まで。") if _fb else "")
             if cat.get("furusato") else f"楽天で{name}を買うならどこが最安？{name}を安い順に比較。楽天市場の価格と内容量から{per_text}の値段に換算して毎日自動で更新。"
             + (f"今日の最安{'（送料無料）' if best_row(rows)['free_ship'] else ''}は{yen(best_row(rows)['unit_price'])}円/{unit}、相場（中央値）は{yen(mu)}円/{unit}。" if rows else "") + "同じ商品は最安の出品だけを掲載。")
     if _sp:
