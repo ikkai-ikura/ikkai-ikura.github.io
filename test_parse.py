@@ -647,6 +647,25 @@ if __name__ == "__main__":
         ("途中だけ高い", _p(500, 900, 900), 530, "マスク", 0), ("中古", _p(900, 900, 900), 500, "【中古コミック】ブルーロック", 0), ("同じ値段", _p(5, 5, 5), 5, "x", 0)]]
     bad += [(k, g, q) for k, g, q in _L if g != q]
     CASES = CASES + [None] * len(_L)
+    # 2026-12-30 「12/30限定P3倍 …2ケース/48本」の / と / の間が消えて「12 48本」になっていた
+    _L = [("日付限定P倍", build.clean_name(a, 200), w) for a, w in [
+        ("12/30限定P3倍 【最強配送】【送料無料】サッポロ 超・濃いめのレモンサワー 350ml×2ケース/48本 syn", "サッポロ 超・濃いめのレモンサワー 350ml×2ケース/48本"),
+        ("1/5限定ポイント5倍 【送料無料】サントリー 新 金麦 350ml×2ケース/48本 新発売", "サントリー 新 金麦 350ml×2ケース/48本 新発売"),
+        ("12/25 限定★ミルク 3kg", "ミルク 3kg")]]
+    bad += [(k, g, q) for k, g, q in _L if g != q]
+    CASES = CASES + [None] * len(_L)
+    # 2026-12-30 スラムダンクの版ごとの総額
+    _r = lambda n, note, pr, fs: {"count": n, "note": note, "price": pr, "free_ship": fs, "unit_price": pr / n, "url": "u", "name": "x"}
+    _rs = [_r(31, "1〜31巻・新品", 13299, True), _r(31, "全31巻・中古", 6000, False), _r(31, "1〜31巻・中古", 6350, True), _r(24, "全24巻・中古", 13000, True),
+           _r(24, "1〜24巻・新品", 24624, True), _r(20, "全20巻・新品", 13255, True), _r(34, "34冊・新品", 100, True), _r(24, "24冊・新品", 100, True)]
+    _sd = build.CATEGORIES_BY_SLUG["manga-slamdunk"]
+    _L = [("版ごとの総額", [(a, n, x and x["price"], y and y["price"]) for a, n, x, y in build.edition_prices(_sd, _rs)],
+           [("通常版", 31, 13299, 6350), ("完全版", 24, 24624, 13000), ("新装再編版", 20, 13255, None)]),
+          ("版が1つだけなら出さない", build.edition_table(_sd, _rs[:3]), ""),
+          ("ほかの作品に出さない", build.edition_table(build.CATEGORIES_BY_SLUG["manga-naruto"], _rs), ""),
+          ("無い版の表示", "今日は無し" in build.edition_table(_sd, _rs), True)]
+    bad += [(k, g, q) for k, g, q in _L if g != q]
+    CASES = CASES + [None] * len(_L)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]

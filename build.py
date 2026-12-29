@@ -1920,6 +1920,39 @@ def fuku_section(cat):
             "<p class=pr>楽天で見つかった送料無料・1〜2kgの商品を比べて、毎日計算しています（カフェインレスは除く）。</p></section>")
 
 
+# 版によって巻数が違う作品（1冊あたりで並べると、そろえる総額が分からない）。slug → [(版の名前, 巻数)]
+EDITIONS = {"manga-slamdunk": [("通常版", 31), ("完全版", 24), ("新装再編版", 20)]}
+
+
+def edition_prices(cat, rows):
+    """版ごとの総額 [(版, 巻数, 新品の最安, 中古の最安)]。その版の巻数ちょうどの全巻セットだけ。送料無料があれば送料無料の最安"""
+    out = []
+    for lb, n in EDITIONS.get(cat["slug"], []):
+        rs = [r for r in rows if r["count"] == n and re.match(rf"(?:全|1〜){n}巻", r.get("note", ""))]
+
+        def low(kind):
+            c = sorted((r for r in rs if kind in r["note"]), key=lambda r: r["price"])
+            return next((r for r in c if r["free_ship"]), c[0] if c else None)
+        new, old = low("新品"), low("中古")
+        if new or old:
+            out.append((lb, n, new, old))
+    return out if len(out) >= 2 else []
+
+
+def edition_table(cat, rows):
+    """「通常版・完全版・新装再編版、全巻でいくら？」の表（2026-12-30）"""
+    ed = edition_prices(cat, rows)
+    if not ed:
+        return ""
+    e = html.escape
+    t = e(short(cat).replace(" 全巻セット", ""))
+    cell = lambda r: (f"<a href='{e(r['url'])}' rel='sponsored noopener' target=_blank><b>{r['price']:,}円</b></a><br>1冊{r['unit_price']:,.0f}円・{'送料無料' if r['free_ship'] else '送料別'}" if r else "今日は無し")
+    tr = "".join(f"<tr><td>{lb}<br>全{n}巻</td><td>{cell(a)}</td><td>{cell(b)}</td></tr>" for lb, n, a, b in ed)
+    return (f"<section class=tips><h2>{t}は版ごとに全巻でいくら？</h2><p>版によって巻数が違うので、1冊あたりではなく、全巻そろえた値段で比べました。</p>"
+            f"<div class=vt><div class=tw><table><tr><th>版</th><th>新品の最安</th><th>中古の最安</th></tr>{tr}</table></div></div>"
+            "<p class=pr>巻数がちょうど全巻のセットだけで比べ、送料無料があればその中の最安を出しています。毎日更新。</p></section>")
+
+
 def size_table(cat, rows):
     """入り数（寄付額）の帯ごとに、最安と真ん中の単価を1つの表に（ここにしかない内容）"""
     spec = SIZE_BINS.get(cat["slug"])
@@ -2779,7 +2812,7 @@ PROMO_MORE = re.compile(r"^[\s★!！‼◎]*(?:(?:明日|本日|今日)\s*\d{1,
                         r"|(?:数量限定)?レビューキャンペーン(?:目玉品|価格品)(?:\s*[(（][^)）]*[)）])?(?:◎テープ連結梱包から段ボール梱包に改善しました)?"
                         r"|〔[^〕]*(?:倍|OFF|クーポン)[^〕]*〕|『ポイント\d+倍』"
                         # 2026-12-25 「12/25 限定★抽選で最大100％Pバック」「生活応援キャンペーン実施中」「特売SALE★7999円送料無料！」「楽天ランキング受賞」など
-                        r"|\d{1,2}/\d{1,2}\s*限定(?=[\s★!！])|抽選で最大\d+[%％](?:P|ポイント)バック|生活応援キャンペーン実施中"
+                        r"|\d{1,2}/\d{1,2}\s*限定(?=[\s★!！])|\d{1,2}/\d{1,2}\s*限定\s*(?:最大)?(?:P|ポイント)\s*\d+倍|抽選で最大\d+[%％](?:P|ポイント)バック|生活応援キャンペーン実施中"
                         r"|特売\s*SALE(?:\s*★?\s*[\d,]+円送料無料[!！]?)?|\d{1,2}/\d{1,2}まで在庫限り[!！]?(?:\s*実質[\d,]+円[~～〜])?(?:\s*[|｜])?"
                         r"|年末大感謝クーポンで最安[\d,]+円|5の倍数日は楽天カードエントリーで\d+倍|「まとめ買いで\d+[%％]OFF」"
                         r"|[＜『「]楽天[^＞』」]{0,16}(?:1位|受賞)[＞』」]|楽天1位(?:\d冠)?[!！]|(?:楽天)?ランキング(?:1位)?(?:受賞|入賞)(?=\s)"
@@ -3114,6 +3147,13 @@ def faq_items(cat, rows, updated):
         miss = "" if sp[3] else f"中古で{sp[1]}巻までそろったセットは、今日は見つかりませんでした。" if sp[2] else f"新品で{sp[1]}巻までそろったセットは、今日は見つかりませんでした。"
         qa.insert(0, (f"{_t}の漫画を全巻そろえると値段はいくら？",
                       f"{updated[:10].replace('-', '/')}時点の楽天では、{sp[0]}のセットは{set_price_text(sp)}からです（送料無料のセットがあれば、その中でいちばん安い値段）。{both}{miss}"))
+    ed = edition_prices(cat, rows)
+    if ed:
+        _t = name.replace(" 全巻セット", "")
+        _w = lambda r, k: f"{k}{r['price']:,}円（1冊あたり{r['unit_price']:,.0f}円）" if r else ""
+        qa.insert(0, (f"{_t}の漫画は全巻でいくら？1冊いくら？",
+                      f"{updated[:10].replace('-', '/')}時点の楽天の最安は、" + "。".join(
+                          f"{lb}（全{n}巻）が" + "、".join(x for x in (_w(a, "新品"), _w(b, "中古")) if x) for lb, n, a, b in ed) + "です。"))
     vt = variant_table(cat, rows)
     if vt:  # 「どのサイズがいちばん安い？」に答える
         lb, k, r = min(vt, key=lambda x: x[2]["unit_price"])
@@ -3391,7 +3431,7 @@ def render(cat, rows, updated, hist=None):
                 f"<div class=picks>{cards}</div>{trend_html(hist or [], unit)}{vhtml}</section>")
     insights = data_insights(cat, rows, hist or [])
     tips_html = (f"<section class=tips><h2>データで見る{e(short(cat))}</h2><ul>" + "".join(f"<li>{e(t)}</li>" for t in insights)
-                 + "</ul></section>" if insights else "") + (fuku_section(cat) if rows else "") + size_table(cat, rows) + tips_html
+                 + "</ul></section>" if insights else "") + (fuku_section(cat) if rows else "") + edition_table(cat, rows) + size_table(cat, rows) + tips_html
     guide = GUIDE.get(cat["slug"])
     if guide:
         tips_html += ("<section class=tips><h2>知っておきたいこと</h2>"
