@@ -675,6 +675,32 @@ if __name__ == "__main__":
         ("年末年始大感謝クーポンで最安2280円「楽天2026上半期ランキング受賞」楽天1位！モバイルバッテリー 10000mAh", "モバイルバッテリー 10000mAh")]]
     bad += [(k, g, q) for k, g, q in _L if g != q]
     CASES = CASES + [None] * len(_L)
+    # 2026-12-31 楽天の初売り（tokushu-supersale を 12/31〜1/15 だけ初売り版に）
+    import features, newyear
+    _ss = next(f for f in features.FEATURES if f["slug"] == "tokushu-supersale")
+    _wt = next(f for f in features.FEATURES if f["slug"] == "tokushu-winter")
+    _by, _sm = build.CATEGORIES_BY_SLUG, {}
+    _ps = [["2026-12-27", 700], ["2026-12-28", 1000], ["2026-12-30", 950], ["2027-01-01", 1200]]
+    def _rw(code, price):
+        return {"code": code, "name": "洗剤", "url": "u", "img": "i", "price": price, "unit_price": 10.0, "free_ship": True}
+    _dr = newyear.Drops()
+    for _c, _p, _h, _n in [("a", 900, _ps, "洗剤A"), ("b", 903, _ps, "洗剤B"), ("a", 800, _ps, "二重"), ("c", 500, _ps, "中身の入れ替え"), ("d", 100, _ps[:2], "記録1日"), ("e", 1200, _ps, "値上がり")]:
+        _dr.add("toilet-paper-double", _rw(_c, _p), _h, _n)
+    def _pg(day, d=None):
+        return features.render_feature(_ss, _sm, _by, "https://x/", day + " 06:00", build.short, build.per_text_of, d)
+    _p31, _p1, _p2, _p4, _p16 = _pg("2026-12-31"), _pg("2027-01-01", _dr), _pg("2027-01-02", _dr), _pg("2027-01-04", _dr), _pg("2027-01-16")
+    _L = [("年末の値段（12/28〜31の最安）", newyear.base_price(_ps, "洗剤"), 950), ("年末の値段・中古", newyear.base_price(_ps, "全巻 中古"), 0),
+          ("比べた数と値下がり", (_dr.n, [r["name"] for r in _dr.rows]), (3, ["洗剤A"])),
+          ("12/30はもとの特集", newyear.live(_ss, "2026-12-30") is _ss, True), ("ほかの特集はそのまま", newyear.live(_wt, "2027-01-02") is _wt, True),
+          ("12/31は予告", "1/1の朝の更新から" in _p31 and "id=points" in _p31 and "初売り2027" in _p31, True),
+          ("1/1の文", "1/1の更新では、値段を比べられた3商品のうち、5%以上安くなったのは<b>1商品（33.3%）" in _p1 and "ワンダフルデー" in _p1 and "年末 950円・5%安い" in _p1, True),
+          ("1/2はワンダフルデーなし", "ワンダフルデー" in _p2, False), ("1/2はポイントの表あり", "id=points" in _p2, True),
+          ("1/4はポイントの表なし", "id=points" in _p4 or "1月3日までは" in _p4 or "合計10,000円以上買う場合" in _p4, False), ("1/4も値下がりあり", "洗剤A" in _p4, True),
+          ("1/16は元に戻る", "id=down" in _p16 or "初売り2027" in _p16, False), ("1/16のQ&A", "楽天の初売りはいつ？" in _p16 and "（終了）" in _p16, True),
+          ("ポイントの目安", [x in newyear.points_html("2027-01-01") for x in ("約45ポイント", "約182ポイント", "約1,091ポイント", "約2,455ポイント")], [True] * 4),
+          ("12/31のトップはふるさとが先", [f["slug"] for f in features.active(12, "2026-12-31")].index("tokushu-furusato") < [f["slug"] for f in features.active(12, "2026-12-31")].index("tokushu-supersale"), True)]
+    bad += [(k, g, q) for k, g, q in _L if g != q]
+    CASES = CASES + [None] * len(_L)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]

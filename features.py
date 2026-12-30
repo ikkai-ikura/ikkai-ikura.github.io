@@ -3,6 +3,8 @@ months に今月が入っている特集をトップで先に出す。ジャン�
 import html
 import json
 
+import newyear
+
 FEATURES = [
     {
         "slug": "tokushu-osouji",
@@ -387,9 +389,14 @@ EVENT_JS = ("<script>[].forEach.call(document.querySelectorAll('[data-evs]'),fun
             "if(n>Date.parse(x.dataset.eve)){x.remove();return}if(n>=Date.parse(x.dataset.evs)){x.textContent=x.dataset.on;x.className+=' on'}});</script>")
 
 
-def active(month):
+def _today():
+    from datetime import datetime, timedelta, timezone
+    return datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d")
+
+
+def active(month, day=None):
     """今月の特集を先に、それ以外を後ろに"""
-    return sorted(FEATURES, key=lambda f: (not event_band(f, ""), month not in f["months"],
+    return sorted([newyear.live(f, day or _today()) for f in FEATURES], key=lambda f: (not event_band(f, ""), month not in f["months"],
                                            f["slug"] == "tokushu-furusato" and month not in f["months"]))  # 年明けのふるさと納税はいちばん後ろ
 
 
@@ -398,18 +405,18 @@ def event_over(f):
     return f["slug"] == "tokushu-supersale" and not event_band(f, "")
 
 
-def event_strip():
+def event_strip(day=None):
     """開催中のセールの細い帯（トップの検索欄の下）。終わると自動で消える（ビルド時と、見ている人のブラウザの時刻の両方で判定）"""
     from datetime import datetime
     out = ""
-    for f in FEATURES:
+    for f in (newyear.live(f, day or _today()) for f in FEATURES):
         ev = f.get("event")
         if not ev or not ev.get("note") or not event_band(f, ""):
             continue
         if datetime.fromisoformat(ev["s"]) > datetime.now().astimezone():
             continue
         out += (f"<aside class=evs data-evend='{ev['e']}'><b>開催中：{html.escape(ev['name'])}（{html.escape(ev['on'])}）</b> "
-                f"<span>{html.escape(ev['note'])}</span> <a href='{f['slug']}.html'>買いだめ向きの日用品を見る →</a></aside>")
+                f"<span>{html.escape(ev['note'])}</span> <a href='{f['slug']}.html'>{html.escape(ev.get('link', '買いだめ向きの日用品を見る →'))}</a></aside>")
     if not out:
         return ""
     return ("<style>.evs{border:1px solid var(--acc);border-radius:10px;padding:8px 12px;margin:10px 0;font-size:.85rem;line-height:1.6}"
@@ -425,11 +432,11 @@ def card_title(f, month):
     return f.get("card_title") or f["title"]
 
 
-def feature_cards(month):
+def feature_cards(month, day=None):
     e = html.escape
     cards = "".join(
         f"<a class=fc href='{f['slug']}.html'>{'<span class=now>今月</span>' if month in f['months'] else ''}"
-        f"<b>{e(f['short'])}</b><span>{e(card_title(f, month))}</span>{event_band(f, 'evb')}</a>" for f in active(month) if not event_over(f) and not (f.get("only_months") and month not in f["months"]))
+        f"<b>{e(f['short'])}</b><span>{e(card_title(f, month))}</span>{event_band(f, 'evb')}</a>" for f in active(month, day) if not event_over(f) and not (f.get("only_months") and month not in f["months"]))
     return ("<style>.tokushu{margin-top:22px;scroll-margin-top:120px}.fcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}"
             ".fc{position:relative;display:grid;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;color:inherit;text-decoration:none}"
             ".fc:hover{border-color:var(--acc)}.fc b{font-size:1.05rem}.fc span{font-size:.78rem;color:var(--mut);line-height:1.4}"
@@ -439,8 +446,8 @@ def feature_cards(month):
             f"<section class=tokushu id=tokushu><h2>特集</h2><div class=fcs>{cards}</div></section>" + (EVENT_JS if "data-evs" in cards else ""))
 
 
-def render_feature(f, summary, by_slug, site, updated, short, per_text_of):
-    e, f = html.escape, by_season(f, updated)
+def render_feature(f, summary, by_slug, site, updated, short, per_text_of, drops=None):
+    e, f = html.escape, newyear.live(by_season(f, updated), updated[:10])
     url = f"{site}{f['slug']}.html"
     blocks, n_items, toc = "", 0, ""
     for slug, why in f["items"]:
@@ -477,13 +484,18 @@ def render_feature(f, summary, by_slug, site, updated, short, per_text_of):
             c0 = by_slug.get(f["items"][0][0])
             toc = (f"<table class=cmp><caption>種類別の最安と相場（{e(per_text_of(c0))}・{e(updated[5:10].replace('-', '/'))}時点）</caption>"
                    f"<thead><tr><th>種類</th><th>最安</th><th>コスパ最強<small>（★4.3以上で最安）</small></th><th>相場</th><th>掲載</th></tr></thead><tbody>{trs}</tbody></table>") + toc
-    if f.get("report"):  # 関連する調査記事へのリンク（例: 終わったセールの結果）
+    if f.get("newyear"):  # 初売り版（2026-12-31〜2027-01-15）: ポイントの表と、年末より安くなった商品を先頭に
+        day = updated[:10]
+        pt = newyear.points_html(day)
+        blocks = pt + newyear.drops_html(day, drops, by_slug, short, per_text_of) + blocks
+        toc = "<a href='#down'>年末より安くなった物</a>" + ("<a href='#points'>何倍になる？</a>" if pt else "") + toc
+    if f.get("report") and not f.get("newyear"):  # 関連する調査記事へのリンク（例: 終わったセールの結果）
         toc = f"<p class=all><a href='{e(f['report'][0])}.html'>{e(f['report'][1])}→</a></p>" + toc
     guide = "".join(f"<h3>{e(h)}</h3><p>{e(t)}</p>" for h, t in f.get("guide", []))
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in f.get("faq", []))
     extra = (f"<section class=guide><h2>知っておきたいこと</h2>{guide}</section>" if guide else "") + \
             (f"<section class=faq><h2>よくある質問</h2>{faq}</section>" if faq else "")
-    others = "".join(f"<a href='{o['slug']}.html'>{e(o['title'])}</a>" for o in (HUBS if f.get("hub") else FEATURES) if o["slug"] != f["slug"])
+    others = "".join(f"<a href='{o['slug']}.html'>{e(o['title'])}</a>" for o in (HUBS if f.get("hub") else [newyear.live(x, updated[:10]) for x in FEATURES]) if o["slug"] != f["slug"])
     lds = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "TANKA", "item": site},
         {"@type": "ListItem", "position": 2, "name": f["title"], "item": url}]}]

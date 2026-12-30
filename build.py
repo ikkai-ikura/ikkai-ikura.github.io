@@ -10,6 +10,7 @@ from features import FEATURES, HUBS, HUB_OF, event_strip, feature_cards, furusat
 from monthly import PAGES as MONTHLY, render_monthly
 from report import SLUG as REPORT_SLUG, render_report
 from report_bulk import SLUG as BULK_SLUG, bulk_stat, render_bulk
+import newyear
 import tax2027
 from room import pick_day, pick_new, render_room
 from cooccur import BRANDS as KYOKI_BRANDS, brand_of
@@ -4267,6 +4268,7 @@ def main():
     snaps = {}  # 消費税1%（2027-04-01）の前後を比べるための値段の保存用（ジャンル→rows）
     drops = []  # トップの「今日値下がりした商品」
     today = updated[:10]
+    ny_drops = newyear.Drops()  # 初売り特集の「年末より安くなった日用品」（2026-12-31 本人了承）
     for cat in CATEGORIES:
         if live:
             try:
@@ -4311,7 +4313,9 @@ def main():
                               "price": r["price"], "drop": r["drop"], "pct": r["drop"] / was * 100,
                               "unit": cat["unit"], "unit_price": r["unit_price"], "fee": r["price"] * r["rate"] / 100})
             if live:
-                item_hist[r["code"]] = (past + [[today, r["price"]]])[-14:]
+                if newyear.START <= today <= newyear.SHOW[1] and not (cat.get("manga") or cat.get("furusato") or off_season(cat, updated)):
+                    ny_drops.add(cat["slug"], r, past, clean_name(r["name"], 50))
+                item_hist[r["code"]] = (past + [[today, r["price"]]])[-(20 if today <= newyear.KEEP_LONG else 14):]
         if rows and live:
             h = [p for p in history.get(cat["slug"], []) if p[0] != today]
             _b = best_row(rows)
@@ -4418,7 +4422,7 @@ def main():
         site_url(), GROUPS, CATEGORIES_BY_SLUG, short, per_text_of,
         market_list(GROUPS, CATEGORIES_BY_SLUG, summary, short, per_text_of, lambda c: off_season(c, updated)), updated), encoding="utf-8")
     for f in FEATURES + HUBS:
-        (OUT / f"{f['slug']}.html").write_text(render_feature(f, summary, CATEGORIES_BY_SLUG, site_url(), updated, short, per_text_of),
+        (OUT / f"{f['slug']}.html").write_text(render_feature(f, summary, CATEGORIES_BY_SLUG, site_url(), updated, short, per_text_of, ny_drops),
                                                encoding="utf-8")
     for p in MONTHLY:
         (OUT / f"{p['slug']}.html").write_text(render_monthly(p, summary, CATEGORIES_BY_SLUG, site_url(), updated, short), encoding="utf-8")
