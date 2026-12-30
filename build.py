@@ -1921,18 +1921,19 @@ def fuku_section(cat):
 
 
 # 版によって巻数が違う作品（1冊あたりで並べると、そろえる総額が分からない）。slug → [(版の名前, 巻数)]
-EDITIONS = {"manga-slamdunk": [("通常版", 31), ("完全版", 24), ("新装再編版", 20)]}
+EDITIONS = {"manga-slamdunk": [("通常版", 31), ("完全版", 24), ("新装再編版", 20)],
+            "manga-dragonball": [("通常版（新書版）", 42), ("完全版", 34)]}
 
 
 def edition_prices(cat, rows):
-    """版ごとの総額 [(版, 巻数, 新品の最安, 中古の最安)]。その版の巻数ちょうどの全巻セットだけ。送料無料があれば送料無料の最安"""
+    """版ごとの総額 [(版, 巻数, 新品の最安, 中古の最安)]。その版の巻数ちょうどの全巻セットだけ。送料別は送料の目安1,500円を足して比べる"""
     out = []
     for lb, n in EDITIONS.get(cat["slug"], []):
         rs = [r for r in rows if r["count"] == n and re.match(rf"(?:全|1〜){n}巻", r.get("note", ""))]
 
         def low(kind):
-            c = sorted((r for r in rs if kind in r["note"]), key=lambda r: r["price"])
-            return next((r for r in c if r["free_ship"]), c[0] if c else None)
+            c = sorted((r for r in rs if kind in r["note"]), key=lambda r: r["price"] + (0 if r["free_ship"] else 1500))
+            return c[0] if c else None
         new, old = low("新品"), low("中古")
         if new or old:
             out.append((lb, n, new, old))
@@ -1950,7 +1951,7 @@ def edition_table(cat, rows):
     tr = "".join(f"<tr><td>{lb}<br>全{n}巻</td><td>{cell(a)}</td><td>{cell(b)}</td></tr>" for lb, n, a, b in ed)
     return (f"<section class=tips><h2>{t}は版ごとに全巻でいくら？</h2><p>版によって巻数が違うので、1冊あたりではなく、全巻そろえた値段で比べました。</p>"
             f"<div class=vt><div class=tw><table><tr><th>版</th><th>新品の最安</th><th>中古の最安</th></tr>{tr}</table></div></div>"
-            "<p class=pr>巻数がちょうど全巻のセットだけで比べ、送料無料があればその中の最安を出しています。毎日更新。</p></section>")
+            "<p class=pr>巻数がちょうど全巻のセットだけで比べ、送料別の商品は送料の目安1,500円を足して安いほうを出しています（表の値段に送料は入れていません）。毎日更新。</p></section>")
 
 
 def size_table(cat, rows):
@@ -2814,7 +2815,7 @@ PROMO_MORE = re.compile(r"^[\s★!！‼◎]*(?:(?:明日|本日|今日)\s*\d{1,
                         # 2026-12-25 「12/25 限定★抽選で最大100％Pバック」「生活応援キャンペーン実施中」「特売SALE★7999円送料無料！」「楽天ランキング受賞」など
                         r"|\d{1,2}/\d{1,2}\s*限定(?=[\s★!！])|\d{1,2}/\d{1,2}\s*限定\s*(?:最大)?(?:P|ポイント)\s*\d+倍|抽選で最大\d+[%％](?:P|ポイント)バック|生活応援キャンペーン実施中"
                         r"|特売\s*SALE(?:\s*★?\s*[\d,]+円送料無料[!！]?)?|\d{1,2}/\d{1,2}まで在庫限り[!！]?(?:\s*実質[\d,]+円[~～〜])?(?:\s*[|｜])?"
-                        r"|年末大感謝クーポンで最安[\d,]+円|5の倍数日は楽天カードエントリーで\d+倍|「まとめ買いで\d+[%％]OFF」"
+                        r"|年末(?:年始)?大感謝クーポンで最安[\d,]+円|5の倍数日は楽天カードエントリーで\d+倍|「まとめ買いで\d+[%％]OFF」"
                         r"|[＜『「]楽天[^＞』」]{0,16}(?:1位|受賞)[＞』」]|楽天1位(?:\d冠)?[!！]|(?:楽天)?ランキング(?:1位)?(?:受賞|入賞)(?=\s)"
                         r"|[\d,]+円\s*OFF\s*sale(?:\s*(?:セール|値引|割引|限定|特別|お得)(?=\s))*|\d[\d,]*円/個\s*\d+個一括/送料無料[|｜]"
                         # 2026-12-26 「年内発送 間に合う！最安値挑戦12,499円送料無料！」「完売間近」「高評価★4.74 総合1位」「数量限定目玉品◎」など
@@ -2823,7 +2824,7 @@ PROMO_MORE = re.compile(r"^[\s★!！‼◎]*(?:(?:明日|本日|今日)\s*\d{1,
                         # 2026-12-28 「12/31までの寄附でスピード配送 高評価★4.74…」「最短翌日配送 訳あり」「P最大10倍！年内発送 『新作」など
                         r"|\d{1,2}/\d{1,2}まで(?:の寄[附付]で)?(?:スピード|最短)(?:配送|発送)(?=\s)|最短翌日(?:配送|発送)(?=\s)|(?:P|ポイント)最大\d+倍(?=[\s!！★])"
                         r"|\d週間以内発送(?=\s)|ランキング1位獲得[!！](?:\s*_)?|\*当店1番人気\*"
-                        r"|高評価★\d\.\d+(?=\s)|総合1位(?=\s)|[\d,]+円\s*OFFクーポンで[\d,]+円[~～〜])[\s★!！‼◎]*")
+                        r"|高評価★\d\.\d+(?=\s)|総合1位(?=\s)|最大[\d,]+円\s*OFFクーポン配布中(?=\s)|\d\.\d+の高評価★|[\d,]+円\s*OFFクーポンで[\d,]+円[~～〜])[\s★!！‼◎]*")
 
 
 def clean_name(name, n=60):
@@ -3150,7 +3151,7 @@ def faq_items(cat, rows, updated):
     ed = edition_prices(cat, rows)
     if ed:
         _t = name.replace(" 全巻セット", "")
-        _w = lambda r, k: f"{k}{r['price']:,}円（1冊あたり{r['unit_price']:,.0f}円）" if r else ""
+        _w = lambda r, k: f"{k}{r['price']:,}円（1冊あたり{r['unit_price']:,.0f}円・{'送料無料' if r['free_ship'] else '送料別'}）" if r else ""
         qa.insert(0, (f"{_t}の漫画は全巻でいくら？1冊いくら？",
                       f"{updated[:10].replace('-', '/')}時点の楽天の最安は、" + "。".join(
                           f"{lb}（全{n}巻）が" + "、".join(x for x in (_w(a, "新品"), _w(b, "中古")) if x) for lb, n, a, b in ed) + "です。"))

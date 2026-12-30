@@ -666,6 +666,15 @@ if __name__ == "__main__":
           ("無い版の表示", "今日は無し" in build.edition_table(_sd, _rs), True)]
     bad += [(k, g, q) for k, g, q in _L if g != q]
     CASES = CASES + [None] * len(_L)
+    # 2026-12-31 ドラゴンボールの版（送料別でも送料込みの目安で安ければ出す）と、先頭のクーポン・評価の宣伝
+    _db = build.CATEGORIES_BY_SLUG["manga-dragonball"]
+    _rs = [_r(42, "1〜42巻・新品", 20328, True), _r(42, "全42巻・中古", 6819, True), _r(34, "1〜34巻・新品", 36652, True), _r(34, "全34巻・中古", 17900, False), _r(34, "全34巻・中古", 24980, True)]
+    _L = [("版ごとの総額2", [(n, x["price"], y["price"]) for a, n, x, y in build.edition_prices(_db, _rs)], [(42, 20328, 6819), (34, 36652, 17900)])]
+    _L += [("先頭の宣伝", build.clean_name(a, 200), w) for a, w in [
+        ("最大1,000円OFFクーポン配布中 ライオン ソフラン 4L", "ライオン ソフラン 4L"), ("4.84の高評価★ サイズ 不揃い 北海道産 ほたて", "サイズ 不揃い 北海道産 ほたて"),
+        ("年末年始大感謝クーポンで最安2280円「楽天2026上半期ランキング受賞」楽天1位！モバイルバッテリー 10000mAh", "モバイルバッテリー 10000mAh")]]
+    bad += [(k, g, q) for k, g, q in _L if g != q]
+    CASES = CASES + [None] * len(_L)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
     bad += [(kw, "1文字の単語", None) for c in build.CATEGORIES for kw in (c.get("keywords") or [c["keyword"]])
             if any(len(t) == 1 for t in kw.split())]
