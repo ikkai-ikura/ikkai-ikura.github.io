@@ -1298,7 +1298,7 @@ CATEGORIES += [
              ["ふるさと納税 ホタテ 貝柱 1kg", "ふるさと納税 ほたて 貝柱", "ふるさと納税 ホタテ 訳あり", "ふるさと納税 帆立 刺身",
               "ふるさと納税 ホタテ 2kg", "ふるさと納税 ほたて 玉冷"], **_KG, range=(0.2, 10),
              must=["ホタテ", "ほたて", "帆立"],
-             ng=["ベビー", "ボイル", "蒸し", "アコヤ", "あこや", "乾貝柱", "乾ほたて",  # 2026-12-18 貝柱（玉冷）だけを比べるページ
+             ng=["ベビー", "ボイル", "蒸し", "アコヤ", "あこや", "選び放題", "西京", "漬魚", "漬け魚", "乾貝柱", "乾ほたて",  # 2026-12-18 貝柱（玉冷）だけを比べるページ
                  "殻付", "片貝", "活", "干し", "牛タン", "牛たん", "乾燥", "貝ひも", "燻製", "フライ", "グラタン", "缶", "いくら", "イクラ", "カニ", "蟹", "かに",
                  "うに", "ウニ", "えび", "海老", "セット", "食べ比べ", "詰め合わせ", "ラーメン", "スープ", "ふりかけ"]),
     FURU_NEW("pork", "豚肉 1kgあたり単価ランキング",
@@ -2423,6 +2423,11 @@ def plain_item_url(u):
     return pc if pc.startswith("https://item.rakuten.co.jp/") else ""
 
 
+def pricey(r, rows):
+    """相場（中央値）の2倍を超える割高な出品。値下がりしてもトップの「今日値下がりした商品」には出さない（2027-01-01 おむつ1枚188円が先頭に出ていた）"""
+    return r["unit_price"] > median_unit(rows) * 2
+
+
 def price_mismatch(name, price):
     """商品名に「1000円ぽっきり」とあるのに価格が2割以上安い出品は、数量を選ぶ商品の最低価格（名前の数量と価格が合わない）"""
     ms = [int(x) for x in re.findall(r"(\d{3,5})円\s*(?:ぽっきり|ポッキリ)", name.translate(ZEN).replace(",", ""))]
@@ -2803,6 +2808,8 @@ PROMO_HEAD = re.compile(r"^\s*(?:\d{1,2}/\d{1,2}\s*\d{1,2}:\d{2}\s*[~～〜\-]\s
                         # 2026-12-23 「(1/1 09:59迄)コーヒー豆」「15%OFFクーポン★」「枚数限定10％OFFクーポンあり」
                         r"|[(（]\d{1,2}/\d{1,2}\s*\d{1,2}:\d{2}\s*(?:迄|まで)[)）]"
                         r"|(?:枚数限定)?\d{1,2}[%％]OFFクーポン(?:あり|★)"
+                        # 2027-01-01 時刻なし「1/1〜1/3までP3倍 【送料無料】サッポロ…2ケース/48本」（日付の / で商品名が「1/1〜1 48本」になっていた）
+                        r"|\d{1,2}/\d{1,2}\s*[~～〜\-]\s*\d{1,2}/\d{1,2}\s*(?:まで|迄)?\s*(?:全品)?\s*(?:P|ポイント)\s*\d+倍"
                         r"|大感謝祭期間中はエントリーで全品ポイント\d+倍[!！]?)")
 
 
@@ -2828,6 +2835,7 @@ PROMO_MORE = re.compile(r"^[\s★!！‼◎]*(?:(?:明日|本日|今日)\s*\d{1,
                         # 2026-12-28 「12/31までの寄附でスピード配送 高評価★4.74…」「最短翌日配送 訳あり」「P最大10倍！年内発送 『新作」など
                         r"|\d{1,2}/\d{1,2}まで(?:の寄[附付]で)?(?:スピード|最短)(?:配送|発送)(?=\s)|最短翌日(?:配送|発送)(?=\s)|(?:P|ポイント)最大\d+倍(?=[\s!！★])"
                         r"|\d週間以内発送(?=\s)|ランキング1位獲得[!！](?:\s*_)?|\*当店1番人気\*"
+                        r"|\d{1,2}日から(?=\s)|店内全品\s*(?:最大)?\d{1,2}[%％]\s*OFF\s*クーポン(?:あり|有|配布中)?"  # 2027-01-01
                         r"|高評価★\d\.\d+(?=\s)|総合1位(?=\s)|最大[\d,]+円\s*OFFクーポン配布中(?=\s)|\d\.\d+の高評価★|[\d,]+円\s*OFFクーポンで[\d,]+円[~～〜])[\s★!！‼◎]*")
 
 
@@ -3104,12 +3112,13 @@ def trend_html(hist, unit):
 
 # 検索語が「全巻 値段／いくら／何円」の作品で、ページ名・説明文・最初の質問に全巻セットの総額を入れる試し（2026-12-28 開始、1/15に判定）
 SET_PRICE_TITLE = {"manga-gotoubun", "manga-medalist", "manga-bluelock"}
+SET_PRICE_FAQ = {"manga-haikyu"}  # ページ名は変えず、最初の質問だけ足す作品（2027-01-01）
 
 
 def set_price(cat, rows):
     """全巻セットの総額 (巻数の書き方, 巻数, 新品の最安, 中古の最安)。いちばん多く売られている「1〜N巻」のN以上がそろうセットだけで比べる
     （途中までのセットや、別の本を足したセットの値段を「全巻の値段」と言わないため）。送料無料があれば送料無料の最安"""
-    if cat["slug"] not in SET_PRICE_TITLE:
+    if cat["slug"] not in SET_PRICE_TITLE | SET_PRICE_FAQ:
         return None
     vol = lambda r: re.match(r"(全|1〜)(\d+)巻", r.get("note", ""))
     rs = [r for r in rows if vol(r) and int(vol(r)[2]) == r["count"]]
@@ -3184,8 +3193,10 @@ def faq_items(cat, rows, updated):
                            f"このページの{lb}の全巻セット{len(rs)}件では、セット価格の中央値が{ps[len(ps) // 2]:,}円、最安が{ps[0]:,}円です"
                            f"（巻数が違うセットも含みます）。1冊あたりでは最安{min(r['unit_price'] for r in rs):,.0f}円です。"))
         if used and new:
+            _fs = lambda r: "送料無料" if r["free_ship"] else "送料別"  # 2027-01-01 送料別の中古のほうが安く見える誤解を防ぐ
             qa.append(("新品と中古、どちらが安い？",
-                       f"1冊あたりでは中古の最安が{used[0]['unit_price']:.0f}円、新品の最安が{new[0]['unit_price']:.0f}円です。"
+                       f"1冊あたりでは中古の最安が{used[0]['unit_price']:.0f}円（{_fs(used[0])}）、新品の最安が{new[0]['unit_price']:.0f}円（{_fs(new[0])}）です。"
+                       + ("送料別のセットは、送料を足した合計で比べてください。" if used[0]["free_ship"] != new[0]["free_ship"] else "") +
                        "中古は状態の説明を確認してから選んでください。"))
         return qa
     if cat.get("furusato"):
@@ -3477,7 +3488,7 @@ def render(cat, rows, updated, hist=None):
     seo_title = (f"【楽天】{name}の最安値｜{from_} 新品・中古を比較｜TANKA" if cat.get("manga")
                  else f"【楽天ふるさと納税】{name.replace('ふるさと納税 ', '')}のコスパ比較｜寄付額{from_} 量が多い順｜TANKA" if cat.get("furusato")
                  else f"【楽天】{name}の最安値と相場｜{from_}・相場{mtxt} 安い順｜TANKA")
-    _sp = set_price(cat, rows) if rows else None
+    _sp = set_price(cat, rows) if rows and cat["slug"] in SET_PRICE_TITLE else None
     if _sp:
         _t = name.replace(" 全巻セット", "")
         seo_title = (f"【楽天】{_t} 全巻の値段はいくら？{_sp[0]}セット "
@@ -4312,6 +4323,7 @@ def main():
             was = drop_from(past, r["price"], r["name"])
             if was:
                 r["drop"] = was - r["price"]
+            if was and not pricey(r, rows):
                 drops.append({"slug": cat["slug"], "name": clean_name(r["name"], 36), "url": r["url"], "img": r["img"],
                               "price": r["price"], "drop": r["drop"], "pct": r["drop"] / was * 100,
                               "unit": cat["unit"], "unit_price": r["unit_price"], "fee": r["price"] * r["rate"] / 100})

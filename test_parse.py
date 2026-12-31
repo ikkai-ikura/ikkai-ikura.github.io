@@ -692,6 +692,18 @@ if __name__ == "__main__":
     def _pg(day, d=None):
         return features.render_feature(_ss, _sm, _by, "https://x/", day + " 06:00", build.short, build.per_text_of, d)
     _p31, _p1, _p2, _p4, _p16 = _pg("2026-12-31"), _pg("2027-01-01", _dr), _pg("2027-01-02", _dr), _pg("2027-01-04", _dr), _pg("2027-01-16")
+    # 特集の並びは実際の時計も見るので、12/31の朝に固定して確かめる（2027-01-01 年明けに必ず失敗するようになったため）
+    import datetime as _dt
+    _real = _dt.datetime
+    class _At1231(_real):
+        @classmethod
+        def now(cls, tz=None):
+            return _real(2026, 12, 31, 6, 0, tzinfo=_dt.timezone(_dt.timedelta(hours=9)))
+    _dt.datetime = _At1231
+    try:
+        _top31 = [f["slug"] for f in features.active(12, "2026-12-31")]
+    finally:
+        _dt.datetime = _real
     _L = [("年末の値段（12/28〜31の最安）", newyear.base_price(_ps, "洗剤"), 950), ("年末の値段・中古", newyear.base_price(_ps, "全巻 中古"), 0),
           ("比べた数と値下がり", (_dr.n, [r["name"] for r in _dr.rows]), (3, ["洗剤A"])),
           ("12/30はもとの特集", newyear.live(_ss, "2026-12-30") is _ss, True), ("ほかの特集はそのまま", newyear.live(_wt, "2027-01-02") is _wt, True),
@@ -701,7 +713,22 @@ if __name__ == "__main__":
           ("1/4はポイントの表なし", "id=points" in _p4 or "1月3日までは" in _p4 or "合計10,000円以上買う場合" in _p4, False), ("1/4も値下がりあり", "洗剤A" in _p4, True),
           ("1/16は元に戻る", "id=down" in _p16 or "初売り2027" in _p16, False), ("1/16のQ&A", "楽天の初売りはいつ？" in _p16 and "（終了）" in _p16, True),
           ("ポイントの目安", [x in newyear.points_html("2027-01-01") for x in ("約45ポイント", "約182ポイント", "約1,091ポイント", "約2,455ポイント")], [True] * 4),
-          ("12/31のトップはふるさとが先", [f["slug"] for f in features.active(12, "2026-12-31")].index("tokushu-furusato") < [f["slug"] for f in features.active(12, "2026-12-31")].index("tokushu-supersale"), True)]
+          ("12/31のトップはふるさとが先", _top31.index("tokushu-furusato") < _top31.index("tokushu-supersale"), True)]
+    bad += [(k, g, q) for k, g, q in _L if g != q]
+    CASES = CASES + [None] * len(_L)
+    # 2027-01-01 時刻なしの日付宣伝・値下がり欄の割高品・西京漬け・ハイキューの全巻総額と送料の書き方
+    _L = [("日付宣伝2", build.clean_name(a, 200), w) for a, w in [
+        ("1/1〜1/3までP3倍 【送料無料】 サッポロ 麦とホップ 350ml×2ケース/48本 ビール ssyn", "サッポロ 麦とホップ 350ml×2ケース/48本 ビール"),
+        ("1/1〜1/3までP5倍 【送料無料】サントリー 新 金麦 350ml×2ケース/48本 新発売", "サントリー 新 金麦 350ml×2ケース/48本 新発売"),
+        ("1日から＼新春セール★P5倍／ 【最強配送】サッポロ 超 濃いめのレモンサワー 350ml×2ケース/48本", "サッポロ 超 濃いめのレモンサワー 350ml×2ケース/48本"),
+        ("店内全品10%OFFクーポンあり 炭酸水 500ml×48本", "炭酸水 500ml×48本"), ("1日1本 青汁 30本", "1日1本 青汁 30本")]]
+    _u = [{"unit_price": x} for x in (29, 40, 41, 45, 188)]
+    _L += [("割高品", [build.pricey(x, _u) for x in _u], [False] * 4 + [True]), ("西京漬け", "西京" in build.CATEGORIES_BY_SLUG["furusato-hotate"]["ng"], True)]
+    _hk = build.CATEGORIES_BY_SLUG["manga-haikyu"]
+    _rs = [dict(_r(45, "全45巻・中古", 24900, False)), _r(45, "1〜45巻・新品", 25828, True), _r(45, "1〜45巻・中古", 27500, True)]
+    _fq = dict(build.faq_items(_hk, _rs, "2027-01-01 06:00"))
+    _L += [("ハイキュー総額", "新品が25,828円（送料無料）、中古が27,500円（送料無料）" in _fq.get("ハイキュー!!の漫画を全巻そろえると値段はいくら？", ""), True),
+           ("送料の書き方", "553円（送料別）、新品の最安が574円（送料無料）です。送料別のセットは" in _fq["新品と中古、どちらが安い？"], True)]
     bad += [(k, g, q) for k, g, q in _L if g != q]
     CASES = CASES + [None] * len(_L)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる
