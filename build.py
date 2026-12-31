@@ -2146,6 +2146,9 @@ def is_variant_list(s):
     for m in re.finditer(r"(?<![x*\d])(\d{1,2})\s*(袋|個|本|箱|ケース|パック|缶)\s+(\d{1,2})\s*\2(?!\s*入)", s):
         if m.group(1) != m.group(3):
             return True
+    # 「【1個・2個・3個セット】」: 3個分で割って1位になっていた（2026-12-31 ムーニー。4,360円は1個の値段）
+    if re.search(r"(?<![x*\d.])(\d{1,2})\s*(袋|個|本|箱|ケース|パック|缶)\s*[・/／]\s*(?!\1\s*\2)\d{1,2}\s*\2(?:\s*[・/／]\s*\d{1,2}\s*\2)*\s*セット", s):
+        return True
     sets = re.findall(r"(?<!\d)(\d{1,3})\s*(袋|個|本|箱)\s*セット", s)  # 「5個セット12個セット 18個セット」
     if any(len({n for n, uu in sets if uu == u}) >= 2 for u in {u for _, u in sets}):
         return True
