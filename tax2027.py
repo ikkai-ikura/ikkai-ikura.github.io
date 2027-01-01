@@ -10,7 +10,7 @@ from datetime import date, timedelta
 SLUG = "shokuhin-shouhizei-2027"
 PUBLISHED = ""  # 例 "2027-01-04"。本人のOKが出たら入れる
 FOOD = ["rice", "pack-rice", "water-2l", "tea-500ml", "sparkling-water-500ml", "coffee-beans", "stick-latte",
-        "protein", "protein-soy", "canola-oil", "soy-sauce", "baby-formula", "liquid-milk", "kani"]
+        "protein", "protein-soy", "canola-oil", "soy-sauce", "baby-formula", "liquid-milk", "kani", "honetori-saba", "honetori-sake"]
 RATIO = 1.01 / 1.08
 NTA_QA = "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_qa.pdf"
 NTA_SCOPE = "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/qa/03-01.pdf"

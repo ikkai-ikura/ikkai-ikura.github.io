@@ -153,6 +153,10 @@ def indexable(cat, count):
 KAIRO_BRANDS = ["ホッカイロ", "興和", "ぽかぽか家族", "アイリスオーヤマ", "ホカロン", "ロッテ", "快温くん", "オカモト",
                 "オンパックス", "エステー", "桐灰", "白元", "マイコール"]
 
+# 骨取り魚: 切り身・フィレだけを比べる（ほぐし身・味付け・詰め合わせは100gの値段が別物）。「骨あり」も選べる出品は、安いほうが骨ありの値段なので除く
+FISH_NG = ["骨あり", "骨付", "ほぐし", "フレーク", "レトルト", "缶", "〆", "しめさば", "しめ鯖", "フライ", "西京", "粕", "みりん", "糀", "麹", "食べ比べ",
+           "詰め合わせ", "詰合", "セット", "煮魚", "常温", "お年賀", "ふりかけ", "スモーク", "刺身", "中骨", "お茶漬", "干物", "一夜干"]
+
 CATEGORIES = [
     {
         "slug": "dishwasher-tablet",
@@ -502,6 +506,36 @@ CATEGORIES = [
         "min_reviews": 10, "range": (2, 60),
         "must": ["米"],
         "ng": ["もち米", "米粉", "米ぬか", "パックご飯", "レトルト", "米びつ", "ライスストッカー", "精米機", "玄米茶", "米麹", "酒"],
+    },
+    {
+        # 2027-01-02 本人了承: 季節に関係なく売れている物（骨取りさば・骨取り鮭）
+        "slug": "honetori-saba",
+        "title": "骨取りさば 100gあたり単価ランキング",
+        "keyword": "骨取り さば",
+        "keywords": ["骨取り さば", "骨取りサバ 切身 1kg", "骨なし さば フィレ", "骨取り さば 無塩", "骨取り 塩さば", "骨取りさば 冷凍 大容量"],
+        "unit": "100g", "base": "g", "per": 100, "per_text": "100gあたり", "words": {"kg": 1000, "g": 1},
+        "fish": True, "group": False, "min_reviews": 3, "range": (300, 6000), "max_rows": 45,
+        "must": ["骨取", "骨なし", "骨無", "骨抜", "骨とり"],
+        "need": ["さば", "サバ", "鯖"],
+        "ng": FISH_NG + ["鮭", "サーモン", "さけ", "サケ", "ほっけ", "ホッケ", "あじ", "アジ", "鯵", "えび", "エビ", "ぶり", "ブリ", "赤魚", "カレイ",
+                         "かれい", "鰆", "さわら", "サワラ", "いわし", "さんま", "焼さば", "すしねた", "押し寿司"],
+        "kinds": [("国産", r"国産|銚子産|玄界灘|八戸", r"ノルウェー|北欧|イギリス|欧州|スコットランド|オランダ"),
+                  ("ノルウェーなど北欧・欧州産", r"ノルウェー|北欧|イギリス|欧州|スコットランド|オランダ", r"国産|国内産|銚子産")],
+        "kinds_q": "国産とノルウェー産、どちらが安い？",
+    },
+    {
+        "slug": "honetori-sake",
+        "title": "骨取り鮭 100gあたり単価ランキング",
+        "keyword": "骨取り鮭",
+        "keywords": ["骨取り鮭", "骨取りサーモン 切身", "骨なし鮭 切身", "骨取り 銀鮭", "骨取り 塩鮭 1kg", "骨取り 秋鮭 切り身"],
+        "unit": "100g", "base": "g", "per": 100, "per_text": "100gあたり", "words": {"kg": 1000, "g": 1},
+        "fish": True, "group": False, "min_reviews": 3, "range": (300, 6000), "max_rows": 45,
+        "must": ["骨取", "骨なし", "骨無", "骨抜", "骨とり"],
+        "need": ["鮭", "さけ", "サケ", "しゃけ", "シャケ", "サーモン"],
+        "ng": FISH_NG + ["さば", "サバ", "鯖", "ほっけ", "ホッケ", "えび", "エビ", "ぶり", "ブリ", "赤魚", "カレイ", "鰆", "さわら", "サワラ",
+                         "いくら", "イクラ", "ハラス", "カマ", "紅鮭 尾", "尾 切"],
+        "kinds": [("銀鮭", r"銀鮭|銀さけ|銀ざけ|ギンザケ", r"秋鮭|秋さけ|白鮭|紅鮭|紅さけ"), ("秋鮭（白鮭）", r"秋鮭|秋さけ|白鮭", r"銀鮭|銀さけ|紅鮭|紅さけ"),
+                  ("紅鮭", r"紅鮭|紅さけ", r"銀鮭|秋鮭|秋さけ|白鮭")],
     },
     {
         # 2026-12-06 本人「それのせていくか」: 楽天ランキングで単価が高く売れている季節物（カニ・おせち）
@@ -1471,6 +1505,14 @@ TIPS = {
                "冷凍は解凍に1日ほどかかる（12/30〜31に冷蔵庫へ）。冷蔵・常温は届く日が決まっている商品が多い",
                "早割・予約は12月中旬に締め切られることが多い。値段が同じでも品数や重箱の大きさ（寸）が違う"],
     "furusato-kani": [_FURU_TIP, "「総重量」は殻や氷込みのことが多い。発送が来年（2027年2〜4月など）の返礼品もあるので、届く時期を必ず確認"],
+    "honetori-saba": ["「1kg・2kgから選ぶ」商品は、いちばん少ない量の値段で計算している。多い量を選ぶと100gあたりは安くなることが多い（上の表）",
+                      "送料別の商品は冷凍便の送料がかかるので、1kgくらいだと送料無料の商品のほうが安くなることがある。「送料別」の印でも、商品名に「送料無料（一部地域を除く）」と書いた店もある",
+                      "クーポンで半額になる店がある。この一覧はクーポンを使う前の値段なので、気になる商品はページを開いてクーポンも見る",
+                      "「骨取り」でも小さな骨が残ることがある。小さな子どもや高齢の人が食べるときは、ほぐして確かめてから"],
+    "honetori-sake": ["「1kg・2kgから選ぶ」商品は、いちばん少ない量の値段で計算している。多い量を選ぶと100gあたりは安くなることが多い（上の表）",
+                      "送料別の商品は冷凍便の送料がかかるので、1kgくらいだと送料無料の商品のほうが安くなることがある。「送料別」の印でも、商品名に「送料無料（一部地域を除く）」と書いた店もある",
+                      "クーポンで半額になる店がある。この一覧はクーポンを使う前の値段なので、気になる商品はページを開いてクーポンも見る",
+                      "「骨取り」でも小さな骨が残ることがある。小さな子どもや高齢の人が食べるときは、ほぐして確かめてから"],
     "rice": ["銘柄米・ブレンド米・複数原料米で価格が大きく違う。ブレンド米は安いが産地や品種は混ざる", "10kg・20kgの大袋は1kgあたりが安いが、精米後は早めに食べきるのがおすすめ（夏は特に）", "無洗米は研ぐ手間と水が省けるぶん、少し高めのことが多い"],
     "cat-food-dry": ["総合栄養食かどうかを確認する（主食にするなら総合栄養食）", "子猫用・成猫用・シニア用など年齢で栄養バランスが違う。安さより先に、年齢に合うものに絞る（各商品の「シニア用」などの印が目安）", "大袋は割安だが、開封後は酸化しやすいので小分け包装が便利"],
     "dog-food-dry": ["総合栄養食かどうかを確認する（主食にするなら総合栄養食）", "子犬・成犬・シニア、小型犬・大型犬で粒の大きさも栄養も違う。安さより先に、愛犬に合うものに絞る（各商品の「シニア用」などの印が目安）", "大袋は割安だが、開封後は湿気と酸化に注意。小分け包装だと鮮度を保ちやすい"],
@@ -1539,6 +1581,20 @@ TIPS.update({k: v["tips"] for k, v in BABY_GUIDE.items()})
 # 2026-12-13 検索流入の強化（本人了承）: 検索の多い品目だけ、ランキングの下に「知っておきたいこと」と追加の質問を足す。
 # 一般的な事実と計算だけ。体験談・効能は書かない
 GUIDE = {
+    "honetori-saba": [
+        ("無塩と有塩、どちらを選ぶ？", "焼くだけで食べたいなら、塩味のついた有塩（塩さば）が手軽です。味噌煮や竜田揚げなど、自分で味をつける料理には無塩が向いています。同じ店なら、無塩と有塩は同じ値段のことが多いです。"),
+        ("フィレと切り身の違い", "フィレは半身1枚のままの形で、1枚90〜160gくらいです。切り身は30gや60gに切ってあるもので、30gはお弁当向き、60gは夕食のおかず向きです。フィレは自分で切れば好きな大きさにできます。"),
+        ("1切れいくらになる？", "100gあたり300円なら、30gの切り身は90円、60gの切り身は180円です。100gあたり500円なら、30gで150円、60gで300円になります。"),
+        ("「訳あり」は何が違う？", "大きさがそろっていない、皮が破れている、身に傷があるといった理由がほとんどです。切って料理に使うなら困りにくい違いですが、理由は商品ページで確かめてください。"),
+        ("このページに載せていない商品", "「36切・72切・100切」のように重さが書かれていない商品、骨ありも選べる商品、ほぐし身や味付け、ほかの魚との詰め合わせは、100gあたりで正しく比べられないので載せていません。"),
+    ],
+    "honetori-sake": [
+        ("銀鮭・秋鮭・紅鮭の違い", "銀鮭はチリ産などの養殖が多く、脂がのってやわらかいのが特徴です。秋鮭（白鮭）は国産の天然ものが多く、脂が少なめであっさりしています。紅鮭は天然もので、身の赤い色が濃く、味もしっかりしています。"),
+        ("1切れいくらになる？", "100gあたり500円なら、30gの切り身は150円、60gの切り身は300円、100gの厚切りは500円です。お弁当用なら30g、夕食のおかずなら60〜100gが目安です。"),
+        ("無塩と有塩、どちらを選ぶ？", "焼くだけで食べたいなら有塩（塩鮭）、ムニエルやホイル焼き、シチューなど自分で味をつける料理には無塩が向いています。"),
+        ("「切り落とし」「不揃い」は割安？", "形や大きさがそろっていないぶん、100gあたりは安めのことがあります。ほぐしてごはんに混ぜる、グラタンに入れるといった使い方なら形は気になりません。"),
+        ("このページに載せていない商品", "「10切入」のように重さが書かれていない商品、ハラスやカマなど部位の違う商品、刺身用、ほぐし身、西京漬けなどの味付け、詰め合わせは、100gあたりで正しく比べられないので載せていません。"),
+    ],
     # 2026-12-26 水2L（Google対象・通年・備蓄の需要）。一般的な事実と計算だけ。使う量は仮定と明記
     "water-2l": [
         ("1か月に何本使う？", "1人が1日1Lを水だけでまかなうと、1か月で30L、2Lのペットボトルで15本です。2人なら30本、4人なら60本になります（飲む量や料理に使うかどうかで変わるので目安です）。"),
@@ -1736,6 +1792,12 @@ GUIDE = {
     ],
 }
 GUIDE_QA = {
+    "honetori-saba": [
+        ("骨取りさば1kgは何枚・何切れ？", "半身のフィレなら6〜12枚くらい、30gの切り身なら約33切れ、60gの切り身なら約16切れです。枚数は1枚の大きさで変わるので、商品ページで確かめてください。"),
+    ],
+    "honetori-sake": [
+        ("骨取り鮭1kgは何切れ？", "30gの切り身なら約33切れ、60gなら約16切れ、100gの厚切りなら約10切れです。"),
+    ],
     "water-2l": [
         ("水2Lの備蓄は何本あればいい？", "1人1日3Lとすると、1人の3日分は9Lなので2Lで5本、1週間分は21Lで11本です。4人家族なら3日分で18本、1週間分で42本になります。"),
         ("5年保存水とふつうの水はどちらを備蓄すればいい？", "買い足しながらふだんも飲むなら、1本あたりの安いふつうの水で足ります。しまったままにするなら、入れ替えの回数が少ない5年以上の保存水が向いています。保存水は1本あたりが高めなので、値段と手間で選んでください。"),
@@ -1919,6 +1981,77 @@ def fuku_section(cat):
             f"<p>いま送料無料でいちばん安い福袋は「<a href='{e(best['url'])}' rel='sponsored noopener' target=_blank>{e(clean_name(best['name'], 40))}</a>」で、"
             f"{amt(best['count'])}gで{best['price']:,}円、100gあたり{best['unit_price']:,.0f}円です。</p>"
             "<p class=pr>楽天で見つかった送料無料・1〜2kgの商品を比べて、毎日計算しています（カフェインレスは除く）。</p></section>")
+
+
+def fish_kinds(cat, rows):
+    """種類（産地・鮭の種類）ごとの [(名前, 件数, 最安, 真ん中)]。3件以上ある種類だけ。2種類そろわなければ空"""
+    out = []
+    for lb, yes, no in cat.get("kinds", []):
+        ups = sorted(r["unit_price"] for r in rows if re.search(yes, r["name"]) and not re.search(no, r["name"]))
+        if len(ups) >= 3:
+            out.append((lb, len(ups), ups[0], statistics.median(ups)))
+    return out if len(out) >= 2 else []
+
+
+def fish_kinds_q(cat, ks):
+    """見出しと質問の文。今日の表に出ている種類だけを書く（紅鮭は3件そろわない日がある）"""
+    return cat.get("kinds_q") or ("と".join(k[0] for k in ks) + "、どちらが安い？" if len(ks) == 2 else "・".join(k[0] for k in ks) + "、どれが安い？")
+
+
+def fish_kinds_text(ks):
+    """種類どうしの結論の1文。差が1割未満なら「ほとんど同じ」"""
+    lo, hi = min(ks, key=lambda k: k[3]), max(ks, key=lambda k: k[3])
+    d = (1 - lo[3] / hi[3]) * 100
+    if d < 10:
+        return "真ん中の値段にほとんど差はありません（" + "、".join(f"{k[0]}は100gあたり{k[3]:,.0f}円" for k in ks) + "）。"
+    if len(ks) == 2:
+        return f"真ん中の値段で比べると、{lo[0]}のほうが{d:.0f}%安めです（100gあたり{lo[3]:,.0f}円と{hi[3]:,.0f}円）。"
+    return (f"真ん中の値段で比べると、いちばん安いのは{lo[0]}（100gあたり{lo[3]:,.0f}円）で、いちばん高い{hi[0]}（{hi[3]:,.0f}円）より{d:.0f}%安めです。")
+
+
+def fish_pairs(rows):
+    """「1kg・2kgから選ぶ」商品の [(商品, 1kgの100gあたり, 2kgの100gあたり)]。3商品以上あるときだけ"""
+    ps = [(r, r["price"] / 10, r["pair"] / 20) for r in rows if r.get("pair")]
+    return ps if len(ps) >= 3 else []
+
+
+def fish_section(cat, rows):
+    """骨取り魚: 種類ごとの相場と、1kg・2kgの100gあたりの差（2027-01-02）"""
+    if not cat.get("fish"):
+        return ""
+    e, out = html.escape, ""
+    ks = fish_kinds(cat, rows)
+    if ks:
+        tr = "".join(f"<tr><td style='white-space:normal'>{e(lb)}</td><td>{n}件</td><td><b>{a:,.0f}円</b></td><td>{m:,.0f}円</td></tr>" for lb, n, a, m in ks)
+        out += (f"<section class=tips><h2>{e(fish_kinds_q(cat, ks))}</h2><p>{fish_kinds_text(ks)}</p><div class=vt><div class=tw><table>"
+                f"<tr><th>種類</th><th>件数</th><th>最安</th><th>真ん中</th></tr>{tr}</table></div></div>"
+                "<p class=pr>100gあたりの値段です。商品名に種類や産地が書かれている商品だけで比べています。毎日計算しています。</p></section>")
+    ps = fish_pairs(rows)
+    if ps:
+        d = statistics.median((1 - b / a) * 100 for _, a, b in ps)
+        ps = sorted(ps, key=lambda p: -p[0]["reviews"])[:6]
+        tr = "".join(f"<tr><td style='white-space:normal'><a href='{e(r['url'])}' rel='sponsored noopener' target=_blank>{e(clean_name(r['name'], 28))}</a></td>"
+                     f"<td>{a:,.0f}円<br>{r['price']:,}円</td><td><b>{b:,.0f}円</b><br>{r['pair']:,}円</td></tr>" for r, a, b in ps)
+        out += (f"<section class=tips><h2>1kgと2kg、どちらが安い？</h2><p>同じ商品で比べると、2kgのほうが100gあたり約{d:.0f}%安くなります。</p><div class=vt><div class=tw><table>"
+                f"<tr><th>商品</th><th>1kg</th><th>2kg</th></tr>{tr}</table></div></div>"
+                "<p class=pr>上の段が100gあたり、下の段がその量の値段です（レビューの多い順）。量を選ぶ商品のうち、1kgと2kgの両方がある物で比べています。味などで値段が分かれる商品は、2kgを高いほうの値段で計算しています。送料とクーポンは入れていません。</p></section>")
+    return out
+
+
+def fish_qa(cat, rows):
+    """骨取り魚の、その日のデータで答える質問"""
+    if not cat.get("fish"):
+        return []
+    qa, ks, ps = [], fish_kinds(cat, rows), fish_pairs(rows)
+    if ks:
+        qa.append((f"{short(cat)}は{fish_kinds_q(cat, ks)}", fish_kinds_text(ks)))
+    if ps:
+        d = statistics.median((1 - b / a) * 100 for _, a, b in ps)
+        r, a, b = max(ps, key=lambda p: p[0]["reviews"])
+        qa.append((f"{short(cat)}は1kgと2kgのどちらを買うほうが安い？",
+                   f"同じ商品なら、2kgのほうが100gあたり約{d:.0f}%安くなります。たとえばレビュー{r['reviews']:,}件の「{clean_name(r['name'], 30)}」は、"
+                   f"1kgが{r['price']:,}円（100gあたり{a:,.0f}円）、2kgが{r['pair']:,}円（同{b:,.0f}円）です。冷凍庫に入る量かどうかもあわせて選んでください。"))
+    return qa
 
 
 # 版によって巻数が違う作品（1冊あたりで並べると、そろえる総額が分からない）。slug → [(版の名前, 巻数)]
@@ -2135,6 +2268,44 @@ def variant_min(name, words, lo, hi):
             for m in re.finditer(rf"(?<![\d.])(\d{{1,5}}(?:\.\d{{1,2}})?)\s*({w})(?!\s*セット)", s)]
     vals = [v for v in vals if lo <= v <= hi]
     return min(vals) if vals else None
+
+
+def fish_weight(name, price, pmax, lo=300, hi=6000):
+    """骨取り魚の切り身（2027-01-02）: 全体の重さ(g)。戻り値 (量, 注記, 2kgの値段) か (None, "", None)。
+    「1kg・2kgから選ぶ」が一番人気なので、楽天の最低価格（price）と最高価格（pmax）を使って、いちばん少ない量＝最低価格で計算する（商品ページ11件で確認）。
+    量が1つしか書かれていないのに値段に幅がある出品は、どの量の値段か分からないので載せない"""
+    no = (None, "", None)
+    s = re.sub(r"(?i)kg|㎏|キロ", "kg", name.translate(ZEN).translate(str.maketrans("ｇｋ", "gk")).replace(",", ""))
+    s = re.sub(r"\d+\s*g\s*(?:あたり|当たり|当り)\s*(?:最安)?[\d.]*\s*円?", " ", s)  # 100gあたり311円
+    s = re.sub(r"1\s*(?:切れ?|枚|尾|パック|袋)\s*(?:あたり|当たり|入り?)?\s*[(（]?約?\s*\d+\s*g?\s*(?:[~～〜\-－]\s*約?\s*\d+\s*g)?", " ", s)  # 1切約70g〜140g
+    num, wide = r"(\d{1,4}(?:\.\d{1,2})?)", pmax > price * 1.05
+    g = lambda v, u: round(float(v) * (1000 if u == "kg" else 1))
+    tot = re.search(rf"(?:合計|総計|計|総重量)\s*約?\s*{num}\s*(kg|g)", s)
+    if tot:
+        v = g(*tot.groups())
+        return (v, "", None) if lo <= v <= hi and not wide else no
+    span = rf"{num}\s*(kg|g)?\s*[~～〜\-－]\s*約?\s*{num}\s*(kg|g)"  # 1.5～2.5kg・500g～2kg
+    vals = {v for m in re.finditer(span, s) for v in (g(m[1], m[2] or m[4]), g(m[3], m[4]))}
+    s = re.sub(span, " ", s)
+    vals |= {g(*m.groups()) for m in re.finditer(rf"{num}\s*(kg|g)", s)}
+    mult = {int(x) for x in re.findall(r"(\d{1,2})\s*(?:切|枚|袋|パック|p(?![a-z])|個|本)", s)}
+    for m in re.finditer(rf"{num}\s*(kg|g)\s*(?:入り?)?\s*[)）]?\s*[x*]\s*(\d{{1,2}})(?!\d)", s):  # 30g×20切・600g×2袋
+        one, k = g(m[1], m[2]), int(m[3])
+        mult.add(k)
+        vals.add(one * k)
+        if k > 1 and wide:  # 「600g×2袋/3袋」の600gは1袋の量で、選べる量ではない
+            vals.discard(one)
+    vals.discard(0)
+    if not vals:
+        return no
+    top = max(vals)
+    if all(v == top or any(abs(v * k - top) < 1 for k in mult) for v in vals):
+        return (top, "", None) if lo <= top <= hi and not wide else no
+    big = sorted(v for v in vals if v >= lo)
+    if len(big) < 2 or not wide or big[0] > hi:
+        return no
+    pair = pmax if big == [1000, 2000] and 1.2 <= pmax / price <= 2.05 else None
+    return big[0], f"量を選ぶ商品・いちばん少ない{amt(big[0])}gで計算", pair
 
 
 def is_variant_list(s):
@@ -2511,6 +2682,8 @@ def rank(items, cat):
             continue
         if cat.get("must") and not any(w in it["itemName"] for w in cat["must"]):
             continue
+        if cat.get("need") and not any(w in it["itemName"] for w in cat["need"]):  # must に加えてもう1組（骨取り＋さば）
+            continue
         # must_body: 【】＼／《》の宣伝を除いた商品名にも must の語が要る（2026-12-23「【New！炭酸水が1本49.5円！】…天然水」が炭酸水の1位に出ていた）
         if cat.get("must_body") and not any(w in re.sub(r"【[^】]*】|＼[^／]*／|《[^》]*》", " ", it["itemName"]) for w in cat["must"]):
             continue
@@ -2538,6 +2711,8 @@ def rank(items, cat):
             n = _ne[0] if _ne else None
             if _ne and _ne[1]:
                 note = f"{_ne[1]:g}g×{_ne[2]}{cat['nested'].get('note_unit', '食')}"
+        elif cat.get("fish"):
+            n, note, _pair = fish_weight(it["itemName"], it["itemPrice"], it.get("itemPriceMax3") or it["itemPrice"], *cat["range"])
         elif cat.get("parser"):  # 「ロール数×長さ」のように2つの数字を掛けるジャンル
             n = parse_product(strip_limits(it["itemName"]), **cat["parser"])
         else:
@@ -2599,6 +2774,8 @@ def rank(items, cat):
             "biz": bool(cat.get("biz") and re.search(cat.get("biz_re", BIZ_RE), it["itemName"].translate(ZEN))),
             "vx": _vx,
         })
+        if cat.get("fish") and _pair:
+            rows[-1]["pair"] = _pair
         if rows[-1]["biz"]:
             rows[-1]["note"] = "・".join(x for x in [note, "業務用サイズ"] if x)
     rows.sort(key=lambda r: r["unit_price"])
@@ -2635,7 +2812,7 @@ def rank(items, cat):
                 if _cnt[k] <= cat["per_variant"]:
                     _pick.append(r)
             return add_scores(_pick[:40])
-        return add_scores(uniq[:30])
+        return add_scores(uniq[:cat.get("max_rows", 30)])
     if cat.get("variants"):  # 種類×入り数の表は、同じ商品をまとめる前の出品（安い順40件）から作る（まとめると入り数違いが消える）
         VARIANT_ROWS[cat["slug"]] = rows[:cat.get("variant_rows", 40)]
     # 同じ商品（ショップ違い・袋数違い）は1行にまとめ、1回あたり最安の出品だけを載せる
@@ -2737,7 +2914,9 @@ RELATED = {
     "kani": ["furusato-kani", "osechi", "rice"],
     "osechi": ["kani", "furusato-kani", "rice"],
     "furusato-kani": ["kani", "furusato-rice", "osechi"],
-    "rice": ["soy-sauce", "canola-oil", "water-2l", "furusato-rice"],
+    "honetori-saba": ["honetori-sake", "rice", "pack-rice", "soy-sauce"],
+    "honetori-sake": ["honetori-saba", "rice", "pack-rice", "furusato-hotate"],
+    "rice": ["soy-sauce", "honetori-sake", "canola-oil", "furusato-rice"],
     "coffee-beans": ["nespresso-capsule", "dolce-gusto-capsule", "water-2l", "sparkling-water-500ml", "protein"],
     "protein": ["savas", "protein-soy", "water-2l", "coffee-beans"],
     "protein-soy": ["protein", "water-2l", "soy-sauce"],
@@ -2848,6 +3027,8 @@ def clean_name(name, n=60):
     name = PROMO_HEAD.sub(" ", name)
     # 先に【】[]などの括弧を外す（「【ポイント10倍！11/19-12/31迄】」の日付の / で商品名ごと消さないため）
     s = re.sub(r"【[^】]*】|［[^］]*］|\[[^\]]*\]|＼[^／]*／|★[^★]*★|☆[^☆]*☆|《[^》]*》|≪[^≫]*≫|◆|◇|■|□", " ", name)
+    s = re.sub(r"[\\￥¥]{2}[^/\\]{1,24}//", " ", s)  # 「\\\\レビュー4.86//」
+    s = re.sub(r"^\s*(?:最大\s*\d{1,2}\s*[%％]\s*(?:OFF|オフ))?\s*新春初売り[！!★\s]+", " ", s)
     s = PROMO_HEAD.sub(" ", s)  # 括弧の宣伝の後ろに日付の宣伝が続くとき
     while (t := PROMO_MORE.sub("", s, count=1)) != s and t.strip():
         s = t
@@ -2951,7 +3132,7 @@ SOLO = {
     "pack-rice": (5000, "5kg以下（約24食）"), "bath-salt": (30, "30回分以下"), "cat-churu": (40, "40本以下"), "beer-350ml": (24, "24本以下"), "chuhai-350ml": (24, "24本以下"),
     "rice": (5, "5kg以下"), "water-2l": (12, "12本以下"), "sparkling-water-500ml": (24, "24本以下"), "tea-500ml": (24, "24本以下"),
     "soy-sauce": (1000, "1L以下"), "canola-oil": (1000, "1kg以下"), "coffee-beans": (1000, "1kg以下"),
-    "protein": (1000, "1kg以下"), "protein-soy": (1000, "1kg以下"),
+    "protein": (1000, "1kg以下"), "protein-soy": (1000, "1kg以下"), "honetori-saba": (1000, "1kg以下"), "honetori-sake": (1000, "1kg以下"),
 }
 
 
@@ -3180,6 +3361,7 @@ def faq_items(cat, rows, updated):
                        f"{updated[:10].replace('-', '/')}時点では「{lb}」の{k:,}{base}入りが{yen(r['unit_price'])}円/{unit}でいちばん安いです（{r['price']:,}円）。"
                        + (f"{'・'.join(others)}の最安はページ上の表で比べられます。" if others else "")))
     qa += baby_month_qa(cat, rows)
+    qa += fish_qa(cat, rows)
     free = next((r for r in rows if r["free_ship"]), None)
     if free:
         qa.append((f"送料無料で安い{name}は？", f"送料無料の中では「{clean_name(free['name'], 50)}」が{yen(free['unit_price'])}円/{unit}で最安です。"))
@@ -3348,6 +3530,8 @@ def cospa_text(cat, rows):
 def bulk_comparable(cat, rows):
     """「内容量が多いほど安い／高い」を言ってよいか。漫画（巻数はどのセットもほぼ同じ）と、
     量がほとんど変わらないジャンルでは、量ではなく新品・中古や店の差を見ているだけなので言わない（2026-12-27）"""
+    if cat.get("fish"):  # 1kgと2kgの差は同じ商品どうしで出す（違う商品どうしだと、値段の高い店の大袋で逆に見える）
+        return False
     if cat.get("manga") or len(rows) < 3:
         return False
     n = sorted(r["count"] for r in rows)
@@ -3447,7 +3631,7 @@ def render(cat, rows, updated, hist=None):
                 f"<div class=picks>{cards}</div>{trend_html(hist or [], unit)}{vhtml}</section>")
     insights = data_insights(cat, rows, hist or [])
     tips_html = (f"<section class=tips><h2>データで見る{e(short(cat))}</h2><ul>" + "".join(f"<li>{e(t)}</li>" for t in insights)
-                 + "</ul></section>" if insights else "") + (fuku_section(cat) if rows else "") + edition_table(cat, rows) + size_table(cat, rows) + tips_html
+                 + "</ul></section>" if insights else "") + (fuku_section(cat) if rows else "") + fish_section(cat, rows) + edition_table(cat, rows) + size_table(cat, rows) + tips_html
     guide = GUIDE.get(cat["slug"])
     if guide:
         tips_html += ("<section class=tips><h2>知っておきたいこと</h2>"
@@ -3923,7 +4107,7 @@ GROUPS = [
                          "sonicare-brush-head", "oralb-brush-head", "gillette-blades", "schick-blades"]),
     ("pet", "ペット", ["dog-food-dry", "cat-food-dry", "royal-canin-dog", "royal-canin-cat", "pet-sheet", "pet-sheet-wide", "cat-litter", "cat-food-wet", "cat-churu"]),
     ("skincare", "スキンケア（運営者が使っている物）", ["curel-milk", "kiso-gg", "obagi-x-lotion", "cosrx-bha"]),
-    ("food", "食品・飲料", ["rice", "pack-rice", "coffee-beans", "stick-latte", "dolce-gusto-capsule", "nespresso-capsule", "protein", "protein-soy", "savas", "water-2l", "sparkling-water-500ml", "tea-500ml", "soy-sauce", "canola-oil", "beer-350ml", "chuhai-350ml", "kani", "osechi"]),
+    ("food", "食品・飲料", ["rice", "pack-rice", "honetori-saba", "honetori-sake", "coffee-beans", "stick-latte", "dolce-gusto-capsule", "nespresso-capsule", "protein", "protein-soy", "savas", "water-2l", "sparkling-water-500ml", "tea-500ml", "soy-sauce", "canola-oil", "beer-350ml", "chuhai-350ml", "kani", "osechi"]),
     ("eye", "コンタクトレンズ", ["contact-1day", "contact-2week"]),
     ("phone", "スマホ・通信", ["mobile-battery"]),
     ("furusato", "ふるさと納税", ["furusato-toilet-paper-double", "furusato-tissue", "furusato-rice", "furusato-water-2l",
