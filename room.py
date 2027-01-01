@@ -11,6 +11,8 @@ TAGS = {
     "paper": "#日用品ストック", "care": "#バスタイム", "food": "#食費節約", "eye": "#コンタクト",
     "furusato": "#ふるさと納税 #返礼品", "manga": "#漫画 #全巻セット",
 }
+# 「洗濯・キッチン」の中の台所の物に #洗濯 が付いていた（2027-01-02 ブリタ）
+KITCHEN = {"dishwasher-tablet", "dish-soap-refill", "brita-cartridge", "kitchen-paper", "food-wrap"}
 
 
 def amt(v):
@@ -160,7 +162,7 @@ def future(c):
 
 def comment(c):
     """ROOMの紹介文（本人の言葉に直してもらう前提の下書き）。悩み→ラクな未来→商品の順"""
-    tags = "#楽天ROOM #コスパ " + TAGS.get(c["group"], "#まとめ買い")
+    tags = "#楽天ROOM #コスパ " + ("#キッチン #家事楽" if c.get("slug") in KITCHEN else TAGS.get(c["group"], "#まとめ買い"))
     key = "manga" if c["kind"] == "manga" or c.get("manga") else "furusato" if c["furusato"] else c["group"]
     pain = PAIN_SLUG.get(c.get("slug", "")) or PAIN.get(key, "毎回なんとなく買っている日用品、1回あたりいくらか気にしたことありますか？")
     if c.get("manga"):

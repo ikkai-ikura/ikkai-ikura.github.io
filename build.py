@@ -3112,7 +3112,7 @@ def trend_html(hist, unit):
 
 # 検索語が「全巻 値段／いくら／何円」の作品で、ページ名・説明文・最初の質問に全巻セットの総額を入れる試し（2026-12-28 開始、1/15に判定）
 SET_PRICE_TITLE = {"manga-gotoubun", "manga-medalist", "manga-bluelock"}
-SET_PRICE_FAQ = {"manga-haikyu"}  # ページ名は変えず、最初の質問だけ足す作品（2027-01-01）
+SET_PRICE_FAQ = {"manga-haikyu", "manga-kaguya"}  # ページ名は変えず、最初の質問だけ足す作品（2027-01-01 ハイキュー、01-02 かぐや様）
 
 
 def set_price(cat, rows):

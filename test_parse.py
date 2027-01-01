@@ -560,7 +560,8 @@ if __name__ == "__main__":
     _bq = build.faq_items(_bl, _br, "2026-12-28 05:48")[0]
     _L = [("全巻の値段 途中まで", (_sb[0], _sb[2]["price"], _sb[3]), ("1〜41巻", 580 * 41, None)),
           ("全巻の値段 完結", (_sg[0], _sg[2]["price"], _sg[3]["price"]), ("全14巻", 596 * 14, 82 * 14)),
-          ("全巻の値段 対象外", build.set_price(build.CATEGORIES_BY_SLUG["manga-kaguya"], _mr), None),
+          ("全巻の値段 対象外", build.set_price(build.CATEGORIES_BY_SLUG["manga-frieren"], _mr), None),
+          ("全巻の値段 かぐや様", build.set_price(build.CATEGORIES_BY_SLUG["manga-kaguya"], [_mk("1〜28巻・新品", 777, True, 28), _mk("全28巻・中古", 106, True, 28), _mk("1〜20巻・中古", 50, True, 20)])[1:2], (28,)),
           ("全巻の値段 質問", ("いくら" in _bq[0], "中古で41巻までそろったセットは" in _bq[1]), (True, True))]
     _L += [("宣伝", build.clean_name(a), b) for a, b in [
         ("12/31までの寄附でスピード配送 高評価★4.74 総合1位 いくら 醤油漬け 250g", "いくら 醤油漬け 250g"),
