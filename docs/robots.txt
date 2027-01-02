@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://tankahikaku.com/sitemap.xml
+Sitemap: https://tankahikaku.com/sitemap-all.xml
