@@ -1,6 +1,7 @@
 """数量解析の回帰テスト: python test_parse.py"""
 import re
 import build
+import guard
 
 CW = ["個入り", "個入", "個", "錠", "粒", "枚入", "枚", "回"]
 BW = ["本入り", "本入", "本"]
@@ -796,6 +797,54 @@ if __name__ == "__main__":
     for _n, _e in [("【法人・企業様限定販売】 ネピア 鼻セレブ 30箱", True), ("鼻セレブ 30箱【法人限定】【送料無料】", True), ("【新商品お試しモニター価格】ノニオ 130g ※初めて購入のお客様限定！", True), ("【初回限定】洗剤", True), ("【個人様購入可能】 ネピア 鼻セレブ 30箱", False),
                    ("コンタクト 初心者 初めて 1日使い捨て", False), ("コーヒー豆 お試し 400g", False), ("＼初回限定クーポン配布中／ 洗剤", False), ("数量限定 業務用 キッチンペーパー", False), ("サロン専売品 シャンプー", False)]:
         _L.append(("だれでも買えない出品 " + _n[:22], bool(build.NOT_FOR_ALL.search(_n)), _e))
+    for _n, _e in [("【訳あり】エンリッチ ソフトパックティッシュ 150組 60個", "（訳あり）エンリッチ ソフトパックティッシュ 150組 60個"), ("【賞味期限:2027/10/5】[ 正規品 送料無料 ] ロイヤルカナン 10kg", "（賞味期限 2027/10/5）ロイヤルカナン 10kg"),
+                   ("訳ありボイルオオズワイガニ姿 2kg", "訳ありボイルオオズワイガニ姿 2kg"), ("【送料無料】ティッシュ 5箱", "ティッシュ 5箱"),
+                   ("るろうに剣心 明治剣客浪漫譚 全 28巻完結 セット 和月 伸宏 集英社【全巻セット コミック 漫画 中古】レンタル落ち　ジャンプコミックス　少年漫画　送料無料　まとめ買い", "るろうに剣心 明治剣客浪漫譚 全 28巻完結 セット 和月 伸宏 集英社 レンタル落ち ジャンプコミックス 少年漫画 送…")]:
+        _L.append(("買う前に知るべき語を残す " + _n[:16], build.clean_name(_n), _e))
+    # 一番上の答え: 少しだけ → 送料込みで少なめ → いちばん安い（2027-01-02 本人「すぐにわかる。すぐに買える」）
+    _w = lambda n, p, c, f=True, v=50, t=4.5: {"name": n, "url": n, "img": "", "shop": "", "price": p, "count": c, "unit_price": p / c * 100, "free_ship": f, "reviews": v, "rating": t, "score": 0, "biz": False}
+    _bw = sorted([_w("大箱", 3278, 9000), _w("中箱", 2480, 6000), _w("5箱", 469, 1000, False), _w("10個", 710, 1500, False), _w("高い5箱", 980, 1000)], key=lambda r: r["unit_price"])
+    _bc = {"slug": "_buy_test", "unit": "100組", "base": "組"}
+    _L += [("一番上の答え", [(lb[:4], r["name"], b) for lb, r, b in build.buy_rows(_bw, _bc)], [("少しだけ", "5箱", False), ("送料込み", "中箱", False), ("送料込み", "大箱", True)]),
+           ("少しだけ: 1番が安い物なら出さない", build.small_row([_w("小", 400, 1000), _w("中", 900, 2000)]), None),
+           ("少しだけ: 割高品しかない額は飛ばす", build.small_row(sorted([_w("大", 5000, 10000), _w("中", 5200, 10000), _w("割高", 900, 500), _w("3000", 2900, 5000)], key=lambda r: r["unit_price"]))[1]["name"], "3000"),
+           ("少しだけが送料無料なら少なめは重ねない", [lb[:4] for lb, _, _ in build.buy_rows(sorted([_w("大箱", 3278, 9000), _w("5箱", 469, 1000)], key=lambda r: r["unit_price"]), _bc)], ["少しだけ", "送料込み"])]
+    _mc2 = build.CATEGORIES_BY_SLUG["merries"]
+    _mr2 = sorted([dict(_w(n, p, c, f), unit_price=p / c) for n, p, c, f in [("花王 メリーズ パンツ Mサイズ 46枚", 1698, 46, False), ("花王 メリーズ パンツ Mサイズ 372枚", 10597, 372, True), ("花王 メリーズ テープ 新生児用5000gまで 68枚", 1487, 68, False),
+                                                                           ("花王 メリーズ テープ 新生児用3000gまで 40枚", 1279, 40, True), ("花王 メリーズ パンツ Sサイズ 186枚", 4463, 186, True)]], key=lambda r: r["unit_price"])
+    _keep = build.VARIANT_ROWS.pop("merries", None)
+    _vg = build.variant_groups(_mc2, _mr2)
+    _L += [("サイズのボタンの並び", [(g, [tx for tx, _, _ in xs]) for g, xs in _vg], [("テープ", ["新生児小さめ", "新生児"]), ("パンツ", ["S", "M"])]),
+           ("Mの答えはMだけ", all("Mサイズ" in r["name"] for _, xs in _vg for _, lb, rs in xs if lb == "パンツ M" for r in rs), True)]
+    _h = build.render(_mc2, _mr2, "2027-01-02 09:00", [])
+    _pm = _h[_h.index('<div class=vp data-v="パンツ M"'):]
+    _pm = _pm[:_pm.index("</div></div>")]
+    _sh = build.render(_bc | {"title": "t", "keyword": "k"}, [dict(r, name="ケース販売 送料無料 3個セット ティッシュ") if r["name"] == "5箱" else r for r in _bw], "2027-01-02 09:00", [])
+    _L += [("送料別なのに名前が送料無料なら店で確認", "送料は店で確認" in _sh and "<span class=pn>ケース販売 3個セット ティッシュ</span>" in _sh, True)]
+    _nf = [dict(_w("送料不明", 5727, 162, False), unit_price=35.4), dict(_w("送料無料", 5980, 162), unit_price=36.9), dict(_w("高い", 6900, 162), unit_price=42.6)]
+    _L += [("種類別: 差が小さければ送料無料が先", build.near_free(_nf)["name"], "送料無料"), ("種類別: 差が大きければ表示価格の最安", build.near_free([_nf[0], dict(_nf[0], name="b", unit_price=36), dict(_nf[1], unit_price=60)])["name"], "送料不明")]
+    _pd = sorted([_w("安い送料別", 910, 1600, False), _w("普通の送料別", 1000, 1600, False), _w("送料込み", 1600, 2000)], key=lambda r: r["unit_price"])
+    _L += [("最安が送料別なら送料込みの答えも出す", [(lb, r["name"]) for lb, r, _ in build.buy_rows(_pd, _bc)][1:2], [("送料込みでいちばん安い", "送料込み")])]
+    _fd = sorted([_w("送料別1.5kg", 2992, 1500, False), _w("送料込み1.5kg", 3009, 1500), _w("送料込み3.5kg", 5750, 3500)], key=lambda r: r["unit_price"])
+    _L += [("同じ量でほぼ同じ値段なら送料込みだけ", [r["name"] for _, r, _ in build.buy_rows(_fd, None)], ["送料込み1.5kg", "送料込み3.5kg"])]
+    _L += [("Mの画面下ボタンはMの最安", re.search(r'data-bu="([^"]*)" data-bh="([^"]*)"', _pm).groups(), ("28.5円", "花王 メリーズ パンツ Mサイズ 372枚")), ("Mの枠は最初は隠す", " hidden" in _pm[:60], True),
+           ("一覧にも種類を付ける", _h.count('data-v="パンツ M"') >= 3, True)]
+    if _keep:
+        build.VARIANT_ROWS["merries"] = _keep
+    _L.append(("種類別の表にも量の数え直し", len(guard.sure({"slug": "x", "unit": "枚", "base": "枚"}, [{"name": "おむつ 62枚×3", "count": 186}] * 9 + [{"name": "おむつ 62枚×3", "count": 50}])), 9))
+    for _n, _want in [("【ふるさと納税】高評価★4.88 野付産 ジャンボ ホタテ 500g ( ふるさと納税 ほたて ふるさと納税 帆立 貝柱 ふるさと納税 訳あり ふるさと ホタテ貝柱 )", None),
+                      ("【ふるさと納税】高評価★4.78 ホタテ貝柱 250g～2kg （ ふるさと納税 ホタテ 訳あり 帆立 ）", None),
+                      ("【送料無料】骨取り 銀鮭 無塩 無添加 1kg 切り身 冷凍 鮭 ギフト 贈り物 プレミアム バラ凍結 ウロコ取り 訳あり 骨なし さけ サケ", None),
+                      ("【ふるさと納税】北海道雄武町産　ほたて貝柱(冷凍)　Bフレーク 1kg[訳あり品] ｜ ほたて 帆立", "訳あり品"),
+                      ("【レビュー特典あり】【訳アリ】公式 浄水器のブリタ 交換用カートリッジ", "訳アリ"),
+                      ("【新春 1月5日より順次出荷】【ズワイシュリンク2k】限定数量のみ　訳有　ズワイ足 2kg前後", "訳有"),
+                      ("【送料無料】 備蓄水 2L × 12本 【賞味期限 2032年2月】 5年保存", "賞味期限 2032年2月"),
+                      ("【賞味期限:2028/2/15】[ 正規品 ] ロイヤルカナン", "賞味期限:2028/2/15"), ("ロイヤルカナン 2kg 賞味期限2028.5", "賞味期限2028.5"),
+                      ("さば1kg 脂の乗りが違います！とても大きくて食べごたえのあるサイズです［サバ 鯖 無添加 訳あり 送料無料 急速冷凍 業務用 キズ 皮やぶれ］", "訳あり"),
+                      ("ティッシュ 5箱", None)]:
+        _m = build.keep_word(_n)
+        _L.append(("訳ありは本当の物だけ: " + _n[:30], _m and _m[0], _want))
+    _L.append(("短く切る時はレンタル落ちを頭に", build.clean_name("るろうに剣心 明治剣客浪漫譚 全 28巻完結 セット 和月 伸宏 集英社 レンタル落ち", 30), "（レンタル落ち）るろうに剣心 明治剣客浪漫譚 全 28巻完結…"))
     import room
     _rc = dict(furusato=False, code="x", group="", name="", slug="garbage-bag-45l", genre="ゴミ袋 45L", kind="sold", rank=1, unit_price=7.96, avg=19.7, med=16.0, count=50, base="枚", unit="枚", price=398, rating=4.9, reviews=16, fs=False)
     _L += [("ROOMの相場はページと同じ真ん中の値段", ("16.0円/枚" in room.comment(_rc), "約50%浮き" in room.comment(_rc), "送料は別" in room.comment(_rc)), (True, True, True)),

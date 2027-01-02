@@ -66,6 +66,13 @@ def recheck(cat, rows):
     return rows
 
 
+def sure(cat, rows):
+    """種類・サイズ別の表とボタンに使う、まとめる前の出品にも同じ数え直しをかける（2027-01-02 表だけ数え直しを通っていなかった）"""
+    base = cat.get("base", cat["unit"])
+    ok = [r for r in rows if qty_ok(r["name"], r["count"], base)]
+    return rows if len(rows) - len(ok) > max(2, len(rows) * 0.15) else ok
+
+
 # --- その日のデータで確かめる文 ---
 def size_cheap(rows, peer):
     """量の多い側のほうが安い（ページの「まとめ買いのほうが安い？」と同じ、4通りの比べ方がそろったときだけ）"""

@@ -3103,6 +3103,32 @@ PROMO_MORE = re.compile(r"^[\s★!！‼◎]*(?:(?:明日|本日|今日)\s*\d{1,
                         r"|高評価★\d\.\d+(?=\s)|総合1位(?=\s)|最大[\d,]+円\s*OFFクーポン配布中(?=\s)|\d\.\d+の高評価★|[\d,]+円\s*OFFクーポンで[\d,]+円[~～〜])[\s★!！‼◎]*")
 
 
+KEEP_NOTE = re.compile(r"レンタル落ち|レンタル商品|訳あり品?|訳アリ品?|訳有り?(?!無)|わけあり|ワケあり|ワケアリ|アウトレット|(?:賞味|消費)期限(?:間近|切れ間近)|(?:賞味|消費)期限[^0-9０-９】]{0,3}20\d{2}(?:[年/.\-]\d{1,2})?(?:月|[月/.\-]\d{1,2}日?)?")
+WAKE = re.compile(r"訳|わけ|ワケ|アウトレット")
+FLAW = re.compile(r"^[\s、・）)】\]]*(?:不揃い|規格外|キズ|傷|折れ|割れ|欠け|B品|小粒|皮やぶれ)|^.{0,20}(?:キズ|皮やぶれ)")
+
+
+def keep_word(name):
+    """買う前に知るべき語（訳あり・レンタル落ち・賞味期限）。商品名の後ろに検索用の言葉として並べた「訳あり」は、
+    普通の商品にも入っているので数えない。数えるのは【訳あり】のように囲んだ物・「訳あり品」・商品名の頭のほうにある物"""
+    head = re.split(r"[｜|]|[（(]\s*ふるさと納税", name)[0]
+    for m in KEEP_NOTE.finditer(name):
+        if not WAKE.search(m[0]) or m[0].endswith("品"):
+            return m
+        boxed = any(b.start() <= m.start() < b.end() for b in re.finditer(r"[【\[［「《〔][^】\]］」》〕]{1,30}[】\]］」》〕]", name))
+        front = m.start() < len(head) and len(re.sub(r"【[^】]*】|《[^》]*》", "", name[:m.start()])) <= 40
+        if boxed or front or FLAW.search(name[m.end():]):
+            return m
+    return None
+
+
+def keep_note(name, s, n):
+    """表示名 s を n 文字に切る。切った後に訳あり・レンタル落ちなどの語が残らないときは、頭に付けて必ず見せる"""
+    if (m := keep_word(name)) and not KEEP_NOTE.search(s[:n]):
+        s = f"（{re.sub(r'[:：]', ' ', m[0])}）{s}"
+    return (s[:n] + "…") if len(s) > n else s
+
+
 def clean_name(name, n=60):
     """表示用の商品名: 【送料無料】＼ポイント5倍／★最安★ などの宣伝を取り除く"""
     # 「/当店全商品P5倍!BLACKFRIDAY中！要エントリー/」のように / で囲んだ店の宣伝（宣伝の語を含むときだけ。「4本/1セット」は残す）
@@ -3121,7 +3147,8 @@ def clean_name(name, n=60):
     s = re.sub(r"[/／][^/／【】\[\]]{0,50}?(?:P\d+倍|ポイント\d+倍|エントリー|クーポン|OFF|BLACK\s*FRIDAY|ブラックフライデー|SALE|セール|全品|全商品)[^/／【】\[\]]{0,50}?[/／]", " ", s, flags=re.I)
     s = re.sub(r"(?<!\S)(?:YTR|s?syn)(?!\S)", " ", s)  # 酒店の管理記号
     s = re.sub(r"\s+", " ", s).strip(" 　|｜/")
-    return (s[:n] + "…") if len(s) > n else (s or name[:n])
+    # 2027-01-02 「【訳あり】エンリッチ…」の訳ありが【】ごと消えて、理由なく安く見えていた → 買う前に知るべき語は頭に残す
+    return keep_note(name, s, n) if s else name[:n]
 
 
 def typical_avg(rows):
@@ -3321,14 +3348,105 @@ def stars(r):
     return f"★{r['rating']:.2f}（{r['reviews']:,}件）" if r["reviews"] else "レビューなし"
 
 
-def pick_rows(rows, cat=None):
+# 2027-01-02 本人「すぐにわかる。すぐに買える」: 80ジャンル中70で最初のおすすめが2,000円以上の大箱だった → 少しだけ買う人の答えも最初に出す
+SMALL = (1000, 1500, 2000, 3000)
+
+
+def near_free(rows):
+    """種類・サイズ別の答えの「いちばん安い」: 商品が数件しかないので、送料無料が表示価格の最安の1.25倍以内なら送料無料を先に出す"""
+    free = next((r for r in rows if r["free_ship"] and not r.get("biz")), None)
+    return free if free and free["unit_price"] <= rows[0]["unit_price"] * 1.25 else best_row(rows)
+
+
+def small_row(rows, first=None):
+    """少しだけ買う人向け: (区切りの額, その額以下で単価がいちばん安い商品)。いちばん安い商品の7割以下の額で買えないなら出さない。
+    相場の1.5倍を超える割高品しかない額は飛ばす"""
+    first = first or best_row(rows)
+    med = median_unit(rows)
+    for lim in SMALL:
+        if lim > first["price"] * 0.7:
+            break
+        r = min((r for r in rows if r["price"] <= lim and not r.get("biz")), key=lambda r: r["unit_price"], default=None)
+        if r and r["unit_price"] <= med * 1.5:
+            return lim, r
+    return None
+
+
+def free_small_row(rows, cat=None, first=None):
+    """送料込みで少なめ: 送料無料で、いちばん安い商品より量が少なく、払う額も8割以下。一人暮らし向けに選んだ商品があればそれにそろえる"""
+    first, med = first or best_row(rows), median_unit(rows)
+    c = [r for r in rows if r["free_ship"] and not r.get("biz") and r["count"] < first["count"] and r["price"] <= first["price"] * 0.8 and r["unit_price"] <= med * 1.2]
+    so = solo_row(rows, cat)
+    if so and any(r is so for r in c):
+        return so
+    half = [r for r in c if r["price"] <= first["price"] * 0.6]
+    return min(half or c, key=lambda r: r["unit_price"], default=None)
+
+
+def buy_rows(rows, cat=None, top=4, first=None):
+    """ページの一番上に出す答え [(見出し, 商品, いちばん安いか)]: 少しだけ → 送料込みで少なめ → いちばん安い → ほかの見方"""
+    if not rows:
+        return []
+    if cat and (cat.get("manga") or cat.get("furusato")):
+        return [(lb, r, i == 0) for i, (lb, r) in enumerate(pick_rows(rows, cat))]
+    first = first or best_row(rows)
+    sm = small_row(rows, first)
+    out = []
+    if sm and sm[1] is not first:
+        out.append((f"少しだけ：{sm[0]:,}円以下でいちばん安い", sm[1], False))
+    fs = None if sm and sm[1]["free_ship"] else free_small_row(rows, cat, first)
+    # 送料別の「少しだけ」と、同じ量以上で2割高いだけの送料込みが並ぶときは、払う額が決まっている送料込みだけ見せる
+    if sm and fs and fs is not first and fs["price"] <= sm[1]["price"] * 1.2 and fs["count"] >= sm[1]["count"] * 0.95:
+        sm, out = None, []
+    if fs and fs is not first and not (sm and fs is sm[1]):
+        out.append(("送料込みで少なめ", fs, False))
+    label = re.sub(r"（まとめ買い・ファミリー向け）|・一人暮らしにも", "", pick_rows(rows, cat, first)[0][0])
+    out.append((label, first, True))
+    if not first["free_ship"]:  # いちばん安い物が送料別のページでは、払う額が決まる「送料込み」の答えも出す
+        fr = min((r for r in rows if r["free_ship"] and not r.get("biz")), key=lambda r: r["unit_price"], default=None)
+        if fr and fr["unit_price"] <= median_unit(rows) * 1.5:
+            same = next((i for i, x in enumerate(out) if x[1] is fr), None)
+            if same is None:
+                out.append(("送料込みでいちばん安い", fr, False))
+            elif out[same][0] == "送料込みで少なめ":
+                out[same] = ("送料込みでいちばん安い", fr, False)
+    for lb, r in pick_rows(rows, cat, first)[1:]:
+        if len(out) >= top:
+            break
+        if "一人暮らし" in lb or "表示価格の最安" in lb and sm or any(r is x[1] for x in out):
+            continue
+        out.append((lb.replace("（送料別）", "") if "表示価格" not in lb else lb, r, False))
+    return out
+
+
+def variant_groups(cat, rows):
+    """種類・サイズのボタン: [(ボタンの組の名前, [(ボタンの文字, 種類の名前, その種類の商品)])]。2種類以上あるときだけ"""
+    if not cat.get("variant_re") or not rows:
+        return []
+    vr = VARIANT_ROWS.get(cat["slug"]) or rows
+    vr = not_resale(vr) if cat.get("table_rev") else vr
+    labels = [lb for lb, _ in cat["variants"]]
+    got = [(lb, sorted((r for r in vr if variant_kind(cat, r["name"]) == lb), key=lambda r: r["unit_price"])) for lb in (labels[::-1] if cat.get("table_rev") else labels)]
+    got = [(lb, rs) for lb, rs in got if rs]
+    if len(got) < 2:
+        return []
+    if not cat.get("table_rev"):
+        return [("", [(lb, lb, rs) for lb, rs in got])]
+    out = {}
+    for lb, rs in got:  # おむつは「テープ」「パンツ」の2段に分ける
+        g, size = lb.split(" ", 1)
+        out.setdefault(g, []).append((size.replace("新生児用 小さめ", "新生児小さめ").replace("ビッグより大きい", "ビッグより大"), lb, rs))
+    return sorted(((g, sorted(xs, key=lambda x: "小さめ" not in x[1])) for g, xs in out.items()), key=lambda x: x[0] != "テープ")
+
+
+def pick_rows(rows, cat=None, first=None):
     """冒頭の「結論」に出す3つ。送料別の商品は送料を含まない単価なので、1枠目は送料無料の最安にする"""
     if not rows:
         return []
     good = lambda r: r["rating"] >= 4.3 and r["reviews"] >= 100
     # 2026-12-24 レビュー0件の商品を「総合おすすめ（安さ×評価）」に出していた（おむつ BIGより大きい）→ 10件以上ある商品からだけ選ぶ
     top_score = max((r for r in rows if r["reviews"] >= 10), key=lambda r: r.get("score", 0), default=None)
-    first = best_row(rows)
+    first = first or best_row(rows)
     cp = cospa_row(rows, cat)
     label = ("送料込みでいちばん安い" if first["free_ship"] else "いちばん安い（送料別）") + ("・コスパ最強" if first is cp else ("・高評価" if good(first) else ""))
     so = solo_row(rows, cat)
@@ -3459,6 +3577,14 @@ def faq_items(cat, rows, updated):
         qa.insert(0, (f"{_t}の漫画は全巻でいくら？1冊いくら？",
                       f"{updated[:10].replace('-', '/')}時点の楽天の最安は、" + "。".join(
                           f"{lb}（全{n}巻）が" + "、".join(x for x in (_w(a, "新品"), _w(b, "中古")) if x) for lb, n, a, b in ed) + "です。"))
+    if not (cat.get("manga") or cat.get("furusato") or cat.get("variant_re")):  # 少しだけ買う人の答え（2027-01-02）。種類の違う物が並ぶページでは言わない
+        sm = small_row(rows)
+        if sm and sm[1] is not best_row(rows):
+            r = sm[1]
+            fs = None if r["free_ship"] else free_small_row(rows, cat)
+            d = lambda x: f"「{clean_name(x['name'], 40)}」が{x['price']:,}円（{amt(x['count'])}{base}・{yen(x['unit_price'])}円/{unit}・{'送料無料' if x['free_ship'] else '送料別'}）"
+            qa.append((f"{name}を少しだけ買うなら、どれが安い？",
+                       f"{updated[:10].replace('-', '/')}時点で{sm[0]:,}円以下の商品では、{d(r)}でいちばん安いです。" + (f"送料込みで選ぶなら{d(fs)}です。" if fs else "")))
     vt = variant_table(cat, rows)
     if vt:  # 「どのサイズがいちばん安い？」に答える
         lb, k, r = min(vt, key=lambda x: x[2]["unit_price"])
@@ -3719,14 +3845,36 @@ def render(cat, rows, updated, hist=None):
         avg = median_unit(rows)
         best = best_row(rows)
         diff = avg - best["unit_price"]
-        saving = (f"<p class=save>掲載{len(rows)}商品の相場（中央値 {yen(avg)}円/{e(unit)}）より "
+        saving = (f"<p class=save>いちばん安い商品は、掲載{len(rows)}商品の相場（中央値 {yen(avg)}円/{e(unit)}）より "
                   f"<b>{yen(diff)}円（{diff / avg * 100:.0f}%）安い</b></p>") if avg > 0 and diff / avg >= 0.05 else ""
-        cards = "".join(f"""<a class=pick href="{e(r['url'])}" rel="sponsored noopener" target=_blank>
-<span class=tag>{e(label)}</span><img src="{e(r['img'])}" alt="" loading=lazy>
-<span class=pn>{e(clean_name(r['name'], 44))}</span>
-<span class=pu><b>{yen(r['unit_price'])}円</b>/{e(unit)}</span>
-<span class=pm>{(e(r['note']) + '・') if r.get('note') else ''}{r['price']:,}円・{amt(r['count'])}{e(base)}・{stars(r)}{'・送料無料' if r['free_ship'] else ''}</span>
-<span class=btn>楽天で見る</span></a>""" for label, r in pick_rows(rows, cat))
+        by_unit = bool(cat.get("manga") or cat.get("furusato"))  # 漫画・ふるさと納税は今までどおり1冊・1kgあたりを大きく出す
+
+        def card(label, r, is_best):
+            note = (e(r["note"]) + "・") if r.get("note") else ""
+            big = f"<b>{yen(r['unit_price'])}円</b>/{e(unit)}" if by_unit else f"<b>{r['price']:,}円</b>{'<i>送料無料</i>' if r['free_ship'] else '<i class=ex>送料は店で確認</i>' if '送料無料' in r['name'] else '<i class=ex>＋送料</i>'}"
+            # 楽天のデータでは送料別なのに商品名に「送料無料」とある出品がある → 名前からは外し、店で確かめてもらう
+            nm = clean_name(r["name"], 200) if by_unit else re.sub(r"\s+", " ", re.sub(r"(?:全国)?送料無料(?:[!！]|(?=\s|$|[0-9０-９]))?|[（(]\s*[)）]", " ", clean_name(r["name"], 200))).strip(" /／・|｜")
+            nm = keep_note(r["name"], nm, 44) if nm else clean_name(r["name"], 44)
+            sub = (f"{note}{r['price']:,}円・{amt(r['count'])}{e(base)}・{stars(r)}{'・送料無料' if r['free_ship'] else ''}" if by_unit
+                   else f"<b>{yen(r['unit_price'])}円/{e(unit)}</b>・{note}{amt(r['count'])}{e(base)}・{stars(r)}")
+            return (f"""<a class="pick{' best' if is_best else ''}" href="{e(r['url'])}" rel="sponsored noopener" target=_blank title="{e(r['name'])}" data-u="{r['unit_price']:.4f}" data-c="{r['count']:g}" data-y="{r['price']}" data-f="{1 if r['free_ship'] else 0}">
+<span class=tag>{e(label.replace('（送料別）', '') if not by_unit else label)}</span><img src="{e(r['img'])}" alt="" loading=lazy>
+<span class=pn>{e(nm)}</span><span class=pu>{big}</span><span class=btn>楽天で見る</span><span class=pm>{sub}</span></a>""")
+
+        def panel(v, rs, top, head=""):
+            bs = buy_rows(rs, None, top, near_free(rs)) if v else buy_rows(rs, cat, top)
+            b = next(r for _, r, is_b in bs if is_b)
+            return (f"""<div class=vp data-v="{e(v)}"{' hidden' if v else ''} data-bl="{e((v + '・' if v else '') + ('送料込みで最安' if b['free_ship'] else '最安（送料別）'))}" data-bu="{yen(b['unit_price'])}円" data-bh="{e(b['url'])}">"""
+                    + head + "<div class=picks>" + "".join(card(*x) for x in bs) + "</div></div>")
+
+        vg = variant_groups(cat, rows)
+        cards = panel("", rows, 4, saving if not closed else "")
+        chips = ""
+        if vg:
+            chips = (f"<div class=vq role=group aria-label='種類・サイズを選ぶ'><p><b>{'サイズ' if cat.get('table_rev') else '種類'}は？</b><button type=button data-v='' aria-pressed=true>全部</button></p>"
+                     + "".join(f"<div>{f'<span>{e(g)}</span>' if g else ''}"
+                               + "".join(f'<button type=button data-v="{e(lb)}" aria-pressed=false>{e(tx)}</button>' for tx, lb, _ in xs) + "</div>" for g, xs in vg) + "</div>")
+            cards += "".join(panel(lb, rs, 3) for _, xs in vg for _, lb, rs in xs)
         fixbar = (f"""<div class=fixbar id=fixbar hidden><span><small>{'寄付額あたりで最多' if cat.get('furusato') else '送料込みで最安' if best['free_ship'] else '今日の最安（送料別）'}</small><b>{yen(best['unit_price'])}円</b>/{e(unit)}</span>"""
                   f"""<a class=go href="{e(best['url'])}" rel="sponsored noopener" target=_blank>この商品を楽天で見る</a></div>""")
         vt = variant_table(cat, rows)
@@ -3737,8 +3885,8 @@ def render(cat, rows, updated, hist=None):
                            f"<td>{r['price']:,}円{'・送料無料' if r['free_ship'] else ''}</td>"
                            f"<td><a href='{e(r['url'])}' rel='sponsored noopener' target=_blank>楽天で見る</a></td></tr>" for lb, k, r in vt)
                  + "</table></div></div>") if vt else ""
-        hero = (f"<section class=hero>{closed or f'<h2>結論：{e(short(cat))}はこれが安い</h2>{saving}'}"
-                f"<div class=picks>{cards}</div>{trend_html(hist or [], unit)}{vhtml}</section>")
+        hero = (f"<section class=hero>{closed or f'<h2>結論：{e(short(cat))}はこれが安い</h2>'}"
+                f"{chips}<div id=ans>{cards}</div>{trend_html(hist or [], unit)}{vhtml}</section>")
     insights = data_insights(cat, rows, hist or [])
     tips_html = (f"<section class=tips><h2>データで見る{e(short(cat))}</h2><ul>" + "".join(f"<li>{e(t)}</li>" for t in insights)
                  + "</ul></section>" if insights else "") + (fuku_section(cat) if rows else "") + fish_section(cat, rows) + edition_table(cat, rows) + size_table(cat, rows) + tips_html
@@ -3752,7 +3900,7 @@ def render(cat, rows, updated, hist=None):
 
     medal = {1: "m1", 2: "m2", 3: "m3"}
     cp_row, so_row = cospa_row(rows, cat), solo_row(rows, cat)
-    items = "".join(f"""<li class=row data-u="{r['unit_price']:.4f}" data-s="{r.get('score', 0)}" data-p="{r.get('eff_unit', r['unit_price']):.4f}" data-pt="{r.get('point', 1)}" data-r="{r['rating']:.2f}" data-n="{r['reviews']}" data-f="{1 if r['free_ship'] else 0}" data-c="{r['count']:.0f}">
+    items = "".join(f"""<li class=row data-u="{r['unit_price']:.4f}" data-s="{r.get('score', 0)}" data-p="{r.get('eff_unit', r['unit_price']):.4f}" data-pt="{r.get('point', 1)}" data-r="{r['rating']:.2f}" data-n="{r['reviews']}" data-f="{1 if r['free_ship'] else 0}" data-c="{r['count']:.0f}"{f' data-v="{e(variant_kind(cat, r["name"]) or "-")}"' if cat.get("variant_re") else ""}>
 <span class="rk {medal.get(i, '')}">{i}</span>
 <a class=ri href="{e(r['url'])}" rel="sponsored noopener" target=_blank><img src="{e(r['img'])}" alt="" loading=lazy></a>
 <div class=rb><a class=rn href="{e(r['url'])}" rel="sponsored noopener" target=_blank title="{e(r['name'])}">{e(clean_name(r['name']))}</a>
@@ -3848,11 +3996,14 @@ h1{{font-size:1.35rem;margin:.2em 0;text-wrap:balance}} h2{{font-size:1.05rem;ma
 .faq{{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}}
 .faq details{{border-top:1px solid var(--line);padding:8px 0}} .faq details:first-of-type{{border-top:0}} .faq summary{{cursor:pointer;font-weight:600}} .faq p{{margin:6px 0 0;color:var(--mut);font-size:.9rem}}
 .picks{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}}
-.pick{{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-areas:"tag tag" "img pn" "img pu" "img pm";column-gap:10px;row-gap:2px;align-items:start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;background:var(--bg)}}
+.pick{{display:grid;grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:"tag tag tag" "img pn pn" "img pu btn" "img pm pm";column-gap:10px;row-gap:2px;align-items:center;align-content:start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;background:var(--bg)}}
 .pick:hover{{border-color:var(--acc)}} .pick img{{grid-area:img;width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px}}
-.pick .tag{{grid-area:tag;justify-self:start}} .pick .pn{{grid-area:pn;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}} .pick .pu{{grid-area:pu}} .pick .pm{{grid-area:pm}} .pick .btn{{display:none}}
+.pick .tag{{grid-area:tag;justify-self:start}} .pick .pn{{grid-area:pn;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}} .pick .pu{{grid-area:pu}} .pick .pm{{grid-area:pm}} .pick .btn{{grid-area:btn;white-space:nowrap;padding:7px 12px}} .pick .pm b{{color:var(--fg)}}
+.pick.best{{border:2px solid var(--acc)}} .pu i{{font-style:normal;font-size:.75rem;color:var(--ok);font-weight:700;margin-left:4px;white-space:nowrap}} .pu i.ex{{color:var(--acc)}}
+.vq{{margin:0 0 10px}} .vq p{{margin:0;display:flex;gap:10px;align-items:center}} .vq p b{{font-size:1rem}} .vq div{{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}} .vq span{{font-size:.75rem;color:var(--mut);width:2.9em}}
+.vq button{{font:inherit;font-size:.85rem;min-height:36px;min-width:36px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}} .vq button[aria-pressed=true]{{background:var(--fg);color:var(--bg);border-color:var(--fg)}}
 .tag{{font-size:.72rem;font-weight:700;color:#fff;background:var(--acc);padding:2px 8px;border-radius:999px}}
-.pn{{font-size:.85rem;line-height:1.4}} .pu b{{font-size:1.5rem;color:var(--acc)}} .pu{{color:var(--mut);font-size:.85rem}}
+.pn{{font-size:.85rem;line-height:1.4}} .pu b{{font-size:1.5rem;color:var(--acc);white-space:nowrap}} .pu{{color:var(--mut);font-size:.85rem}}
 .pm{{font-size:.75rem;color:var(--mut)}}
 .btn,.go{{display:inline-block;background:var(--acc);color:#fff;font-weight:700;border-radius:8px;padding:6px 14px;text-decoration:none;font-size:.85rem}}
 .ctl{{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}}
@@ -3875,14 +4026,14 @@ small{{display:block;color:var(--mut);font-size:.72rem}}
 @media(max-width:560px){{.row{{grid-template-columns:1.8em 52px minmax(0,1fr)}} .ri img{{width:52px;height:52px}} .rp{{grid-column:2/-1;grid-template-columns:auto 1fr auto;align-items:center;text-align:left}} .rp small{{justify-self:start}}}}
 .vt{{margin-top:14px}} .vt h3{{font-size:1rem;margin:0 0 6px}} .tw{{overflow-x:auto}} .vt table{{border-collapse:collapse;width:100%;font-size:.88rem}}
 .vt th,.vt td{{border-bottom:1px solid var(--line);padding:6px;text-align:right;white-space:nowrap}} .vt th:first-child,.vt td:first-child{{text-align:left}}
-.vt tr.vbest td{{background:var(--acc-soft)}}
+.vt tr.vbest td{{background:var(--acc-soft)}} .vt a{{color:var(--acc)}}
 .tips,.promo{{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}}
 .tips ul{{margin:0;padding-left:1.2em}} .promo .pr{{margin:0}}
 .tips h3{{font-size:.95rem;margin:1em 0 .2em}} .tips h3:first-of-type{{margin-top:0}} .tips p{{margin:0;font-size:.92rem}}
 .pi{{display:grid;gap:2px;padding:8px 0;border-top:1px dashed var(--line)}} .pi span{{color:var(--mut);font-size:.85rem}} .pi a{{color:var(--acc);font-weight:600}}
 .rel{{margin:14px 0 4px}} .rel h2{{font-size:1rem;margin:0 0 6px}} .rel a{{padding:7px 12px}} .oth{{margin-top:20px}} .oth a{{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:inherit;text-decoration:none;font-size:.85rem;background:var(--card)}}
 .none{{color:var(--mut)}} [hidden]{{display:none!important}}
-.picks .pick:first-child .btn{{display:block;grid-column:1/-1;text-align:center;font-size:1rem;padding:9px;margin-top:6px}} .hero .trend{{margin:12px 0 0}}
+.hero .trend{{margin:12px 0 0}}
 .morebtn{{display:block;width:100%;margin:10px 0 0;padding:12px;font:inherit;font-weight:700;border:1px solid var(--acc);border-radius:10px;background:var(--card);color:var(--acc);cursor:pointer}}
 .fixbar{{display:none}}
 @media(max-width:700px){{main{{padding:8px 16px 84px}} .bc{{margin:0}} h1{{font-size:1.15rem}} .hero{{padding:12px;margin:8px 0 12px}} .hero h2{{display:none}} .save{{margin:0 0 6px;font-size:.82rem}}
@@ -3910,7 +4061,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{{outline:2px solid var(
 {fixbar}
 <script>
 (function(){{
-  var list=document.getElementById('list'), rows=[].slice.call(list.children), key='u', fs=document.getElementById('fs'), so=document.getElementById('solo'), SOLO={SOLO.get(cat["slug"], (0,))[0]}, LIM=10, more=document.getElementById('more');
+  var list=document.getElementById('list'), rows=[].slice.call(list.children), key='u', fs=document.getElementById('fs'), so=document.getElementById('solo'), SOLO={SOLO.get(cat["slug"], (0,))[0]}, LIM=10, more=document.getElementById('more'), V='';
   if(rows.length<=LIM+2) LIM=1e9;  // 残りが2件以下なら畳まない
   function apply(){{
     var s=rows.slice().sort(function(a,b){{
@@ -3920,14 +4071,25 @@ a:focus-visible,button:focus-visible,input:focus-visible{{outline:2px solid var(
       if(key==='r') return b.dataset.r-a.dataset.r||a.dataset.u-b.dataset.u;
       return b.dataset.n-a.dataset.n;
     }}), shown=0;
-    var fil=fs.checked||(so&&so.checked);
-    s.forEach(function(r){{ var ok=(!fs.checked||r.dataset.f==='1')&&(!so||!so.checked||+r.dataset.c<=SOLO); if(ok)shown++; r.hidden=!ok||shown>LIM; if(ok){{ r.querySelector('.rk').textContent=shown; r.querySelector('.rk').className='rk'+(key==='u'&&!fil&&shown<=3?' m'+shown:'');}} list.appendChild(r); }});
+    var fil=fs.checked||(so&&so.checked)||V;
+    s.forEach(function(r){{ var ok=(!V||r.dataset.v===V)&&(!fs.checked||r.dataset.f==='1')&&(!so||!so.checked||+r.dataset.c<=SOLO); if(ok)shown++; r.hidden=!ok||shown>LIM; if(ok){{ r.querySelector('.rk').textContent=shown; r.querySelector('.rk').className='rk'+(key==='u'&&!fil&&shown<=3?' m'+shown:'');}} list.appendChild(r); }});
     document.getElementById('none').hidden=shown>0;
     more.hidden=shown<=LIM; more.textContent='残り'+(shown-LIM)+'商品を見る';
   }}
   more.addEventListener('click',function(){{LIM=1e9; apply(); if(window.gtag) gtag('event','list_more');}});
   // 画面下の固定ボタン: 上の1位カードが見えている間は出さない（同じものが2つ並ばないように）
-  var bar=document.getElementById('fixbar'), top1=document.querySelector('.picks .pick');
+  var bar=document.getElementById('fixbar'), top1=document.getElementById('ans')||document.querySelector('.picks .pick');
+  // 種類・サイズのボタン: 一番上の答え・下の全商品・画面下の固定ボタンを、同じ種類にそろえる
+  var vb=[].slice.call(document.querySelectorAll('.vq button'));
+  function pickV(v){{
+    V=v; vb.forEach(function(x){{x.setAttribute('aria-pressed',x.dataset.v===v);}});
+    [].forEach.call(document.querySelectorAll('.vp'),function(p){{ p.hidden=p.dataset.v!==v;
+      if(!p.hidden&&bar){{ bar.querySelector('small').textContent=p.dataset.bl; bar.querySelector('b').textContent=p.dataset.bu; bar.querySelector('a').href=p.dataset.bh; }} }});
+    apply();
+  }}
+  vb.forEach(function(b){{ b.addEventListener('click',function(){{ pickV(b.dataset.v);
+    try{{ localStorage.setItem('tanka_v_{cat["slug"]}',b.dataset.v); }}catch(e){{}}
+    if(window.gtag) gtag('event','pick_variant',{{item_label:b.dataset.v||'全部'}}); }}); }});
   if(bar&&top1&&'IntersectionObserver' in window) new IntersectionObserver(function(es){{bar.hidden=es[es.length-1].isIntersecting;}}).observe(top1);
   [].forEach.call(document.querySelectorAll('.ctl button'),function(b){{
     b.addEventListener('click',function(){{ key=b.dataset.s; [].forEach.call(document.querySelectorAll('.ctl button'),function(x){{x.setAttribute('aria-pressed',x===b)}}); apply(); }});
@@ -3949,6 +4111,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{{outline:2px solid var(
   }}
   var saved=0; try{{saved=+localStorage.getItem('tanka_spu')||0}}catch(e){{}}
   if(saved){{sel.value=saved; spu(saved,true);}} else apply();
+  try{{ var pv=localStorage.getItem('tanka_v_{cat["slug"]}'); if(pv&&vb.some(function(x){{return x.dataset.v===pv;}})) pickV(pv); }}catch(e){{}}
   sel.addEventListener('change',function(){{var v=+sel.value; try{{localStorage.setItem('tanka_spu',v)}}catch(e){{}} spu(v,false);
     if(window.gtag) gtag('event','set_spu',{{value:v}});}});
 }})();
@@ -4613,6 +4776,8 @@ def main():
         else:
             items = json.loads((ROOT / "sample_items.json").read_text(encoding="utf-8"))
         rows = guard.recheck(cat, rank(items, cat))
+        if VARIANT_ROWS.get(cat["slug"]):
+            VARIANT_ROWS[cat["slug"]] = guard.sure(cat, VARIANT_ROWS[cat["slug"]])
         for r in rows:
             past = [p for p in item_hist.get(r["code"], []) if p[0] != today]
             was = drop_from(past, r["price"], r["name"])
