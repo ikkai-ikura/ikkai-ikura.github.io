@@ -425,7 +425,7 @@ if __name__ == "__main__":
     CASES = CASES + [None] * (len(_M22) + 5)
     # 2026-12-22 検索に出す条件: 運営者が使っている2ページは3件から Bing だけ、ほかは5件から
     _I = [("cosrx-bha", 2, False, False), ("cosrx-bha", 4, True, False), ("cosrx-bha", 5, True, True), ("kiso-gg", 4, True, False),
-          ("mask", 4, False, False), ("mask", 30, True, True), ("hana-celeb", 30, True, False)]
+          ("mask", 4, False, False), ("mask", 30, True, True), ("hana-celeb", 30, True, True), ("tissue", 30, True, False), ("manga-heroaca", 15, True, False)]
     for _s, _n, _b, _g in _I:
         _c = build.CATEGORIES_BY_SLUG[_s]
         _got = (build.indexable(_c, _n), build.indexable(_c, _n) and build.google_ok(_c, _n))
@@ -522,7 +522,7 @@ if __name__ == "__main__":
     import tempfile
     from pathlib import Path
     _G = [("osechi", "2027-01-04", True), ("osechi", "2027-01-05", False), ("furusato-rice", "2027-01-05", True), ("furusato-ikura", "2027-01-05", False),
-          ("cat-litter", "2027-01-04", True), ("cat-litter", "2027-01-05", False), ("kairo", "2027-06-01", True)]
+          ("cat-litter", "2027-01-05", True), ("furusato-water-2l", "2027-01-05", True), ("soy-sauce", "2027-01-04", True), ("soy-sauce", "2027-01-05", False), ("kairo", "2027-06-01", True)]
     for _s, _d, _q in _G:
         if bool(build.google_ok(build.CATEGORIES_BY_SLUG[_s], 30, _d)) != _q:
             bad.append(("google_ok", _s, _d, _q))
@@ -746,6 +746,45 @@ if __name__ == "__main__":
            ("重さなし", _fw("骨取り さば 切身（選べる36切・72切・100切）", 2590, 5980), (None, None))]
     _L += [("頭の宣伝", build.clean_name("最大30%OFF【3日間だけの】新春初売り！\\\\レビュー4.86// 大人気 大好評　 1kg 8~9切 さば"), "大人気 大好評 1kg 8~9切 さば"),
            ("初売りが後ろにある名前は変えない", build.clean_name("骨取り鮭 1kg 新春初売り"), "骨取り鮭 1kg 新春初売り")]
+    # 2027-01-02 クーポンを使ったあとの値段（お店が商品名に書いている物だけ。条件つき・期限切れは計算しない）
+    import coupon
+    for _t, _p, _q in [("＼クーポンで49%OFF★4,960円⇒2,530円／さば", 4960, 2530), ("【300枚限定！39％OFFクーポン！】鮭フレーク", 1740, None), ("【1月1日0時～★半額クーポンで2,499円★】さば", 4998, 2499),
+                       ("超得 1,599円！クーポン300円OFF！鮭", 1899, 1599), ("【1日〜3日まで 50％OFFクーポン】鮭", 6960, 3480), ("【年末年始限定】クーポン利用で9,720円→4,400円！", 9720, 4400),
+                       ("【期間限定クーポンで50％OFF＆2個で55％OFF！】", 5798, None), ("＼30%OFFクーポンで1,876円！／", 2680, 1876), ("＼30%OFFクーポンで1,876円！／", 2980, None), ("【7がつく日7％OFFクーポン利用で￥6980円→￥6492円】", 6980, None), ("15%OFFクーポン★モバイルバッテリー", 1950, None), ("【5%OFFクーポン／1月4日まで】米", 5880, 5586), ("クーポンで6280円 鮭", 9980, None), ("【★50%OFFクーポン 12/30 0:00-1/5 23:59】", 3000, 1500),
+                       ("／2個で500円OFFクーポン有！ 骨取りさば", 3180, None), ("よりどり2個で55%OFFクーポンあり！", 4980, None), ("【最大50％オフクーポン★決算セール】", 2000, None),
+                       ("【レビューで300円OFFクーポン】猫砂", 2000, None), ("＼12/30限定 クーポンで50%OFF／", 2000, None), ("【クーポンで45％OFF】＼1/10 20:00〜スタート／", 2000, None),
+                       ("【先着限定クーポンで最安93円】マスク", 500, None), ("300円OFFクーポンあり 洗剤", 2000, None), ("★クーポンで8960円〜送料無料", 12000, None),
+                       ("【3箱で1箱無料！5,790円OFFクーポンあり】", 17190, None), ("洗剤 大容量", 2000, None)]:
+        _g = coupon.after(_t, _p, "2027-01-02")
+        _L.append(("クーポン " + _t[:24], _g and _g[0], _q))
+    _cp = coupon.Coupons()
+    for _i, (_n, _u) in enumerate([("クーポンで50%OFF 500円 洗剤A", 40.0), ("クーポンで5%OFF 950円 洗剤B", 40.0), ("2個で50%OFFクーポン 洗剤C", 40.0), ("洗剤D", 10.0)]):
+        _cp.add("tissue", {"name": _n, "code": f"c{_i}", "price": 1000, "unit_price": _u, "url": "u", "img": "i", "free_ship": True}, "2027-01-02", _n, 30.0, 25.0)
+    _L += [("クーポンの集計", (_cp.n, _cp.ok, len(_cp.rows), _cp.rows[0]["new"], _cp.rows[0]["up"], _cp.rows[0]["best"]), (3, 2, 1, 500, 20.0, True))]
+    # 2027-01-02 銘柄どうし・純正と互換の比較
+    _sv, build.PEER = build.PEER, {"merries": {"vmin": {"テープ S": 25.0, "テープ M": 30.0, "パンツ M": 30.0, "パンツ L": 40.0, "パンツ S": 20.0}}}
+    _pc = build.CATEGORIES_BY_SLUG["pampers"]
+    _pr = [dict(name=f"パンパース {k} 60枚", unit_price=u, count=60) for k, u in (("テープ Sサイズ", 20.0), ("テープ Mサイズ", 30.5), ("パンツ Mサイズ", 33.0), ("パンツ Lサイズ", 44.0))]
+    build.VARIANT_ROWS.pop("pampers", None)
+    _rr = build.rival_rows(_pc, _pr)
+    _L += [("同じサイズだけで比べる", sorted(x[0] for x in _rr), ["テープ M", "テープ S", "パンツ L", "パンツ M"]),
+           ("1円未満の差は同じ", build.rival_text(_pc, _rr), "同じサイズの最安どうしで比べると、4サイズのうち2サイズでメリーズのほうが安いです（反対は1サイズ）。ほぼ同じは1サイズです。"),
+           ("相手の値段が無い日は出さない", build.rival_rows(build.CATEGORIES_BY_SLUG["merries"], _pr), [])]
+    build.PEER = _sv
+    _mc = build.CATEGORIES_BY_SLUG["merries"]
+    for _s, _n, _e in [("merries", "メリーズファーストプレミアムパンツ 花王 パンツ Mサイズ 46枚 メリーズ Mサイズ Lサイズ ビッグサイズ", "パンツ M"), ("merries", "【花王】メリーズ パンツ 素肌さらさらエアスルー ビッグ XL 12-22kg 138枚", "パンツ ビッグ"),
+                       ("pampers", "P&G パンパース XLサイズ ビッグ パンツ XL 156枚", "パンツ ビッグ"), ("pampers", "パンパース さらさらケアパンツ ビッグより大きい 46枚", "パンツ ビッグより大きい"),
+                       ("savas", "ザバス ソイプロテイン 100 ココア味 2000g SAVAS ソイ プロテイン 大豆プロテイン 大豆 タンパク質 植物性 置き換え 女性 ウエイトダウン", "ソイプロテイン100"), ("savas", "ザバス ウェイトダウン チョコレート風味 870g", "ウェイトダウン"),
+                       ("dolce-gusto-capsule", "ドルチェ グスト カプセル リッチブレンド カフェインレス レギュラーブレンド アイスコーヒーブレンド カフェオレ カプチーノ", None),
+                       ("schick-blades", "シック ハイドロ5 替刃 16個 替刃 本体 カミソリ 替え刃", "ハイドロ5"), ("schick-blades", "シック ハイドロ5 カスタム 本体+替刃17個", "ホルダー付きのセット")]:
+        _L.append(("種類 " + _n[:26], build.variant_kind(build.CATEGORIES_BY_SLUG[_s], _n), _e))
+    _rs2 = [dict(name=f"パンパース パンツ {k}サイズ 60枚", unit_price=u, count=60) for k, u in (("S", 187.5), ("M", 36.0), ("L", 40.0), ("M", 39.0))]
+    build.VARIANT_ROWS.pop("pampers", None)
+    _L.append(("転売の値段をサイズの最安にしない", [x[0] for x in build.variant_table(_pc, _rs2)], ["パンツ M", "パンツ L"]))
+    _nc = build.CATEGORIES_BY_SLUG["nespresso-capsule"]
+    _nr = [dict(name=n, unit_price=u, count=50) for n, u in (("ネスプレッソ 互換 カプセル", 42), ("互換カプセル A", 50), ("互換カプセル B", 60), ("ネスプレッソ公式 50個", 100), ("公式 ネスプレッソ 30個", 104), ("公式 10個", 110))]
+    build.VARIANT_ROWS.pop("nespresso-capsule", None)
+    _L += [("純正と互換", build.fish_kinds_text(build.fish_kinds(_nc, _nr), "1個あたり"), "真ん中の値段で比べると、互換品のほうが52%安めです（1個あたり50.0円と104円）。")]
     _it = lambda n, p, mx, rv=10, c="a:1": {"itemName": n, "itemPrice": p, "itemPriceMax3": mx, "reviewCount": rv, "reviewAverage": 4.5, "itemCode": c,
                                            "shopName": c, "postageFlag": 0, "affiliateUrl": "https://example.com/" + c, "affiliateRate": 4}
     _sb = build.CATEGORIES_BY_SLUG["honetori-saba"]
@@ -754,6 +793,42 @@ if __name__ == "__main__":
                       _it("骨取り 銀鮭 1kg", 3000, 3000, 50, "d:1")], _sb)
     _L += [("産地違いをまとめない・骨ありと鮭は除く", [(r["price"], r["count"], r.get("pair")) for r in _rs], [(2880, 1000, 4580), (5980, 1000, 9980), (6980, 1000, 9980)]),
            ("1kgと2kgの差", dict(build.fish_qa(_sb, _rs)).get("骨取りさばは1kgと2kgのどちらを買うほうが安い？", "")[:36], "同じ商品なら、2kgのほうが100gあたり約20%安くなります。たとえばレビ"[:36])]
+    for _n, _e in [("【法人・企業様限定販売】 ネピア 鼻セレブ 30箱", True), ("鼻セレブ 30箱【法人限定】【送料無料】", True), ("【新商品お試しモニター価格】ノニオ 130g ※初めて購入のお客様限定！", True), ("【初回限定】洗剤", True), ("【個人様購入可能】 ネピア 鼻セレブ 30箱", False),
+                   ("コンタクト 初心者 初めて 1日使い捨て", False), ("コーヒー豆 お試し 400g", False), ("＼初回限定クーポン配布中／ 洗剤", False), ("数量限定 業務用 キッチンペーパー", False), ("サロン専売品 シャンプー", False)]:
+        _L.append(("だれでも買えない出品 " + _n[:22], bool(build.NOT_FOR_ALL.search(_n)), _e))
+    import room
+    _rc = dict(furusato=False, code="x", group="", name="", slug="garbage-bag-45l", genre="ゴミ袋 45L", kind="sold", rank=1, unit_price=7.96, avg=19.7, med=16.0, count=50, base="枚", unit="枚", price=398, rating=4.9, reviews=16, fs=False)
+    _L += [("ROOMの相場はページと同じ真ん中の値段", ("16.0円/枚" in room.comment(_rc), "約50%浮き" in room.comment(_rc), "送料は別" in room.comment(_rc)), (True, True, True)),
+           ("ROOMの紹介で（互換含む）を外す", "互換含む" in room.comment(dict(_rc, genre="ブリタ カートリッジ（互換含む）", kind="cospa")), False)]
+    # 2027-01-02 本人「間違いは致命的」「毎日のチェックも厳しく」: 量の検算・安い高いの裏取り・まとめ買いの結論
+    import guard
+    _txt = lambda c: (build.TIPS.get(c["slug"]) or c.get("tips", [])) + [b for _, b in build.GUIDE.get(c["slug"], []) + build.GUIDE_QA.get(c["slug"], [])]
+    _day = [c for c in build.CATEGORIES if not c.get("manga")]
+    _L += [("登録のない「安い・高い」の文", [(c["slug"], z) for c in _day for z in guard.unregistered(c, _txt(c))], []),
+           ("裏取りの文がページに無い", [(s, p[0]) for s, v in guard.CLAIMS.items() for p in v if not any(p[0] in x for x in _txt(build.CATEGORIES_BY_SLUG[s]))], [])]
+    for _n, _q, _b, _e in [("マスク 50枚 x 6箱", 300, "枚", True), ("マスク 50枚 x 6箱", 500, "枚", False), ("キャノーラ油 1000gx8本", 8000, "g", True),
+                           ("お茶の砂 7Lx7個", 49, "L", True), ("骨取りサバ 1〜2kg", 1000, "g", True), ("骨取りサバ 1〜2kg", 3000, "g", False),
+                           ("ロース 300g～1.2kg", 0.3, "kg", True), ("おせち 約3〜4人前", 3, "人前", True), ("サトウのごはん 200g 5食パック 8袋入", 8000, "g", True),
+                           ("バッテリー 40000mAh 22.5W", 40000, "mAh", True), ("洗剤 詰め替え 720g", 1440, "g", False), ("ティッシュ 150組 300枚 60個", 9000, "組", True), ("ティッシュ 150組 300枚 60個", 18000, "組", False)]:
+        _L.append((f"量の検算 {_n} {_q}", guard.qty_ok(_n, _q, _b), _e))
+    _g = {"slug": "x", "unit": "枚"}
+    _r1 = [{"name": f"マスク {n}枚", "count": n, "unit_price": 10, "price": n * 10} for n in range(10, 110, 10)]
+    _r2 = _r1 + [{"name": "マスク 50枚", "count": 70, "unit_price": 7, "price": 490}]
+    _L += [("量が合わない商品を外す", len(guard.recheck(_g, _r2)), 10), ("全部合えばそのまま", len(guard.recheck(_g, _r1)), 10),
+           ("検算が読めないジャンルは外さない", len(guard.recheck(_g, [dict(r, name="名前だけ") for r in _r1])), 10)]
+    guard.LOG.update({"dropped": [], "kept": [], "text": [], "watch": []})
+    from report_bulk import bulk_stat
+    _u = lambda ps: [{"count": n * 10, "unit_price": p, "name": ""} for n, p in enumerate(ps, 1)]
+    _L += [("極端に高い1商品で結論を変えない", bulk_stat(_u([10, 10, 11, 10, 300, 13, 13, 14, 13, 13]))["kind"], "mixed"),
+           ("量が多いほど安い", bulk_stat(_u([20, 19, 18, 17, 16, 15, 14, 13, 12, 11]))["kind"], "cheap"),
+           ("量が多いほど高い", bulk_stat(_u([11, 12, 13, 14, 15, 16, 17, 18, 19, 20]))["kind"], "dear"),
+           ("差がない", bulk_stat(_u([10, 11, 10, 11, 11, 11, 10, 11, 10, 11]))["kind"], "same"),
+           ("同じ量ばかりなら比べない", bulk_stat([{"count": 24, "unit_price": p, "name": ""} for p in range(10, 20)]), None),
+           ("互換品と純正が混ざるなら言わない", build.bulk_comparable({"slug": "x"}, [{"name": "互換" if n > 3 else "純正", "count": n} for n in range(1, 9)]), False),
+           ("早見表の結論は3件以上・3%以上の差", (build.clear_best([([10, 10], "A"), ([20, 20, 20], "B"), ([30, 30, 30], "C")]), build.clear_best([([100] * 3, "A"), ([101] * 3, "B")])), ("B", None)),
+           ("裏が取れた文はそのまま", guard.true_text({"slug": "dog-food-dry"}, _u([20, 19, 18, 17, 16, 15, 14, 13]), "大袋は割安だが、開封後は湿気と酸化に注意", {}), "大袋は割安だが、開封後は湿気と酸化に注意"),
+           ("裏が取れない文は言い換える", guard.true_text({"slug": "dog-food-dry"}, _u([11, 12, 13, 14, 15, 16, 17, 18]), "大袋は割安だが、開封後は湿気と酸化に注意", {}), "開封後は湿気と酸化に注意")]
+    guard.LOG["text"].clear()
     bad += [(k, g, q) for k, g, q in _L if g != q]
     CASES = CASES + [None] * len(_L)
     # KW_CHECK: 楽天の検索語は1文字の単語を含むとエラーになる

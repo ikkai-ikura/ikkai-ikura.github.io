@@ -3,6 +3,8 @@
 日程と条件は 2026-12-31 に公式で確認: event.rakuten.co.jp/newyear/ 、 /newyear/campaign/pointup/ 、 /newyear/campaign/wonderful/"""
 import html
 
+import coupon
+
 SLUG = "tokushu-supersale"
 SHOW = ("2026-12-31", "2027-01-15")  # 初売り版を出す更新日
 START, POINT_END = "2027-01-01", "2027-01-03"
@@ -27,6 +29,7 @@ class Drops:
 
     def __init__(self):
         self.seen, self.n, self.rows = set(), 0, []
+        self.coupons = coupon.Coupons()
 
     def add(self, slug, r, past, name):
         was = base_price(past, r["name"])
@@ -99,7 +102,7 @@ def drops_html(day, drops, by_slug, short, per_text_of):
     if day < START:
         return head + "<p>1/1の朝の更新から、ここに出します。年末（12/28〜12/31）の記録でいちばん安かった値段と比べて、5%以上安くなった物だけを載せます。</p>" + rep
     if not drops or not drops.n:
-        return head + "<p>集計中です。</p></section>"
+        return head + "<p>集計中です。</p></section>" + (coupon.section(day, drops.coupons, by_slug, short, per_text_of) if drops else "")
     rows, k = sorted(drops.rows, key=lambda r: -r["pct"]), len(drops.rows)
     md = f"{int(day[5:7])}/{int(day[8:10])}"
     txt = (f"{md}の更新では、値段を比べられた{drops.n:,}商品のうち、5%以上安くなったのは<b>{k}商品（{k / drops.n * 100:.1f}%）</b>でした。" if k else
@@ -113,6 +116,8 @@ def drops_html(day, drops, by_slug, short, per_text_of):
                 f"<p><b>{r['price']:,}円</b>{'（送料込み）' if r['fs'] else '（送料別）'} ← 年末 {r['was']:,}円・{r['pct']:.0f}%安い</p>"
                 f"<p>{e(per_text_of(c))} {r['up']:,.{d}f}円 <a href='{r['slug']}.html'>{e(short(c))}の安い順を見る</a></p></div></li>")
     more = f"<p class=why>値下がりの大きい順に{SHOW_N}件を出しています。</p>" if k > SHOW_N else ""
-    return (head + f"<p>{txt}値下がりしていても、同じ種類の中でいちばん安いとは限りません。「安い順を見る」で確かめてください。</p>"
+    return (head + f"<p>{txt}値下がりしていても、同じ種類の中でいちばん安いとは限りません。「安い順を見る」で確かめてください。"
+            + ("<a href='#coupon'>お店の表示ではクーポンで相場より安くなる物</a>も下にまとめています。" if len(drops.coupons.rows) >= coupon.MIN_N else "") + "</p>"
             f"<ol class=list>{lis}</ol>{more}"
-            "<p class=why>年末（12/28〜12/31）の記録でいちばん安かった値段と、更新時点の値段を比べています。クーポンとポイントは含みません。中古・漫画・ふるさと納税と、中身が入れ替わった可能性がある物（40%を超える値下がり）は除いています。</p>" + rep)
+            "<p class=why>年末（12/28〜12/31）の記録でいちばん安かった値段と、更新時点の値段を比べています。この表はクーポンとポイントを含みません。中古・漫画・ふるさと納税と、中身が入れ替わった可能性がある物（40%を超える値下がり）は除いています。</p>" + rep
+            + coupon.section(day, drops.coupons, by_slug, short, per_text_of))
