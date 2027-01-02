@@ -30,11 +30,14 @@ h1{font-size:1.35rem;margin:.2em 0;text-wrap:balance} h2{font-size:1.05rem;margi
 .faq{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .faq details{border-top:1px solid var(--line);padding:8px 0} .faq details:first-of-type{border-top:0} .faq summary{cursor:pointer;font-weight:600} .faq p{margin:6px 0 0;color:var(--mut);font-size:.9rem}
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
-.pick{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-areas:"tag tag" "img pn" "img pu" "img pm";column-gap:10px;row-gap:2px;align-items:start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;background:var(--bg)}
+.pick{display:grid;grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:"tag tag tag" "img pn pn" "img pu btn" "img pm pm";column-gap:10px;row-gap:2px;align-items:center;align-content:start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;background:var(--bg)}
 .pick:hover{border-color:var(--acc)} .pick img{grid-area:img;width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px}
-.pick .tag{grid-area:tag;justify-self:start} .pick .pn{grid-area:pn;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .pick .pu{grid-area:pu} .pick .pm{grid-area:pm} .pick .btn{display:none}
+.pick .tag{grid-area:tag;justify-self:start} .pick .pn{grid-area:pn;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .pick .pu{grid-area:pu} .pick .pm{grid-area:pm} .pick .btn{grid-area:btn;white-space:nowrap;padding:7px 12px} .pick .pm b{color:var(--fg)}
+.pick.best{border:2px solid var(--acc)} .pu i{font-style:normal;font-size:.75rem;color:var(--ok);font-weight:700;margin-left:4px;white-space:nowrap} .pu i.ex{color:var(--acc)}
+.vq{margin:0 0 10px} .vq p{margin:0;display:flex;gap:10px;align-items:center} .vq p b{font-size:1rem} .vq div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px} .vq span{font-size:.75rem;color:var(--mut);width:2.9em}
+.vq button{font:inherit;font-size:.85rem;min-height:36px;min-width:36px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer} .vq button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .tag{font-size:.72rem;font-weight:700;color:#fff;background:var(--acc);padding:2px 8px;border-radius:999px}
-.pn{font-size:.85rem;line-height:1.4} .pu b{font-size:1.5rem;color:var(--acc)} .pu{color:var(--mut);font-size:.85rem}
+.pn{font-size:.85rem;line-height:1.4} .pu b{font-size:1.5rem;color:var(--acc);white-space:nowrap} .pu{color:var(--mut);font-size:.85rem}
 .pm{font-size:.75rem;color:var(--mut)}
 .btn,.go{display:inline-block;background:var(--acc);color:#fff;font-weight:700;border-radius:8px;padding:6px 14px;text-decoration:none;font-size:.85rem}
 .ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
@@ -57,14 +60,14 @@ small{display:block;color:var(--mut);font-size:.72rem}
 @media(max-width:560px){.row{grid-template-columns:1.8em 52px minmax(0,1fr)} .ri img{width:52px;height:52px} .rp{grid-column:2/-1;grid-template-columns:auto 1fr auto;align-items:center;text-align:left} .rp small{justify-self:start}}
 .vt{margin-top:14px} .vt h3{font-size:1rem;margin:0 0 6px} .tw{overflow-x:auto} .vt table{border-collapse:collapse;width:100%;font-size:.88rem}
 .vt th,.vt td{border-bottom:1px solid var(--line);padding:6px;text-align:right;white-space:nowrap} .vt th:first-child,.vt td:first-child{text-align:left}
-.vt tr.vbest td{background:var(--acc-soft)}
+.vt tr.vbest td{background:var(--acc-soft)} .vt a{color:var(--acc)}
 .tips,.promo{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .tips ul{margin:0;padding-left:1.2em} .promo .pr{margin:0}
 .tips h3{font-size:.95rem;margin:1em 0 .2em} .tips h3:first-of-type{margin-top:0} .tips p{margin:0;font-size:.92rem}
 .pi{display:grid;gap:2px;padding:8px 0;border-top:1px dashed var(--line)} .pi span{color:var(--mut);font-size:.85rem} .pi a{color:var(--acc);font-weight:600}
 .rel{margin:14px 0 4px} .rel h2{font-size:1rem;margin:0 0 6px} .rel a{padding:7px 12px} .oth{margin-top:20px} .oth a{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:inherit;text-decoration:none;font-size:.85rem;background:var(--card)}
 .none{color:var(--mut)} [hidden]{display:none!important}
-.picks .pick:first-child .btn{display:block;grid-column:1/-1;text-align:center;font-size:1rem;padding:9px;margin-top:6px} .hero .trend{margin:12px 0 0}
+.hero .trend{margin:12px 0 0}
 .morebtn{display:block;width:100%;margin:10px 0 0;padding:12px;font:inherit;font-weight:700;border:1px solid var(--acc);border-radius:10px;background:var(--card);color:var(--acc);cursor:pointer}
 .fixbar{display:none}
 @media(max-width:700px){main{padding:8px 16px 84px} .bc{margin:0} h1{font-size:1.15rem} .hero{padding:12px;margin:8px 0 12px} .hero h2{display:none} .save{margin:0 0 6px;font-size:.82rem}
@@ -76,25 +79,18 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 </style></head><body><main>
 <p class="pr bc"><a href="./">TANKA</a> › PR：楽天アフィリエイトを利用しています</p>
 <h1>ドッグフード ドライ 100gあたり単価ランキング</h1>
-<section class=hero><h2>結論：ドッグフード ドライはこれが安い</h2><p class=save>掲載30商品の相場（中央値 136円/100g）より <b>65.7円（48%）安い</b></p><div class=picks><a class=pick href="https://hb.afl.rakuten.co.jp/hgc/g00s0vmo.pizp4926.g00s0vmo.pizp5b91/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbeisia%2F4902397846864%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fbeisia%2Fi%2F10068167%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>
+<section class=hero><h2>結論：ドッグフード ドライはこれが安い</h2><div id=ans><div class=vp data-v="" data-bl="送料込みで最安" data-bu="70.7円" data-bh="https://hb.afl.rakuten.co.jp/hgc/g00s0vmo.pizp4926.g00s0vmo.pizp5b91/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbeisia%2F4902397846864%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fbeisia%2Fi%2F10068167%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1"><p class=save>いちばん安い商品は、掲載30商品の相場（中央値 136円/100g）より <b>65.7円（48%）安い</b></p><div class=picks><a class="pick" href="https://hb.afl.rakuten.co.jp/hgc/g00qkpho.pizp495a.g00qkpho.pizp57f9/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fdog-penet%2Ff11010%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fdog-penet%2Fi%2F10000009%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【賞味期限:2028/4/18】[ 正規品 送料無料 ] ロイヤルカナン ミニインドアパピー 4kg [ ロイヤルかなん SHN サイズ ヘルス ニュートリション 犬 子犬用 MINI 室内で生活する小型犬の子犬用 10ヵ月齢まで インドアライフジュニア ]" data-u="149.5000" data-c="4000" data-y="5980" data-f="1">
+<span class=tag>送料込みで少なめ</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/dog-penet/cabinet/royalcanin/f11010.jpg?_ex=128x128" alt="" loading=lazy>
+<span class=pn>（賞味期限 2028/4/18）ロイヤルカナン ミニインドアパピー 4kg</span><span class=pu><b>5,980円</b><i>送料無料</i></span><span class=btn>楽天で見る</span><span class=pm><b>150円/100g</b>・子犬用・小型犬・小粒・4,000g・★4.80（170件）</span></a><a class="pick best" href="https://hb.afl.rakuten.co.jp/hgc/g00s0vmo.pizp4926.g00s0vmo.pizp5b91/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbeisia%2F4902397846864%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fbeisia%2Fi%2F10068167%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【ポイント5倍！1/1 4:00-1/31迄】 マースジャパンリミテッド アイムス 11歳以上用 毎日の健康ケア チキン 小粒 12kg | 高齢犬 犬用 ドッグフード ドライフード 総合栄養食 健康維持 食いつき 大容量 お留守番 散歩 ストック" data-u="70.6667" data-c="12000" data-y="8480" data-f="1">
 <span class=tag>送料込みでいちばん安い</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/beisia/cabinet/japell/japell-re_1/4902397846864_00.jpg?_ex=128x128" alt="" loading=lazy>
-<span class=pn>マースジャパンリミテッド アイムス 11歳以上用 毎日の健康ケア チキン 小粒 12kg…</span>
-<span class=pu><b>70.7円</b>/100g</span>
-<span class=pm>シニア用・小型犬・小粒・8,480円・12,000g・★4.74（42件）・送料無料</span>
-<span class=btn>楽天で見る</span></a><a class=pick href="https://hb.afl.rakuten.co.jp/hgc/g00pmn0o.pizp42d6.g00pmn0o.pizp5e08/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fpeaceone%2F10001236%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fpeaceone%2Fi%2F10001236%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>
+<span class=pn>マースジャパンリミテッド アイムス 11歳以上用 毎日の健康ケア チキン 小粒 12kg…</span><span class=pu><b>8,480円</b><i>送料無料</i></span><span class=btn>楽天で見る</span><span class=pm><b>70.7円/100g</b>・シニア用・小型犬・小粒・12,000g・★4.74（42件）</span></a><a class="pick" href="https://hb.afl.rakuten.co.jp/hgc/g00pmn0o.pizp42d6.g00pmn0o.pizp5e08/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fpeaceone%2F10001236%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fpeaceone%2Fi%2F10001236%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【 サイエンス 】　シニア　小粒　【高齢犬用】　12kg" data-u="99.0000" data-c="12000" data-y="11880" data-f="1">
 <span class=tag>コスパ最強（★4.7・レビュー878件の中で最安）</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/peaceone/cabinet/science/0052742015323.jpg?_ex=128x128" alt="" loading=lazy>
-<span class=pn>シニア 小粒 12kg</span>
-<span class=pu><b>99.0円</b>/100g</span>
-<span class=pm>シニア用・小型犬・小粒・11,880円・12,000g・★4.67（878件）・送料無料</span>
-<span class=btn>楽天で見る</span></a><a class=pick href="https://hb.afl.rakuten.co.jp/hgc/g00s8kvo.pizp49aa.g00s8kvo.pizp5414/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fblueplanet-colore%2Fpt-1003%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fblueplanet-colore%2Fi%2F10000509%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>
-<span class=tag>表示価格の最安（送料別）</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/blueplanet-colore/cabinet/05655520/470974.jpg?_ex=128x128" alt="" loading=lazy>
-<span class=pn>グレインフリー アレルギー対応フード ドッグフード 犬 イヌ AAFCO認証 チキン不使…</span>
-<span class=pu><b>69.3円</b>/100g</span>
-<span class=pm>大型犬用・小型犬・小粒・10,990円・15,870g・★4.00（10件）</span>
-<span class=btn>楽天で見る</span></a></div><div class=trend><span class='tb hot'>過去30日で最安値</span><svg class=spark viewBox='0 0 240 48' role=img aria-label='直近30日の最安単価の推移'><polygon points='4.0,44 4.0,4.0 12.0,33.5 20.0,33.5 28.0,33.5 36.0,33.5 44.0,33.5 52.0,44.0 60.0,44.0 68.0,44.0 76.0,44.0 84.0,44.0 92.0,44.0 100.0,44.0 108.0,44.0 116.0,44.0 124.0,44.0 132.0,44.0 140.0,44.0 148.0,44.0 156.0,44.0 164.0,44.0 172.0,44.0 180.0,44.0 188.0,44.0 196.0,44.0 204.0,44.0 212.0,44.0 220.0,44.0 228.0,44.0 236.0,44.0 236.0,44' fill='var(--acc-soft)'/><polyline points='4.0,4.0 12.0,33.5 20.0,33.5 28.0,33.5 36.0,33.5 44.0,33.5 52.0,44.0 60.0,44.0 68.0,44.0 76.0,44.0 84.0,44.0 92.0,44.0 100.0,44.0 108.0,44.0 116.0,44.0 124.0,44.0 132.0,44.0 140.0,44.0 148.0,44.0 156.0,44.0 164.0,44.0 172.0,44.0 180.0,44.0 188.0,44.0 196.0,44.0 204.0,44.0 212.0,44.0 220.0,44.0 228.0,44.0 236.0,44.0' fill='none' stroke='var(--acc)' stroke-width='2'/><circle cx='236.0' cy='44.0' r='3' fill='var(--acc)'/></svg><span class=tr>12/04〜今日　70.7〜98.7円/100g</span></div></section>
+<span class=pn>シニア 小粒 12kg</span><span class=pu><b>11,880円</b><i>送料無料</i></span><span class=btn>楽天で見る</span><span class=pm><b>99.0円/100g</b>・シニア用・小型犬・小粒・12,000g・★4.67（878件）</span></a><a class="pick" href="https://hb.afl.rakuten.co.jp/hgc/g00s8kvo.pizp49aa.g00s8kvo.pizp5414/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fblueplanet-colore%2Fpt-1003%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fblueplanet-colore%2Fi%2F10000509%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【プレミアムフード】★KIRKLAND ネイチャーズドメイン サーモン&amp;ポテト 大容量15.87kg★グレインフリー アレルギー対応フード ドッグフード 犬 イヌ AAFCO認証 チキン不使用 穀物不使用 大型犬 中型犬 小型犬 ドライフード Nature&#x27;s Domain 成犬用 業務用" data-u="69.2502" data-c="15870" data-y="10990" data-f="0">
+<span class=tag>表示価格の最安</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/blueplanet-colore/cabinet/05655520/470974.jpg?_ex=128x128" alt="" loading=lazy>
+<span class=pn>グレインフリー アレルギー対応フード ドッグフード 犬 イヌ AAFCO認証 チキン不使…</span><span class=pu><b>10,990円</b><i class=ex>＋送料</i></span><span class=btn>楽天で見る</span><span class=pm><b>69.3円/100g</b>・大型犬用・小型犬・小粒・15,870g・★4.00（10件）</span></a></div></div></div><div class=trend><span class='tb hot'>過去30日で最安値</span><svg class=spark viewBox='0 0 240 48' role=img aria-label='直近30日の最安単価の推移'><polygon points='4.0,44 4.0,4.0 12.0,33.5 20.0,33.5 28.0,33.5 36.0,33.5 44.0,33.5 52.0,44.0 60.0,44.0 68.0,44.0 76.0,44.0 84.0,44.0 92.0,44.0 100.0,44.0 108.0,44.0 116.0,44.0 124.0,44.0 132.0,44.0 140.0,44.0 148.0,44.0 156.0,44.0 164.0,44.0 172.0,44.0 180.0,44.0 188.0,44.0 196.0,44.0 204.0,44.0 212.0,44.0 220.0,44.0 228.0,44.0 236.0,44.0 236.0,44' fill='var(--acc-soft)'/><polyline points='4.0,4.0 12.0,33.5 20.0,33.5 28.0,33.5 36.0,33.5 44.0,33.5 52.0,44.0 60.0,44.0 68.0,44.0 76.0,44.0 84.0,44.0 92.0,44.0 100.0,44.0 108.0,44.0 116.0,44.0 124.0,44.0 132.0,44.0 140.0,44.0 148.0,44.0 156.0,44.0 164.0,44.0 172.0,44.0 180.0,44.0 188.0,44.0 196.0,44.0 204.0,44.0 212.0,44.0 220.0,44.0 228.0,44.0 236.0,44.0' fill='none' stroke='var(--acc)' stroke-width='2'/><circle cx='236.0' cy='44.0' r='3' fill='var(--acc)'/></svg><span class=tr>12/04〜今日　70.7〜98.7円/100g</span></div></section>
 <p class=tldr><b>結論：</b>1月2日時点、楽天でドッグフード ドライがいちばん安いのは「マースジャパンリミテッド アイムス 11歳以上用 毎日の健康ケア チキン 小粒 …」で、70.7円/100g（8,480円・12,000g・送料無料）です。掲載30商品の相場（中央値）は136円/100gです。今日の最安は過去30日でいちばん安い水準で、買い時です。<br><b>コスパ最強：</b>評価も重視するなら「シニア 小粒 12kg」（★4.7・878件）が99.0円/100gです。</p>
 
-<p class=lead>100gあたりの価格で比較・最終更新 2027-01-02 10:58（<a href="about.html#method">計算方法</a>）</p>
+<p class=lead>100gあたりの価格で比較・最終更新 2027-01-02 11:38（<a href="about.html#method">計算方法</a>）</p>
 <nav class="oth rel"><h2>あわせて比べたい</h2><a href="royal-canin-dog.html">ロイヤルカナン 犬用ドライフード</a><a href="pet-sheet.html">ペットシーツ レギュラー</a><a href="pet-sheet-wide.html">ペットシーツ ワイド</a><a href="cat-food-dry.html">キャットフード ドライ</a><a href="report-matomegai.html">調査：まとめ買いは本当に安い？</a><a href="report-blackfriday-2026.html">調査：楽天セールで日用品は安くなる？</a></nav>
 <section><h2>全商品ランキング（30商品）</h2><div class=ctl role=group aria-label="並べ替え">
 <button type=button data-s=u aria-pressed=true>安い順</button><button type=button data-s=s aria-pressed=false>総合おすすめ順</button><button type=button data-s=p aria-pressed=false>ポイント込みで安い順</button><button type=button data-s=r aria-pressed=false>評価が高い順</button>
@@ -196,7 +192,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 <small class=me hidden></small><a class=go href="https://hb.afl.rakuten.co.jp/hgc/g00pxxxo.pizp41c0.g00pxxxo.pizp5184/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ftomcat%2Faa131091%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Ftomcat%2Fi%2F10018927%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>楽天で見る</a></div></li><li class=row data-u="130.8621" data-s="72.1" data-p="130.8621" data-pt="1" data-r="4.81" data-n="68" data-f="0" data-c="14500">
 <span class="rk ">14</span>
 <a class=ri href="https://hb.afl.rakuten.co.jp/hgc/g00qox3o.pizp4e83.g00qox3o.pizp56c1/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Facanadogfood%2F000074%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Facanadogfood%2Fi%2F10001371%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/acanadogfood/cabinet/acana/000074_re.jpg?_ex=128x128" alt="" loading=lazy></a>
-<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00qox3o.pizp4e83.g00qox3o.pizp56c1/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Facanadogfood%2F000074%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Facanadogfood%2Fi%2F10001371%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="アカナ ワイルドコーストレシピ 14.5kg (正規品) ドッグフード ブリーダーパック 全犬種 全年齢用お徳用 多頭飼い 賞味期限2028.5月">アカナ ワイルドコーストレシピ 14.5kg (正規品) ドッグフード ブリーダーパック 全犬種 全年齢用お徳用 多頭飼…</a>
+<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00qox3o.pizp4e83.g00qox3o.pizp56c1/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Facanadogfood%2F000074%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Facanadogfood%2Fi%2F10001371%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="アカナ ワイルドコーストレシピ 14.5kg (正規品) ドッグフード ブリーダーパック 全犬種 全年齢用お徳用 多頭飼い 賞味期限2028.5月">（賞味期限2028.5月）アカナ ワイルドコーストレシピ 14.5kg (正規品) ドッグフード ブリーダーパック 全犬…</a>
 <div class=bd><span class="b sb">送料別（送料を含まない単価）</span><span class=b>★4.81（68件）</span></div>
 <small>アカナ・オリジンフードの新堀商店</small></div>
 <div class=rp><b>131<i>円/100g</i></b><small>18,975円・14,500g</small>
@@ -231,14 +227,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 <small class=me hidden></small><a class=go href="https://hb.afl.rakuten.co.jp/hgc/g00pyjho.pizp4d5f.g00pyjho.pizp5663/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fchanet%2F201962%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fchanet%2Fi%2F10361724%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>楽天で見る</a></div></li><li class=row data-u="149.5000" data-s="70.0" data-p="149.5000" data-pt="1" data-r="4.80" data-n="170" data-f="1" data-c="4000">
 <span class="rk ">19</span>
 <a class=ri href="https://hb.afl.rakuten.co.jp/hgc/g00qkpho.pizp495a.g00qkpho.pizp57f9/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fdog-penet%2Ff11010%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fdog-penet%2Fi%2F10000009%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/dog-penet/cabinet/royalcanin/f11010.jpg?_ex=128x128" alt="" loading=lazy></a>
-<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00qkpho.pizp495a.g00qkpho.pizp57f9/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fdog-penet%2Ff11010%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fdog-penet%2Fi%2F10000009%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【賞味期限:2028/4/18】[ 正規品 送料無料 ] ロイヤルカナン ミニインドアパピー 4kg [ ロイヤルかなん SHN サイズ ヘルス ニュートリション 犬 子犬用 MINI 室内で生活する小型犬の子犬用 10ヵ月齢まで インドアライフジュニア ]">ロイヤルカナン ミニインドアパピー 4kg</a>
+<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00qkpho.pizp495a.g00qkpho.pizp57f9/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fdog-penet%2Ff11010%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fdog-penet%2Fi%2F10000009%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【賞味期限:2028/4/18】[ 正規品 送料無料 ] ロイヤルカナン ミニインドアパピー 4kg [ ロイヤルかなん SHN サイズ ヘルス ニュートリション 犬 子犬用 MINI 室内で生活する小型犬の子犬用 10ヵ月齢まで インドアライフジュニア ]">（賞味期限 2028/4/18）ロイヤルカナン ミニインドアパピー 4kg</a>
 <div class=bd><span class=b>子犬用・小型犬・小粒</span><span class="b ok">送料無料</span><span class=b>★4.80（170件）</span><span class=b>同じ商品ほか1件の中で最安</span></div>
 <small>豊富な品揃えペット用品店ぺネット</small></div>
 <div class=rp><b>150<i>円/100g</i></b><small>5,980円・4,000g</small>
 <small class=me hidden></small><a class=go href="https://hb.afl.rakuten.co.jp/hgc/g00qkpho.pizp495a.g00qkpho.pizp57f9/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fdog-penet%2Ff11010%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fdog-penet%2Fi%2F10000009%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>楽天で見る</a></div></li><li class=row data-u="150.5263" data-s="70.9" data-p="150.5263" data-pt="1" data-r="4.84" data-n="460" data-f="0" data-c="11400">
 <span class="rk ">20</span>
 <a class=ri href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2F10000748%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10000748%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/auc-sakurasow/cabinet/imgrc0112502253.jpg?_ex=128x128" alt="" loading=lazy></a>
-<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2F10000748%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10000748%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【5日はポイントアップ】【アウトレット賞味期限印字不良】アカナ ライト＆フィットレシピ　11.4kg【ドッグフード】【正規品】">アカナ ライト＆フィットレシピ 11.4kg</a>
+<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2F10000748%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10000748%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【5日はポイントアップ】【アウトレット賞味期限印字不良】アカナ ライト＆フィットレシピ　11.4kg【ドッグフード】【正規品】">（アウトレット）アカナ ライト＆フィットレシピ 11.4kg</a>
 <div class=bd><span class=b>体重管理</span><span class="b sb">送料別（送料を含まない単価）</span><span class=b>★4.84（460件）</span><span class=b>同じ商品ほか4件の中で最安</span></div>
 <small>サクラソーケンネル楽天市場店</small></div>
 <div class=rp><b>151<i>円/100g</i></b><small>17,160円・11,400g</small>
@@ -252,7 +248,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 <small class=me hidden></small><a class=go href="https://hb.afl.rakuten.co.jp/hgc/g00u4zwo.pizp4bd2.g00u4zwo.pizp5e94/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fsuzukidenkioutlets%2F4902201212267%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fsuzukidenkioutlets%2Fi%2F10008477%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>楽天で見る</a></div></li><li class=row data-u="159.6491" data-s="67.5" data-p="159.6491" data-pt="1" data-r="4.78" data-n="86" data-f="1" data-c="11400">
 <span class="rk ">22</span>
 <a class=ri href="https://hb.afl.rakuten.co.jp/hgc/g00pxxxo.pizp41c0.g00pxxxo.pizp5184/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ftomcat%2Fxxxoj122110%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Ftomcat%2Fi%2F10018286%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/tomcat/cabinet/dogfood/premiumfood/orijen/xxxoj122110.jpg?_ex=128x128" alt="" loading=lazy></a>
-<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00pxxxo.pizp41c0.g00pxxxo.pizp5184/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ftomcat%2Fxxxoj122110%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Ftomcat%2Fi%2F10018286%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【訳あり】 【並行輸入品】 オリジン Orijen オリジナル 全犬種 全年齢用 ドッグフード 11.4kg">オリジン Orijen オリジナル 全犬種 全年齢用 ドッグフード 11.4kg</a>
+<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00pxxxo.pizp41c0.g00pxxxo.pizp5184/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ftomcat%2Fxxxoj122110%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Ftomcat%2Fi%2F10018286%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【訳あり】 【並行輸入品】 オリジン Orijen オリジナル 全犬種 全年齢用 ドッグフード 11.4kg">（訳あり）オリジン Orijen オリジナル 全犬種 全年齢用 ドッグフード 11.4kg</a>
 <div class=bd><span class="b ok">送料無料</span><span class=b>★4.78（86件）</span><span class=b>同じ商品ほか5件の中で最安</span></div>
 <small>トムキャット楽天市場店</small></div>
 <div class=rp><b>160<i>円/100g</i></b><small>18,200円・11,400g</small>
@@ -280,28 +276,28 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 <small class=me hidden></small><a class=go href="https://hb.afl.rakuten.co.jp/hgc/g00tbzmo.pizp4831.g00tbzmo.pizp511b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fhills-pet%2F52742051567%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fhills-pet%2Fi%2F10000519%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>楽天で見る</a></div></li><li class=row data-u="177.5439" data-s="67.0" data-p="177.5439" data-pt="1" data-r="4.85" data-n="234" data-f="0" data-c="11400">
 <span class="rk ">26</span>
 <a class=ri href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2F10000754%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10000754%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/auc-sakurasow/cabinet/imgrc0119568498.jpg?_ex=128x128" alt="" loading=lazy></a>
-<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2F10000754%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10000754%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【5日はポイントアップ】【NEWパッケージ】【アウトレット賞味期限印字不良】アカナ　パシフィカ ドッグレシピ 11.4kg【ドッグフード】【正規品】">アカナ パシフィカ ドッグレシピ 11.4kg</a>
+<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2F10000754%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10000754%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【5日はポイントアップ】【NEWパッケージ】【アウトレット賞味期限印字不良】アカナ　パシフィカ ドッグレシピ 11.4kg【ドッグフード】【正規品】">（アウトレット）アカナ パシフィカ ドッグレシピ 11.4kg</a>
 <div class=bd><span class="b sb">送料別（送料を含まない単価）</span><span class=b>★4.85（234件）</span><span class=b>同じ商品ほか7件の中で最安</span></div>
 <small>サクラソーケンネル楽天市場店</small></div>
 <div class=rp><b>178<i>円/100g</i></b><small>20,240円・11,400g</small>
 <small class=me hidden></small><a class=go href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2F10000754%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10000754%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>楽天で見る</a></div></li><li class=row data-u="183.7193" data-s="66.4" data-p="183.7193" data-pt="1" data-r="4.81" data-n="401" data-f="1" data-c="11400">
 <span class="rk ">27</span>
 <a class=ri href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2F10000200_o%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10001494%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/auc-sakurasow/cabinet/imgrc0101179870.jpg?_ex=128x128" alt="" loading=lazy></a>
-<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2F10000200_o%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10001494%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【5日はポイントアップ】【アウトレット賞味期限印字不良】NSオリジン オリジナル 11.4kg【ドッグフード】【正規品】">NSオリジン オリジナル 11.4kg</a>
+<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2F10000200_o%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10001494%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【5日はポイントアップ】【アウトレット賞味期限印字不良】NSオリジン オリジナル 11.4kg【ドッグフード】【正規品】">（アウトレット）NSオリジン オリジナル 11.4kg</a>
 <div class=bd><span class="b ok">送料無料</span><span class=b>★4.81（401件）</span><span class=b>同じ商品ほか9件の中で最安</span></div>
 <small>サクラソーケンネル楽天市場店</small></div>
 <div class=rp><b>184<i>円/100g</i></b><small>20,944円・11,400g</small>
 <small class=me hidden></small><a class=go href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2F10000200_o%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10001494%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>楽天で見る</a></div></li><li class=row data-u="183.7193" data-s="62.0" data-p="183.7193" data-pt="1" data-r="5.00" data-n="14" data-f="1" data-c="11400">
 <span class="rk ">28</span>
 <a class=ri href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2Forijen-20-ol%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10005358%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/auc-sakurasow/cabinet/imgrc0117389898.jpg?_ex=128x128" alt="" loading=lazy></a>
-<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2Forijen-20-ol%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10005358%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【5日はポイントアップ】【アウトレット賞味期限印字不良】NSオリジン ラージブリードアダルト 11.4kg【ドッグフード】【正規品】">NSオリジン ラージブリードアダルト 11.4kg</a>
+<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2Forijen-20-ol%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10005358%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【5日はポイントアップ】【アウトレット賞味期限印字不良】NSオリジン ラージブリードアダルト 11.4kg【ドッグフード】【正規品】">（アウトレット）NSオリジン ラージブリードアダルト 11.4kg</a>
 <div class=bd><span class=b>大型犬用</span><span class="b ok">送料無料</span><span class=b>★5.00（14件）</span></div>
 <small>サクラソーケンネル楽天市場店</small></div>
 <div class=rp><b>184<i>円/100g</i></b><small>20,944円・11,400g</small>
 <small class=me hidden></small><a class=go href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2Forijen-20-ol%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10005358%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>楽天で見る</a></div></li><li class=row data-u="196.5333" data-s="63.4" data-p="196.5333" data-pt="1" data-r="4.73" data-n="112" data-f="0" data-c="6000">
 <span class="rk ">29</span>
 <a class=ri href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2F10001091%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10001091%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/auc-sakurasow/cabinet/0064992502607.jpg?_ex=128x128" alt="" loading=lazy></a>
-<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2F10001091%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10001091%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【5日はポイントアップ】【アウトレット賞味期限印字不良】アカナ　パピースモールブリードレシピ （小型犬子犬用）6kg【ドッグフード】【正規品】">アカナ パピースモールブリードレシピ （小型犬子犬用）6kg</a>
+<div class=rb><a class=rn href="https://hb.afl.rakuten.co.jp/hgc/g00r382o.pizp495b.g00r382o.pizp5d3e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fauc-sakurasow%2F10001091%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fauc-sakurasow%2Fi%2F10001091%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【5日はポイントアップ】【アウトレット賞味期限印字不良】アカナ　パピースモールブリードレシピ （小型犬子犬用）6kg【ドッグフード】【正規品】">（アウトレット）アカナ パピースモールブリードレシピ （小型犬子犬用）6kg</a>
 <div class=bd><span class=b>子犬用・小型犬・小粒</span><span class="b sb">送料別（送料を含まない単価）</span><span class=b>★4.73（112件）</span><span class=b>同じ商品ほか1件の中で最安</span></div>
 <small>サクラソーケンネル楽天市場店</small></div>
 <div class=rp><b>197<i>円/100g</i></b><small>11,792円・6,000g</small>
@@ -323,7 +319,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 <div class=fixbar id=fixbar hidden><span><small>送料込みで最安</small><b>70.7円</b>/100g</span><a class=go href="https://hb.afl.rakuten.co.jp/hgc/g00s0vmo.pizp4926.g00s0vmo.pizp5b91/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbeisia%2F4902397846864%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fbeisia%2Fi%2F10068167%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>この商品を楽天で見る</a></div>
 <script>
 (function(){
-  var list=document.getElementById('list'), rows=[].slice.call(list.children), key='u', fs=document.getElementById('fs'), so=document.getElementById('solo'), SOLO=0, LIM=10, more=document.getElementById('more');
+  var list=document.getElementById('list'), rows=[].slice.call(list.children), key='u', fs=document.getElementById('fs'), so=document.getElementById('solo'), SOLO=0, LIM=10, more=document.getElementById('more'), V='';
   if(rows.length<=LIM+2) LIM=1e9;  // 残りが2件以下なら畳まない
   function apply(){
     var s=rows.slice().sort(function(a,b){
@@ -333,14 +329,25 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       if(key==='r') return b.dataset.r-a.dataset.r||a.dataset.u-b.dataset.u;
       return b.dataset.n-a.dataset.n;
     }), shown=0;
-    var fil=fs.checked||(so&&so.checked);
-    s.forEach(function(r){ var ok=(!fs.checked||r.dataset.f==='1')&&(!so||!so.checked||+r.dataset.c<=SOLO); if(ok)shown++; r.hidden=!ok||shown>LIM; if(ok){ r.querySelector('.rk').textContent=shown; r.querySelector('.rk').className='rk'+(key==='u'&&!fil&&shown<=3?' m'+shown:'');} list.appendChild(r); });
+    var fil=fs.checked||(so&&so.checked)||V;
+    s.forEach(function(r){ var ok=(!V||r.dataset.v===V)&&(!fs.checked||r.dataset.f==='1')&&(!so||!so.checked||+r.dataset.c<=SOLO); if(ok)shown++; r.hidden=!ok||shown>LIM; if(ok){ r.querySelector('.rk').textContent=shown; r.querySelector('.rk').className='rk'+(key==='u'&&!fil&&shown<=3?' m'+shown:'');} list.appendChild(r); });
     document.getElementById('none').hidden=shown>0;
     more.hidden=shown<=LIM; more.textContent='残り'+(shown-LIM)+'商品を見る';
   }
   more.addEventListener('click',function(){LIM=1e9; apply(); if(window.gtag) gtag('event','list_more');});
   // 画面下の固定ボタン: 上の1位カードが見えている間は出さない（同じものが2つ並ばないように）
-  var bar=document.getElementById('fixbar'), top1=document.querySelector('.picks .pick');
+  var bar=document.getElementById('fixbar'), top1=document.getElementById('ans')||document.querySelector('.picks .pick');
+  // 種類・サイズのボタン: 一番上の答え・下の全商品・画面下の固定ボタンを、同じ種類にそろえる
+  var vb=[].slice.call(document.querySelectorAll('.vq button'));
+  function pickV(v){
+    V=v; vb.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v===v);});
+    [].forEach.call(document.querySelectorAll('.vp'),function(p){ p.hidden=p.dataset.v!==v;
+      if(!p.hidden&&bar){ bar.querySelector('small').textContent=p.dataset.bl; bar.querySelector('b').textContent=p.dataset.bu; bar.querySelector('a').href=p.dataset.bh; } });
+    apply();
+  }
+  vb.forEach(function(b){ b.addEventListener('click',function(){ pickV(b.dataset.v);
+    try{ localStorage.setItem('tanka_v_dog-food-dry',b.dataset.v); }catch(e){}
+    if(window.gtag) gtag('event','pick_variant',{item_label:b.dataset.v||'全部'}); }); });
   if(bar&&top1&&'IntersectionObserver' in window) new IntersectionObserver(function(es){bar.hidden=es[es.length-1].isIntersecting;}).observe(top1);
   [].forEach.call(document.querySelectorAll('.ctl button'),function(b){
     b.addEventListener('click',function(){ key=b.dataset.s; [].forEach.call(document.querySelectorAll('.ctl button'),function(x){x.setAttribute('aria-pressed',x===b)}); apply(); });
@@ -362,6 +369,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   }
   var saved=0; try{saved=+localStorage.getItem('tanka_spu')||0}catch(e){}
   if(saved){sel.value=saved; spu(saved,true);} else apply();
+  try{ var pv=localStorage.getItem('tanka_v_dog-food-dry'); if(pv&&vb.some(function(x){return x.dataset.v===pv;})) pickV(pv); }catch(e){}
   sel.addEventListener('change',function(){var v=+sel.value; try{localStorage.setItem('tanka_spu',v)}catch(e){} spu(v,false);
     if(window.gtag) gtag('event','set_spu',{value:v});});
 })();

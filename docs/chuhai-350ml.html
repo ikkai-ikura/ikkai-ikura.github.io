@@ -30,11 +30,14 @@ h1{font-size:1.35rem;margin:.2em 0;text-wrap:balance} h2{font-size:1.05rem;margi
 .faq{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .faq details{border-top:1px solid var(--line);padding:8px 0} .faq details:first-of-type{border-top:0} .faq summary{cursor:pointer;font-weight:600} .faq p{margin:6px 0 0;color:var(--mut);font-size:.9rem}
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
-.pick{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-areas:"tag tag" "img pn" "img pu" "img pm";column-gap:10px;row-gap:2px;align-items:start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;background:var(--bg)}
+.pick{display:grid;grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:"tag tag tag" "img pn pn" "img pu btn" "img pm pm";column-gap:10px;row-gap:2px;align-items:center;align-content:start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;background:var(--bg)}
 .pick:hover{border-color:var(--acc)} .pick img{grid-area:img;width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px}
-.pick .tag{grid-area:tag;justify-self:start} .pick .pn{grid-area:pn;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .pick .pu{grid-area:pu} .pick .pm{grid-area:pm} .pick .btn{display:none}
+.pick .tag{grid-area:tag;justify-self:start} .pick .pn{grid-area:pn;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .pick .pu{grid-area:pu} .pick .pm{grid-area:pm} .pick .btn{grid-area:btn;white-space:nowrap;padding:7px 12px} .pick .pm b{color:var(--fg)}
+.pick.best{border:2px solid var(--acc)} .pu i{font-style:normal;font-size:.75rem;color:var(--ok);font-weight:700;margin-left:4px;white-space:nowrap} .pu i.ex{color:var(--acc)}
+.vq{margin:0 0 10px} .vq p{margin:0;display:flex;gap:10px;align-items:center} .vq p b{font-size:1rem} .vq div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px} .vq span{font-size:.75rem;color:var(--mut);width:2.9em}
+.vq button{font:inherit;font-size:.85rem;min-height:36px;min-width:36px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer} .vq button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .tag{font-size:.72rem;font-weight:700;color:#fff;background:var(--acc);padding:2px 8px;border-radius:999px}
-.pn{font-size:.85rem;line-height:1.4} .pu b{font-size:1.5rem;color:var(--acc)} .pu{color:var(--mut);font-size:.85rem}
+.pn{font-size:.85rem;line-height:1.4} .pu b{font-size:1.5rem;color:var(--acc);white-space:nowrap} .pu{color:var(--mut);font-size:.85rem}
 .pm{font-size:.75rem;color:var(--mut)}
 .btn,.go{display:inline-block;background:var(--acc);color:#fff;font-weight:700;border-radius:8px;padding:6px 14px;text-decoration:none;font-size:.85rem}
 .ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
@@ -57,14 +60,14 @@ small{display:block;color:var(--mut);font-size:.72rem}
 @media(max-width:560px){.row{grid-template-columns:1.8em 52px minmax(0,1fr)} .ri img{width:52px;height:52px} .rp{grid-column:2/-1;grid-template-columns:auto 1fr auto;align-items:center;text-align:left} .rp small{justify-self:start}}
 .vt{margin-top:14px} .vt h3{font-size:1rem;margin:0 0 6px} .tw{overflow-x:auto} .vt table{border-collapse:collapse;width:100%;font-size:.88rem}
 .vt th,.vt td{border-bottom:1px solid var(--line);padding:6px;text-align:right;white-space:nowrap} .vt th:first-child,.vt td:first-child{text-align:left}
-.vt tr.vbest td{background:var(--acc-soft)}
+.vt tr.vbest td{background:var(--acc-soft)} .vt a{color:var(--acc)}
 .tips,.promo{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .tips ul{margin:0;padding-left:1.2em} .promo .pr{margin:0}
 .tips h3{font-size:.95rem;margin:1em 0 .2em} .tips h3:first-of-type{margin-top:0} .tips p{margin:0;font-size:.92rem}
 .pi{display:grid;gap:2px;padding:8px 0;border-top:1px dashed var(--line)} .pi span{color:var(--mut);font-size:.85rem} .pi a{color:var(--acc);font-weight:600}
 .rel{margin:14px 0 4px} .rel h2{font-size:1rem;margin:0 0 6px} .rel a{padding:7px 12px} .oth{margin-top:20px} .oth a{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:inherit;text-decoration:none;font-size:.85rem;background:var(--card)}
 .none{color:var(--mut)} [hidden]{display:none!important}
-.picks .pick:first-child .btn{display:block;grid-column:1/-1;text-align:center;font-size:1rem;padding:9px;margin-top:6px} .hero .trend{margin:12px 0 0}
+.hero .trend{margin:12px 0 0}
 .morebtn{display:block;width:100%;margin:10px 0 0;padding:12px;font:inherit;font-weight:700;border:1px solid var(--acc);border-radius:10px;background:var(--card);color:var(--acc);cursor:pointer}
 .fixbar{display:none}
 @media(max-width:700px){main{padding:8px 16px 84px} .bc{margin:0} h1{font-size:1.15rem} .hero{padding:12px;margin:8px 0 12px} .hero h2{display:none} .save{margin:0 0 6px;font-size:.82rem}
@@ -76,25 +79,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 </style></head><body><main>
 <p class="pr bc"><a href="./">TANKA</a> › PR：楽天アフィリエイトを利用しています</p>
 <h1>チューハイ・レモンサワー 350ml 1本あたり単価ランキング</h1>
-<section class=hero><h2>結論：チューハイ・レモンサワー 350mlはこれが安い</h2><p class=save>掲載21商品の相場（中央値 137円/本）より <b>12.5円（9%）安い</b></p><div class=picks><a class=pick href="https://hb.afl.rakuten.co.jp/hgc/g00rryxo.pizp4c05.g00rryxo.pizp58a7/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fliquor-boss%2F24616c2%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fliquor-boss%2Fi%2F10011693%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>
-<span class=tag>送料込みでいちばん安い・コスパ最強（まとめ買い・ファミリー向け）</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/liquor-boss/cabinet/261225_2/24616c2.jpg?_ex=128x128" alt="" loading=lazy>
-<span class=pn>サッポロ 超・濃いめのレモンサワー 350ml×2ケース/48本</span>
-<span class=pu><b>124円</b>/本</span>
-<span class=pm>5,963円・48本・★4.83（181件）・送料無料</span>
-<span class=btn>楽天で見る</span></a><a class=pick href="https://hb.afl.rakuten.co.jp/hgc/g00tjbco.pizp4757.g00tjbco.pizp5930/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fseicomart%2F761300000001%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fseicomart%2Fi%2F10000407%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>
-<span class=tag>一人暮らし向け・少なめの量で最安</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/seicomart/cabinet/details/09428017/imgrc0090615232.jpg?_ex=128x128" alt="" loading=lazy>
-<span class=pn>セイコーマート Secoma 北海道余市町産 完熟トマト酎ハイ 350ml 24本入 ト…</span>
-<span class=pu><b>204円</b>/本</span>
-<span class=pm>4,890円・24本・★4.79（214件）・送料無料</span>
-<span class=btn>楽天で見る</span></a><a class=pick href="https://hb.afl.rakuten.co.jp/hgc/g00q95fo.pizp4a6e.g00q95fo.pizp5879/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbigbossshibazaki%2F4901880201371-sbl-2%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fbigbossshibazaki%2Fi%2F10029183%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>
-<span class=tag>表示価格の最安（送料別）</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/bigbossshibazaki/cabinet/20270101pup_2/4901880201371-f2.jpg?_ex=128x128" alt="" loading=lazy>
-<span class=pn>サッポロ 超 濃いめのレモンサワー 7% 缶 350ml×2ケース/48本 『IAS』 …</span>
-<span class=pu><b>121円</b>/本</span>
-<span class=pm>7%・5,788円・48本・★4.69（77件）</span>
-<span class=btn>楽天で見る</span></a></div><div class=trend><span class='tb ok'>過去16日の中でも安い水準</span><svg class=spark viewBox='0 0 240 48' role=img aria-label='直近16日の最安単価の推移'><polygon points='4.0,44 4.0,4.0 19.5,36.0 34.9,36.0 50.4,4.0 65.9,4.0 81.3,4.0 96.8,4.0 112.3,4.0 127.7,19.3 143.2,44.0 158.7,27.3 174.1,27.3 189.6,27.3 205.1,27.3 220.5,27.3 236.0,27.3 236.0,44' fill='var(--acc-soft)'/><polyline points='4.0,4.0 19.5,36.0 34.9,36.0 50.4,4.0 65.9,4.0 81.3,4.0 96.8,4.0 112.3,4.0 127.7,19.3 143.2,44.0 158.7,27.3 174.1,27.3 189.6,27.3 205.1,27.3 220.5,27.3 236.0,27.3' fill='none' stroke='var(--acc)' stroke-width='2'/><circle cx='236.0' cy='27.3' r='3' fill='var(--acc)'/></svg><span class=tr>12/18〜今日　124〜125円/本</span></div></section>
+<section class=hero><h2>結論：チューハイ・レモンサワー 350mlはこれが安い</h2><div id=ans><div class=vp data-v="" data-bl="送料込みで最安" data-bu="124円" data-bh="https://hb.afl.rakuten.co.jp/hgc/g00rryxo.pizp4c05.g00rryxo.pizp58a7/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fliquor-boss%2F24616c2%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fliquor-boss%2Fi%2F10011693%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1"><p class=save>いちばん安い商品は、掲載21商品の相場（中央値 137円/本）より <b>12.5円（9%）安い</b></p><div class=picks><a class="pick best" href="https://hb.afl.rakuten.co.jp/hgc/g00rryxo.pizp4c05.g00rryxo.pizp58a7/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fliquor-boss%2F24616c2%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fliquor-boss%2Fi%2F10011693%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="1/1〜1/3までP3倍 【送料無料】サッポロ 超・濃いめのレモンサワー 350ml×2ケース/48本 syn" data-u="124.2292" data-c="48" data-y="5963" data-f="1">
+<span class=tag>送料込みでいちばん安い・コスパ最強</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/liquor-boss/cabinet/261225_2/24616c2.jpg?_ex=128x128" alt="" loading=lazy>
+<span class=pn>サッポロ 超・濃いめのレモンサワー 350ml×2ケース/48本</span><span class=pu><b>5,963円</b><i>送料無料</i></span><span class=btn>楽天で見る</span><span class=pm><b>124円/本</b>・48本・★4.83（181件）</span></a><a class="pick" href="https://hb.afl.rakuten.co.jp/hgc/g00q95fo.pizp4a6e.g00q95fo.pizp5879/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbigbossshibazaki%2F4901880201371-sbl-2%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fbigbossshibazaki%2Fi%2F10029183%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="＼新春セール★P5倍／ 【最強配送】【本州のみ 送料無料】サッポロ 超 濃いめのレモンサワー 7% 缶 350ml×2ケース/48本《048》『IAS』 チューハイ 酎ハイ チュウハイ" data-u="120.5833" data-c="48" data-y="5788" data-f="0">
+<span class=tag>表示価格の最安</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/bigbossshibazaki/cabinet/20270101pup_2/4901880201371-f2.jpg?_ex=128x128" alt="" loading=lazy>
+<span class=pn>サッポロ 超 濃いめのレモンサワー 7% 缶 350ml×2ケース/48本 『IAS』 …</span><span class=pu><b>5,788円</b><i class=ex>送料は店で確認</i></span><span class=btn>楽天で見る</span><span class=pm><b>121円/本</b>・7%・48本・★4.69（77件）</span></a></div></div></div><div class=trend><span class='tb ok'>過去16日の中でも安い水準</span><svg class=spark viewBox='0 0 240 48' role=img aria-label='直近16日の最安単価の推移'><polygon points='4.0,44 4.0,4.0 19.5,36.0 34.9,36.0 50.4,4.0 65.9,4.0 81.3,4.0 96.8,4.0 112.3,4.0 127.7,19.3 143.2,44.0 158.7,27.3 174.1,27.3 189.6,27.3 205.1,27.3 220.5,27.3 236.0,27.3 236.0,44' fill='var(--acc-soft)'/><polyline points='4.0,4.0 19.5,36.0 34.9,36.0 50.4,4.0 65.9,4.0 81.3,4.0 96.8,4.0 112.3,4.0 127.7,19.3 143.2,44.0 158.7,27.3 174.1,27.3 189.6,27.3 205.1,27.3 220.5,27.3 236.0,27.3' fill='none' stroke='var(--acc)' stroke-width='2'/><circle cx='236.0' cy='27.3' r='3' fill='var(--acc)'/></svg><span class=tr>12/18〜今日　124〜125円/本</span></div></section>
 <p class=tldr><b>結論：</b>1月2日時点、楽天でチューハイ・レモンサワー 350mlがいちばん安いのは「サッポロ 超・濃いめのレモンサワー 350ml×2ケース/48本」で、124円/本（5,963円・48本・送料無料）です。掲載21商品の相場（中央値）は137円/本です。今日の最安は過去16日の中でも安い水準です。この商品は★4.8（181件）と評価も高く、コスパ最強です。<br><b>一人暮らし向け：</b>24本以下で最安は「セイコーマート Secoma 北海道余市町産 完熟トマト酎ハイ 350m…」（4,890円・24本）で204円/本です。</p>
 
-<p class=lead>1本あたりの価格で比較・最終更新 2027-01-02 10:58（<a href="about.html#method">計算方法</a>）</p>
+<p class=lead>1本あたりの価格で比較・最終更新 2027-01-02 11:38（<a href="about.html#method">計算方法</a>）</p>
 <nav class="oth rel"><h2>あわせて比べたい</h2><a href="beer-350ml.html">ビール 350ml</a><a href="sparkling-water-500ml.html">炭酸水 500ml</a><a href="tea-500ml.html">お茶 ペットボトル（500ml前後）</a><a href="hitorigurashi-nichiyouhin.html">一人暮らしの日用品は月いくら？</a><a href="report-matomegai.html">調査：まとめ買いは本当に安い？</a><a href="report-blackfriday-2026.html">調査：楽天セールで日用品は安くなる？</a></nav>
 <section><h2>全商品ランキング（21商品）</h2><div class=ctl role=group aria-label="並べ替え">
 <button type=button data-s=u aria-pressed=true>安い順</button><button type=button data-s=s aria-pressed=false>総合おすすめ順</button><button type=button data-s=p aria-pressed=false>ポイント込みで安い順</button><button type=button data-s=r aria-pressed=false>評価が高い順</button>
@@ -260,7 +252,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 <div class=fixbar id=fixbar hidden><span><small>送料込みで最安</small><b>124円</b>/本</span><a class=go href="https://hb.afl.rakuten.co.jp/hgc/g00rryxo.pizp4c05.g00rryxo.pizp58a7/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fliquor-boss%2F24616c2%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fliquor-boss%2Fi%2F10011693%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>この商品を楽天で見る</a></div>
 <script>
 (function(){
-  var list=document.getElementById('list'), rows=[].slice.call(list.children), key='u', fs=document.getElementById('fs'), so=document.getElementById('solo'), SOLO=24, LIM=10, more=document.getElementById('more');
+  var list=document.getElementById('list'), rows=[].slice.call(list.children), key='u', fs=document.getElementById('fs'), so=document.getElementById('solo'), SOLO=24, LIM=10, more=document.getElementById('more'), V='';
   if(rows.length<=LIM+2) LIM=1e9;  // 残りが2件以下なら畳まない
   function apply(){
     var s=rows.slice().sort(function(a,b){
@@ -270,14 +262,25 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       if(key==='r') return b.dataset.r-a.dataset.r||a.dataset.u-b.dataset.u;
       return b.dataset.n-a.dataset.n;
     }), shown=0;
-    var fil=fs.checked||(so&&so.checked);
-    s.forEach(function(r){ var ok=(!fs.checked||r.dataset.f==='1')&&(!so||!so.checked||+r.dataset.c<=SOLO); if(ok)shown++; r.hidden=!ok||shown>LIM; if(ok){ r.querySelector('.rk').textContent=shown; r.querySelector('.rk').className='rk'+(key==='u'&&!fil&&shown<=3?' m'+shown:'');} list.appendChild(r); });
+    var fil=fs.checked||(so&&so.checked)||V;
+    s.forEach(function(r){ var ok=(!V||r.dataset.v===V)&&(!fs.checked||r.dataset.f==='1')&&(!so||!so.checked||+r.dataset.c<=SOLO); if(ok)shown++; r.hidden=!ok||shown>LIM; if(ok){ r.querySelector('.rk').textContent=shown; r.querySelector('.rk').className='rk'+(key==='u'&&!fil&&shown<=3?' m'+shown:'');} list.appendChild(r); });
     document.getElementById('none').hidden=shown>0;
     more.hidden=shown<=LIM; more.textContent='残り'+(shown-LIM)+'商品を見る';
   }
   more.addEventListener('click',function(){LIM=1e9; apply(); if(window.gtag) gtag('event','list_more');});
   // 画面下の固定ボタン: 上の1位カードが見えている間は出さない（同じものが2つ並ばないように）
-  var bar=document.getElementById('fixbar'), top1=document.querySelector('.picks .pick');
+  var bar=document.getElementById('fixbar'), top1=document.getElementById('ans')||document.querySelector('.picks .pick');
+  // 種類・サイズのボタン: 一番上の答え・下の全商品・画面下の固定ボタンを、同じ種類にそろえる
+  var vb=[].slice.call(document.querySelectorAll('.vq button'));
+  function pickV(v){
+    V=v; vb.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v===v);});
+    [].forEach.call(document.querySelectorAll('.vp'),function(p){ p.hidden=p.dataset.v!==v;
+      if(!p.hidden&&bar){ bar.querySelector('small').textContent=p.dataset.bl; bar.querySelector('b').textContent=p.dataset.bu; bar.querySelector('a').href=p.dataset.bh; } });
+    apply();
+  }
+  vb.forEach(function(b){ b.addEventListener('click',function(){ pickV(b.dataset.v);
+    try{ localStorage.setItem('tanka_v_chuhai-350ml',b.dataset.v); }catch(e){}
+    if(window.gtag) gtag('event','pick_variant',{item_label:b.dataset.v||'全部'}); }); });
   if(bar&&top1&&'IntersectionObserver' in window) new IntersectionObserver(function(es){bar.hidden=es[es.length-1].isIntersecting;}).observe(top1);
   [].forEach.call(document.querySelectorAll('.ctl button'),function(b){
     b.addEventListener('click',function(){ key=b.dataset.s; [].forEach.call(document.querySelectorAll('.ctl button'),function(x){x.setAttribute('aria-pressed',x===b)}); apply(); });
@@ -299,6 +302,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   }
   var saved=0; try{saved=+localStorage.getItem('tanka_spu')||0}catch(e){}
   if(saved){sel.value=saved; spu(saved,true);} else apply();
+  try{ var pv=localStorage.getItem('tanka_v_chuhai-350ml'); if(pv&&vb.some(function(x){return x.dataset.v===pv;})) pickV(pv); }catch(e){}
   sel.addEventListener('change',function(){var v=+sel.value; try{localStorage.setItem('tanka_spu',v)}catch(e){} spu(v,false);
     if(window.gtag) gtag('event','set_spu',{value:v});});
 })();

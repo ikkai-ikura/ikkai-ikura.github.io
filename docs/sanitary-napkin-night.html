@@ -30,11 +30,14 @@ h1{font-size:1.35rem;margin:.2em 0;text-wrap:balance} h2{font-size:1.05rem;margi
 .faq{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .faq details{border-top:1px solid var(--line);padding:8px 0} .faq details:first-of-type{border-top:0} .faq summary{cursor:pointer;font-weight:600} .faq p{margin:6px 0 0;color:var(--mut);font-size:.9rem}
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
-.pick{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-areas:"tag tag" "img pn" "img pu" "img pm";column-gap:10px;row-gap:2px;align-items:start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;background:var(--bg)}
+.pick{display:grid;grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:"tag tag tag" "img pn pn" "img pu btn" "img pm pm";column-gap:10px;row-gap:2px;align-items:center;align-content:start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;background:var(--bg)}
 .pick:hover{border-color:var(--acc)} .pick img{grid-area:img;width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px}
-.pick .tag{grid-area:tag;justify-self:start} .pick .pn{grid-area:pn;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .pick .pu{grid-area:pu} .pick .pm{grid-area:pm} .pick .btn{display:none}
+.pick .tag{grid-area:tag;justify-self:start} .pick .pn{grid-area:pn;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .pick .pu{grid-area:pu} .pick .pm{grid-area:pm} .pick .btn{grid-area:btn;white-space:nowrap;padding:7px 12px} .pick .pm b{color:var(--fg)}
+.pick.best{border:2px solid var(--acc)} .pu i{font-style:normal;font-size:.75rem;color:var(--ok);font-weight:700;margin-left:4px;white-space:nowrap} .pu i.ex{color:var(--acc)}
+.vq{margin:0 0 10px} .vq p{margin:0;display:flex;gap:10px;align-items:center} .vq p b{font-size:1rem} .vq div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px} .vq span{font-size:.75rem;color:var(--mut);width:2.9em}
+.vq button{font:inherit;font-size:.85rem;min-height:36px;min-width:36px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer} .vq button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .tag{font-size:.72rem;font-weight:700;color:#fff;background:var(--acc);padding:2px 8px;border-radius:999px}
-.pn{font-size:.85rem;line-height:1.4} .pu b{font-size:1.5rem;color:var(--acc)} .pu{color:var(--mut);font-size:.85rem}
+.pn{font-size:.85rem;line-height:1.4} .pu b{font-size:1.5rem;color:var(--acc);white-space:nowrap} .pu{color:var(--mut);font-size:.85rem}
 .pm{font-size:.75rem;color:var(--mut)}
 .btn,.go{display:inline-block;background:var(--acc);color:#fff;font-weight:700;border-radius:8px;padding:6px 14px;text-decoration:none;font-size:.85rem}
 .ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
@@ -57,14 +60,14 @@ small{display:block;color:var(--mut);font-size:.72rem}
 @media(max-width:560px){.row{grid-template-columns:1.8em 52px minmax(0,1fr)} .ri img{width:52px;height:52px} .rp{grid-column:2/-1;grid-template-columns:auto 1fr auto;align-items:center;text-align:left} .rp small{justify-self:start}}
 .vt{margin-top:14px} .vt h3{font-size:1rem;margin:0 0 6px} .tw{overflow-x:auto} .vt table{border-collapse:collapse;width:100%;font-size:.88rem}
 .vt th,.vt td{border-bottom:1px solid var(--line);padding:6px;text-align:right;white-space:nowrap} .vt th:first-child,.vt td:first-child{text-align:left}
-.vt tr.vbest td{background:var(--acc-soft)}
+.vt tr.vbest td{background:var(--acc-soft)} .vt a{color:var(--acc)}
 .tips,.promo{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .tips ul{margin:0;padding-left:1.2em} .promo .pr{margin:0}
 .tips h3{font-size:.95rem;margin:1em 0 .2em} .tips h3:first-of-type{margin-top:0} .tips p{margin:0;font-size:.92rem}
 .pi{display:grid;gap:2px;padding:8px 0;border-top:1px dashed var(--line)} .pi span{color:var(--mut);font-size:.85rem} .pi a{color:var(--acc);font-weight:600}
 .rel{margin:14px 0 4px} .rel h2{font-size:1rem;margin:0 0 6px} .rel a{padding:7px 12px} .oth{margin-top:20px} .oth a{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:inherit;text-decoration:none;font-size:.85rem;background:var(--card)}
 .none{color:var(--mut)} [hidden]{display:none!important}
-.picks .pick:first-child .btn{display:block;grid-column:1/-1;text-align:center;font-size:1rem;padding:9px;margin-top:6px} .hero .trend{margin:12px 0 0}
+.hero .trend{margin:12px 0 0}
 .morebtn{display:block;width:100%;margin:10px 0 0;padding:12px;font:inherit;font-weight:700;border:1px solid var(--acc);border-radius:10px;background:var(--card);color:var(--acc);cursor:pointer}
 .fixbar{display:none}
 @media(max-width:700px){main{padding:8px 16px 84px} .bc{margin:0} h1{font-size:1.15rem} .hero{padding:12px;margin:8px 0 12px} .hero h2{display:none} .save{margin:0 0 6px;font-size:.82rem}
@@ -76,20 +79,16 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 </style></head><body><main>
 <p class="pr bc"><a href="./">TANKA</a> › PR：楽天アフィリエイトを利用しています</p>
 <h1>生理用ナプキン 夜用 1枚あたり単価ランキング</h1>
-<section class=hero><h2>結論：生理用ナプキン 夜用はこれが安い</h2><p class=save>掲載11商品の相場（中央値 34.1円/枚）より <b>19.4円（57%）安い</b></p><div class=picks><a class=pick href="https://hb.afl.rakuten.co.jp/hgc/g00r83io.pizp4603.g00r83io.pizp533d/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fv-drug%2F0270030_4902011103076_1%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fv-drug%2Fi%2F10117892%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>
-<span class=tag>いちばん安い（送料別）</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/v-drug/cabinet/0111/4902011103076.jpg?_ex=128x128" alt="" loading=lazy>
-<span class=pn>エリス 新・素肌感（多い日の夜用）羽なし 29cm10枚×2P</span>
-<span class=pu><b>14.7円</b>/枚</span>
-<span class=pm>294円・20枚・★3.67（3件）</span>
-<span class=btn>楽天で見る</span></a><a class=pick href="https://hb.afl.rakuten.co.jp/hgc/g00r136o.pizp4eca.g00r136o.pizp56b2/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Frakuten24%2F561518%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Frakuten24%2Fi%2F11187578%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>
-<span class=tag>総合おすすめ（安さ×評価）（送料別）</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/rakuten24/cabinet/518/561518.jpg?_ex=128x128" alt="" loading=lazy>
-<span class=pn>ソフィ SPORTS 300 多い夜用 羽つき 30cm(26枚入*5袋セット)</span>
-<span class=pu><b>27.8円</b>/枚</span>
-<span class=pm>3,619円・130枚・★5.00（17件）</span>
-<span class=btn>楽天で見る</span></a></div><div class=trend><span class='tb hot'>過去30日で最安値</span><svg class=spark viewBox='0 0 240 48' role=img aria-label='直近30日の最安単価の推移'><polygon points='4.0,44 4.0,44.0 12.0,44.0 20.0,44.0 28.0,4.0 36.0,44.0 44.0,44.0 52.0,44.0 60.0,44.0 68.0,44.0 76.0,44.0 84.0,44.0 92.0,44.0 100.0,44.0 108.0,4.0 116.0,44.0 124.0,4.0 132.0,44.0 140.0,44.0 148.0,44.0 156.0,44.0 164.0,44.0 172.0,44.0 180.0,44.0 188.0,44.0 196.0,4.0 204.0,4.0 212.0,44.0 220.0,44.0 228.0,44.0 236.0,44.0 236.0,44' fill='var(--acc-soft)'/><polyline points='4.0,44.0 12.0,44.0 20.0,44.0 28.0,4.0 36.0,44.0 44.0,44.0 52.0,44.0 60.0,44.0 68.0,44.0 76.0,44.0 84.0,44.0 92.0,44.0 100.0,44.0 108.0,4.0 116.0,44.0 124.0,4.0 132.0,44.0 140.0,44.0 148.0,44.0 156.0,44.0 164.0,44.0 172.0,44.0 180.0,44.0 188.0,44.0 196.0,4.0 204.0,4.0 212.0,44.0 220.0,44.0 228.0,44.0 236.0,44.0' fill='none' stroke='var(--acc)' stroke-width='2'/><circle cx='236.0' cy='44.0' r='3' fill='var(--acc)'/></svg><span class=tr>12/04〜今日　14.7〜15.9円/枚</span></div></section>
+<section class=hero><h2>結論：生理用ナプキン 夜用はこれが安い</h2><div id=ans><div class=vp data-v="" data-bl="最安（送料別）" data-bu="14.7円" data-bh="https://hb.afl.rakuten.co.jp/hgc/g00r83io.pizp4603.g00r83io.pizp533d/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fv-drug%2F0270030_4902011103076_1%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fv-drug%2Fi%2F10117892%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1"><p class=save>いちばん安い商品は、掲載11商品の相場（中央値 34.1円/枚）より <b>19.4円（57%）安い</b></p><div class=picks><a class="pick best" href="https://hb.afl.rakuten.co.jp/hgc/g00r83io.pizp4603.g00r83io.pizp533d/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fv-drug%2F0270030_4902011103076_1%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fv-drug%2Fi%2F10117892%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="エリス　新・素肌感（多い日の夜用）羽なし 29cm10枚×2P［生理用品　ナプキン］" data-u="14.7000" data-c="20" data-y="294" data-f="0">
+<span class=tag>いちばん安い</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/v-drug/cabinet/0111/4902011103076.jpg?_ex=128x128" alt="" loading=lazy>
+<span class=pn>エリス 新・素肌感（多い日の夜用）羽なし 29cm10枚×2P</span><span class=pu><b>294円</b><i class=ex>＋送料</i></span><span class=btn>楽天で見る</span><span class=pm><b>14.7円/枚</b>・20枚・★3.67（3件）</span></a><a class="pick" href="https://hb.afl.rakuten.co.jp/hgc/g00pl1po.pizp4269.g00pl1po.pizp50ae/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fkenkocom%2F547090%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fkenkocom%2Fi%2F12110990%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="サンリオ エリス 朝まで超安心360 (特に多い日の夜用)羽つき ハローキティ(18枚入*5袋セット)【elis(エリス)】" data-u="34.4667" data-c="90" data-y="3102" data-f="1">
+<span class=tag>送料込みでいちばん安い</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/kenkocom/cabinet/090/547090.jpg?_ex=128x128" alt="" loading=lazy>
+<span class=pn>サンリオ エリス 朝まで超安心360 (特に多い日の夜用)羽つき ハローキティ(18枚入…</span><span class=pu><b>3,102円</b><i>送料無料</i></span><span class=btn>楽天で見る</span><span class=pm><b>34.5円/枚</b>・90枚・★4.50（6件）</span></a><a class="pick" href="https://hb.afl.rakuten.co.jp/hgc/g00r136o.pizp4eca.g00r136o.pizp56b2/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Frakuten24%2F561518%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Frakuten24%2Fi%2F11187578%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="ソフィ SPORTS 300 多い夜用 羽つき 30cm(26枚入*5袋セット)【ソフィスポーツ】" data-u="27.8385" data-c="130" data-y="3619" data-f="0">
+<span class=tag>総合おすすめ（安さ×評価）</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/rakuten24/cabinet/518/561518.jpg?_ex=128x128" alt="" loading=lazy>
+<span class=pn>ソフィ SPORTS 300 多い夜用 羽つき 30cm(26枚入*5袋セット)</span><span class=pu><b>3,619円</b><i class=ex>＋送料</i></span><span class=btn>楽天で見る</span><span class=pm><b>27.8円/枚</b>・130枚・★5.00（17件）</span></a></div></div></div><div class=trend><span class='tb hot'>過去30日で最安値</span><svg class=spark viewBox='0 0 240 48' role=img aria-label='直近30日の最安単価の推移'><polygon points='4.0,44 4.0,44.0 12.0,44.0 20.0,44.0 28.0,4.0 36.0,44.0 44.0,44.0 52.0,44.0 60.0,44.0 68.0,44.0 76.0,44.0 84.0,44.0 92.0,44.0 100.0,44.0 108.0,4.0 116.0,44.0 124.0,4.0 132.0,44.0 140.0,44.0 148.0,44.0 156.0,44.0 164.0,44.0 172.0,44.0 180.0,44.0 188.0,44.0 196.0,4.0 204.0,4.0 212.0,44.0 220.0,44.0 228.0,44.0 236.0,44.0 236.0,44' fill='var(--acc-soft)'/><polyline points='4.0,44.0 12.0,44.0 20.0,44.0 28.0,4.0 36.0,44.0 44.0,44.0 52.0,44.0 60.0,44.0 68.0,44.0 76.0,44.0 84.0,44.0 92.0,44.0 100.0,44.0 108.0,4.0 116.0,44.0 124.0,4.0 132.0,44.0 140.0,44.0 148.0,44.0 156.0,44.0 164.0,44.0 172.0,44.0 180.0,44.0 188.0,44.0 196.0,4.0 204.0,4.0 212.0,44.0 220.0,44.0 228.0,44.0 236.0,44.0' fill='none' stroke='var(--acc)' stroke-width='2'/><circle cx='236.0' cy='44.0' r='3' fill='var(--acc)'/></svg><span class=tr>12/04〜今日　14.7〜15.9円/枚</span></div></section>
 <p class=tldr><b>結論：</b>1月2日時点、楽天で生理用ナプキン 夜用がいちばん安いのは「エリス 新・素肌感（多い日の夜用）羽なし 29cm10枚×2P」で、14.7円/枚（294円・20枚）です。掲載11商品の相場（中央値）は34.1円/枚です。今日の最安は過去30日でいちばん安い水準で、買い時です。</p>
 <p class=hubl>ほかの種類・サイズとまとめて比べる → <a href="napkin.html">生理用ナプキンの最安値 昼用・夜用比較（1枚あたり）</a></p>
-<p class=lead>1枚あたりの価格で比較・最終更新 2027-01-02 10:58（<a href="about.html#method">計算方法</a>）</p>
+<p class=lead>1枚あたりの価格で比較・最終更新 2027-01-02 11:38（<a href="about.html#method">計算方法</a>）</p>
 <nav class="oth rel"><h2>あわせて比べたい</h2><a href="sanitary-napkin.html">生理用ナプキン 昼用</a><a href="tissue.html">ティッシュペーパー</a><a href="body-soap-refill.html">ボディソープ 詰め替え</a><a href="report-matomegai.html">調査：まとめ買いは本当に安い？</a><a href="report-blackfriday-2026.html">調査：楽天セールで日用品は安くなる？</a></nav>
 <section><h2>全商品ランキング（11商品）</h2><div class=ctl role=group aria-label="並べ替え">
 <button type=button data-s=u aria-pressed=true>安い順</button><button type=button data-s=s aria-pressed=false>総合おすすめ順</button><button type=button data-s=p aria-pressed=false>ポイント込みで安い順</button><button type=button data-s=r aria-pressed=false>評価が高い順</button>
@@ -185,7 +184,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 <div class=fixbar id=fixbar hidden><span><small>今日の最安（送料別）</small><b>14.7円</b>/枚</span><a class=go href="https://hb.afl.rakuten.co.jp/hgc/g00r83io.pizp4603.g00r83io.pizp533d/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fv-drug%2F0270030_4902011103076_1%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fv-drug%2Fi%2F10117892%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>この商品を楽天で見る</a></div>
 <script>
 (function(){
-  var list=document.getElementById('list'), rows=[].slice.call(list.children), key='u', fs=document.getElementById('fs'), so=document.getElementById('solo'), SOLO=0, LIM=10, more=document.getElementById('more');
+  var list=document.getElementById('list'), rows=[].slice.call(list.children), key='u', fs=document.getElementById('fs'), so=document.getElementById('solo'), SOLO=0, LIM=10, more=document.getElementById('more'), V='';
   if(rows.length<=LIM+2) LIM=1e9;  // 残りが2件以下なら畳まない
   function apply(){
     var s=rows.slice().sort(function(a,b){
@@ -195,14 +194,25 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       if(key==='r') return b.dataset.r-a.dataset.r||a.dataset.u-b.dataset.u;
       return b.dataset.n-a.dataset.n;
     }), shown=0;
-    var fil=fs.checked||(so&&so.checked);
-    s.forEach(function(r){ var ok=(!fs.checked||r.dataset.f==='1')&&(!so||!so.checked||+r.dataset.c<=SOLO); if(ok)shown++; r.hidden=!ok||shown>LIM; if(ok){ r.querySelector('.rk').textContent=shown; r.querySelector('.rk').className='rk'+(key==='u'&&!fil&&shown<=3?' m'+shown:'');} list.appendChild(r); });
+    var fil=fs.checked||(so&&so.checked)||V;
+    s.forEach(function(r){ var ok=(!V||r.dataset.v===V)&&(!fs.checked||r.dataset.f==='1')&&(!so||!so.checked||+r.dataset.c<=SOLO); if(ok)shown++; r.hidden=!ok||shown>LIM; if(ok){ r.querySelector('.rk').textContent=shown; r.querySelector('.rk').className='rk'+(key==='u'&&!fil&&shown<=3?' m'+shown:'');} list.appendChild(r); });
     document.getElementById('none').hidden=shown>0;
     more.hidden=shown<=LIM; more.textContent='残り'+(shown-LIM)+'商品を見る';
   }
   more.addEventListener('click',function(){LIM=1e9; apply(); if(window.gtag) gtag('event','list_more');});
   // 画面下の固定ボタン: 上の1位カードが見えている間は出さない（同じものが2つ並ばないように）
-  var bar=document.getElementById('fixbar'), top1=document.querySelector('.picks .pick');
+  var bar=document.getElementById('fixbar'), top1=document.getElementById('ans')||document.querySelector('.picks .pick');
+  // 種類・サイズのボタン: 一番上の答え・下の全商品・画面下の固定ボタンを、同じ種類にそろえる
+  var vb=[].slice.call(document.querySelectorAll('.vq button'));
+  function pickV(v){
+    V=v; vb.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v===v);});
+    [].forEach.call(document.querySelectorAll('.vp'),function(p){ p.hidden=p.dataset.v!==v;
+      if(!p.hidden&&bar){ bar.querySelector('small').textContent=p.dataset.bl; bar.querySelector('b').textContent=p.dataset.bu; bar.querySelector('a').href=p.dataset.bh; } });
+    apply();
+  }
+  vb.forEach(function(b){ b.addEventListener('click',function(){ pickV(b.dataset.v);
+    try{ localStorage.setItem('tanka_v_sanitary-napkin-night',b.dataset.v); }catch(e){}
+    if(window.gtag) gtag('event','pick_variant',{item_label:b.dataset.v||'全部'}); }); });
   if(bar&&top1&&'IntersectionObserver' in window) new IntersectionObserver(function(es){bar.hidden=es[es.length-1].isIntersecting;}).observe(top1);
   [].forEach.call(document.querySelectorAll('.ctl button'),function(b){
     b.addEventListener('click',function(){ key=b.dataset.s; [].forEach.call(document.querySelectorAll('.ctl button'),function(x){x.setAttribute('aria-pressed',x===b)}); apply(); });
@@ -224,6 +234,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   }
   var saved=0; try{saved=+localStorage.getItem('tanka_spu')||0}catch(e){}
   if(saved){sel.value=saved; spu(saved,true);} else apply();
+  try{ var pv=localStorage.getItem('tanka_v_sanitary-napkin-night'); if(pv&&vb.some(function(x){return x.dataset.v===pv;})) pickV(pv); }catch(e){}
   sel.addEventListener('change',function(){var v=+sel.value; try{localStorage.setItem('tanka_spu',v)}catch(e){} spu(v,false);
     if(window.gtag) gtag('event','set_spu',{value:v});});
 })();

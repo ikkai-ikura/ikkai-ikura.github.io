@@ -30,11 +30,14 @@ h1{font-size:1.35rem;margin:.2em 0;text-wrap:balance} h2{font-size:1.05rem;margi
 .faq{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .faq details{border-top:1px solid var(--line);padding:8px 0} .faq details:first-of-type{border-top:0} .faq summary{cursor:pointer;font-weight:600} .faq p{margin:6px 0 0;color:var(--mut);font-size:.9rem}
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
-.pick{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-areas:"tag tag" "img pn" "img pu" "img pm";column-gap:10px;row-gap:2px;align-items:start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;background:var(--bg)}
+.pick{display:grid;grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:"tag tag tag" "img pn pn" "img pu btn" "img pm pm";column-gap:10px;row-gap:2px;align-items:center;align-content:start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;background:var(--bg)}
 .pick:hover{border-color:var(--acc)} .pick img{grid-area:img;width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px}
-.pick .tag{grid-area:tag;justify-self:start} .pick .pn{grid-area:pn;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .pick .pu{grid-area:pu} .pick .pm{grid-area:pm} .pick .btn{display:none}
+.pick .tag{grid-area:tag;justify-self:start} .pick .pn{grid-area:pn;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .pick .pu{grid-area:pu} .pick .pm{grid-area:pm} .pick .btn{grid-area:btn;white-space:nowrap;padding:7px 12px} .pick .pm b{color:var(--fg)}
+.pick.best{border:2px solid var(--acc)} .pu i{font-style:normal;font-size:.75rem;color:var(--ok);font-weight:700;margin-left:4px;white-space:nowrap} .pu i.ex{color:var(--acc)}
+.vq{margin:0 0 10px} .vq p{margin:0;display:flex;gap:10px;align-items:center} .vq p b{font-size:1rem} .vq div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px} .vq span{font-size:.75rem;color:var(--mut);width:2.9em}
+.vq button{font:inherit;font-size:.85rem;min-height:36px;min-width:36px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer} .vq button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .tag{font-size:.72rem;font-weight:700;color:#fff;background:var(--acc);padding:2px 8px;border-radius:999px}
-.pn{font-size:.85rem;line-height:1.4} .pu b{font-size:1.5rem;color:var(--acc)} .pu{color:var(--mut);font-size:.85rem}
+.pn{font-size:.85rem;line-height:1.4} .pu b{font-size:1.5rem;color:var(--acc);white-space:nowrap} .pu{color:var(--mut);font-size:.85rem}
 .pm{font-size:.75rem;color:var(--mut)}
 .btn,.go{display:inline-block;background:var(--acc);color:#fff;font-weight:700;border-radius:8px;padding:6px 14px;text-decoration:none;font-size:.85rem}
 .ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
@@ -57,14 +60,14 @@ small{display:block;color:var(--mut);font-size:.72rem}
 @media(max-width:560px){.row{grid-template-columns:1.8em 52px minmax(0,1fr)} .ri img{width:52px;height:52px} .rp{grid-column:2/-1;grid-template-columns:auto 1fr auto;align-items:center;text-align:left} .rp small{justify-self:start}}
 .vt{margin-top:14px} .vt h3{font-size:1rem;margin:0 0 6px} .tw{overflow-x:auto} .vt table{border-collapse:collapse;width:100%;font-size:.88rem}
 .vt th,.vt td{border-bottom:1px solid var(--line);padding:6px;text-align:right;white-space:nowrap} .vt th:first-child,.vt td:first-child{text-align:left}
-.vt tr.vbest td{background:var(--acc-soft)}
+.vt tr.vbest td{background:var(--acc-soft)} .vt a{color:var(--acc)}
 .tips,.promo{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .tips ul{margin:0;padding-left:1.2em} .promo .pr{margin:0}
 .tips h3{font-size:.95rem;margin:1em 0 .2em} .tips h3:first-of-type{margin-top:0} .tips p{margin:0;font-size:.92rem}
 .pi{display:grid;gap:2px;padding:8px 0;border-top:1px dashed var(--line)} .pi span{color:var(--mut);font-size:.85rem} .pi a{color:var(--acc);font-weight:600}
 .rel{margin:14px 0 4px} .rel h2{font-size:1rem;margin:0 0 6px} .rel a{padding:7px 12px} .oth{margin-top:20px} .oth a{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:inherit;text-decoration:none;font-size:.85rem;background:var(--card)}
 .none{color:var(--mut)} [hidden]{display:none!important}
-.picks .pick:first-child .btn{display:block;grid-column:1/-1;text-align:center;font-size:1rem;padding:9px;margin-top:6px} .hero .trend{margin:12px 0 0}
+.hero .trend{margin:12px 0 0}
 .morebtn{display:block;width:100%;margin:10px 0 0;padding:12px;font:inherit;font-weight:700;border:1px solid var(--acc);border-radius:10px;background:var(--card);color:var(--acc);cursor:pointer}
 .fixbar{display:none}
 @media(max-width:700px){main{padding:8px 16px 84px} .bc{margin:0} h1{font-size:1.15rem} .hero{padding:12px;margin:8px 0 12px} .hero h2{display:none} .save{margin:0 0 6px;font-size:.82rem}
@@ -76,20 +79,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 </style></head><body><main>
 <p class="pr bc"><a href="./">TANKA</a> › PR：楽天アフィリエイトを利用しています</p>
 <h1>MONSTER 全巻セット 1冊あたり単価ランキング</h1>
-<section class=hero><h2>結論：MONSTER 全巻セットはこれが安い</h2><p class=save>掲載8商品の相場（中央値 388円/冊）より <b>270円（70%）安い</b></p><div class=picks><a class=pick href="https://hb.afl.rakuten.co.jp/hgc/g00u13ko.pizp4d2a.g00u13ko.pizp56ca/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fharu-uraraka%2Fs-3449-yado-2026112602856%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fharu-uraraka%2Fi%2F10605770%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>
+<section class=hero><h2>結論：MONSTER 全巻セットはこれが安い</h2><div id=ans><div class=vp data-v="" data-bl="送料込みで最安" data-bu="118円" data-bh="https://hb.afl.rakuten.co.jp/hgc/g00u13ko.pizp4d2a.g00u13ko.pizp56ca/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fharu-uraraka%2Fs-3449-yado-2026112602856%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fharu-uraraka%2Fi%2F10605770%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1"><p class=save>いちばん安い商品は、掲載8商品の相場（中央値 388円/冊）より <b>270円（70%）安い</b></p><div class=picks><a class="pick best" href="https://hb.afl.rakuten.co.jp/hgc/g00u13ko.pizp4d2a.g00u13ko.pizp56ca/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fharu-uraraka%2Fs-3449-yado-2026112602856%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fharu-uraraka%2Fi%2F10605770%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="【中古】MONSTER 1〜18巻 漫画 全巻セット 完結 ビッグコミックス〔オリジナル〕 浦沢直樹 小学館（青年コミック）" data-u="118.0556" data-c="18" data-y="2125" data-f="1">
 <span class=tag>中古でいちばん安い</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/haru-uraraka/cabinet/comic/comic-set/comic-set-set1/1041.jpg?_ex=128x128" alt="" loading=lazy>
-<span class=pn>MONSTER 1〜18巻 漫画 全巻セット 完結 ビッグコミックス〔オリジナル〕 浦沢…</span>
-<span class=pu><b>118円</b>/冊</span>
-<span class=pm>1〜18巻・中古・2,125円・18冊・レビューなし・送料無料</span>
-<span class=btn>楽天で見る</span></a><a class=pick href="https://hb.afl.rakuten.co.jp/hgc/g00rirpo.pizp4dda.g00rirpo.pizp5829/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fking-ya%2F301879-100%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fking-ya%2Fi%2F10419801%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>
+<span class=pn>MONSTER 1〜18巻 漫画 全巻セット 完結 ビッグコミックス〔オリジナル〕 浦沢…</span><span class=pu><b>118円</b>/冊</span><span class=btn>楽天で見る</span><span class=pm>1〜18巻・中古・2,125円・18冊・レビューなし・送料無料</span></a><a class="pick" href="https://hb.afl.rakuten.co.jp/hgc/g00rirpo.pizp4dda.g00rirpo.pizp5829/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fking-ya%2F301879-100%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fking-ya%2Fi%2F10419801%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank title="全巻セット中古 Comic▼MONSTER モンスター 全 18 巻 完結 セット レンタル落ち" data-u="80.0000" data-c="18" data-y="1440" data-f="0">
 <span class=tag>表示価格がいちばん安い中古（送料別）</span><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/king-ya/cabinet/t202/vt301879.jpg?_ex=128x128" alt="" loading=lazy>
-<span class=pn>全巻セット中古 Comic▼MONSTER モンスター 全 18 巻 完結 セット レン…</span>
-<span class=pu><b>80.0円</b>/冊</span>
-<span class=pm>全18巻・中古・1,440円・18冊・レビューなし</span>
-<span class=btn>楽天で見る</span></a></div><div class=trend><span class='tb hot'>過去30日で最安値</span><svg class=spark viewBox='0 0 240 48' role=img aria-label='直近30日の最安単価の推移'><polygon points='4.0,44 4.0,4.0 12.0,25.9 20.0,25.9 28.0,25.9 36.0,25.9 44.0,25.9 52.0,25.9 60.0,25.9 68.0,25.9 76.0,25.9 84.0,25.9 92.0,25.9 100.0,25.9 108.0,25.9 116.0,25.9 124.0,25.9 132.0,25.9 140.0,25.9 148.0,25.9 156.0,25.9 164.0,25.9 172.0,25.9 180.0,25.9 188.0,25.9 196.0,44.0 204.0,44.0 212.0,44.0 220.0,44.0 228.0,44.0 236.0,44.0 236.0,44' fill='var(--acc-soft)'/><polyline points='4.0,4.0 12.0,25.9 20.0,25.9 28.0,25.9 36.0,25.9 44.0,25.9 52.0,25.9 60.0,25.9 68.0,25.9 76.0,25.9 84.0,25.9 92.0,25.9 100.0,25.9 108.0,25.9 116.0,25.9 124.0,25.9 132.0,25.9 140.0,25.9 148.0,25.9 156.0,25.9 164.0,25.9 172.0,25.9 180.0,25.9 188.0,25.9 196.0,44.0 204.0,44.0 212.0,44.0 220.0,44.0 228.0,44.0 236.0,44.0' fill='none' stroke='var(--acc)' stroke-width='2'/><circle cx='236.0' cy='44.0' r='3' fill='var(--acc)'/></svg><span class=tr>12/04〜今日　118〜158円/冊</span></div></section>
+<span class=pn>（レンタル落ち）全巻セット中古 Comic▼MONSTER モンスター 全 18 巻 完…</span><span class=pu><b>80.0円</b>/冊</span><span class=btn>楽天で見る</span><span class=pm>全18巻・中古・1,440円・18冊・レビューなし</span></a></div></div></div><div class=trend><span class='tb hot'>過去30日で最安値</span><svg class=spark viewBox='0 0 240 48' role=img aria-label='直近30日の最安単価の推移'><polygon points='4.0,44 4.0,4.0 12.0,25.9 20.0,25.9 28.0,25.9 36.0,25.9 44.0,25.9 52.0,25.9 60.0,25.9 68.0,25.9 76.0,25.9 84.0,25.9 92.0,25.9 100.0,25.9 108.0,25.9 116.0,25.9 124.0,25.9 132.0,25.9 140.0,25.9 148.0,25.9 156.0,25.9 164.0,25.9 172.0,25.9 180.0,25.9 188.0,25.9 196.0,44.0 204.0,44.0 212.0,44.0 220.0,44.0 228.0,44.0 236.0,44.0 236.0,44' fill='var(--acc-soft)'/><polyline points='4.0,4.0 12.0,25.9 20.0,25.9 28.0,25.9 36.0,25.9 44.0,25.9 52.0,25.9 60.0,25.9 68.0,25.9 76.0,25.9 84.0,25.9 92.0,25.9 100.0,25.9 108.0,25.9 116.0,25.9 124.0,25.9 132.0,25.9 140.0,25.9 148.0,25.9 156.0,25.9 164.0,25.9 172.0,25.9 180.0,25.9 188.0,25.9 196.0,44.0 204.0,44.0 212.0,44.0 220.0,44.0 228.0,44.0 236.0,44.0' fill='none' stroke='var(--acc)' stroke-width='2'/><circle cx='236.0' cy='44.0' r='3' fill='var(--acc)'/></svg><span class=tr>12/04〜今日　118〜158円/冊</span></div></section>
 <p class=tldr><b>結論：</b>1月2日時点、楽天でMONSTER 全巻セットがいちばん安いのは「MONSTER 1〜18巻 漫画 全巻セット 完結 ビッグコミックス〔オリジナル…」で、118円/冊（2,125円・18冊・送料無料）です。掲載8商品の相場（中央値）は388円/冊です。今日の最安は過去30日でいちばん安い水準で、買い時です。</p>
 
-<p class=lead>1冊あたりの価格で比較・最終更新 2027-01-02 10:58（<a href="about.html#method">計算方法</a>）</p>
+<p class=lead>1冊あたりの価格で比較・最終更新 2027-01-02 11:38（<a href="about.html#method">計算方法</a>）</p>
 
 <section><h2>全商品ランキング（8商品）</h2><div class=ctl role=group aria-label="並べ替え">
 <button type=button data-s=u aria-pressed=true>安い順</button><button type=button data-s=s aria-pressed=false>総合おすすめ順</button><button type=button data-s=p aria-pressed=false>ポイント込みで安い順</button><button type=button data-s=r aria-pressed=false>評価が高い順</button>
@@ -164,7 +161,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 <div class=fixbar id=fixbar hidden><span><small>送料込みで最安</small><b>118円</b>/冊</span><a class=go href="https://hb.afl.rakuten.co.jp/hgc/g00u13ko.pizp4d2a.g00u13ko.pizp56ca/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fharu-uraraka%2Fs-3449-yado-2026112602856%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fharu-uraraka%2Fi%2F10605770%2F&amp;rafcid=wsc_i_is_7a609f5e-4f57-4e79-96b9-9e3947b59cf1" rel="sponsored noopener" target=_blank>この商品を楽天で見る</a></div>
 <script>
 (function(){
-  var list=document.getElementById('list'), rows=[].slice.call(list.children), key='u', fs=document.getElementById('fs'), so=document.getElementById('solo'), SOLO=0, LIM=10, more=document.getElementById('more');
+  var list=document.getElementById('list'), rows=[].slice.call(list.children), key='u', fs=document.getElementById('fs'), so=document.getElementById('solo'), SOLO=0, LIM=10, more=document.getElementById('more'), V='';
   if(rows.length<=LIM+2) LIM=1e9;  // 残りが2件以下なら畳まない
   function apply(){
     var s=rows.slice().sort(function(a,b){
@@ -174,14 +171,25 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       if(key==='r') return b.dataset.r-a.dataset.r||a.dataset.u-b.dataset.u;
       return b.dataset.n-a.dataset.n;
     }), shown=0;
-    var fil=fs.checked||(so&&so.checked);
-    s.forEach(function(r){ var ok=(!fs.checked||r.dataset.f==='1')&&(!so||!so.checked||+r.dataset.c<=SOLO); if(ok)shown++; r.hidden=!ok||shown>LIM; if(ok){ r.querySelector('.rk').textContent=shown; r.querySelector('.rk').className='rk'+(key==='u'&&!fil&&shown<=3?' m'+shown:'');} list.appendChild(r); });
+    var fil=fs.checked||(so&&so.checked)||V;
+    s.forEach(function(r){ var ok=(!V||r.dataset.v===V)&&(!fs.checked||r.dataset.f==='1')&&(!so||!so.checked||+r.dataset.c<=SOLO); if(ok)shown++; r.hidden=!ok||shown>LIM; if(ok){ r.querySelector('.rk').textContent=shown; r.querySelector('.rk').className='rk'+(key==='u'&&!fil&&shown<=3?' m'+shown:'');} list.appendChild(r); });
     document.getElementById('none').hidden=shown>0;
     more.hidden=shown<=LIM; more.textContent='残り'+(shown-LIM)+'商品を見る';
   }
   more.addEventListener('click',function(){LIM=1e9; apply(); if(window.gtag) gtag('event','list_more');});
   // 画面下の固定ボタン: 上の1位カードが見えている間は出さない（同じものが2つ並ばないように）
-  var bar=document.getElementById('fixbar'), top1=document.querySelector('.picks .pick');
+  var bar=document.getElementById('fixbar'), top1=document.getElementById('ans')||document.querySelector('.picks .pick');
+  // 種類・サイズのボタン: 一番上の答え・下の全商品・画面下の固定ボタンを、同じ種類にそろえる
+  var vb=[].slice.call(document.querySelectorAll('.vq button'));
+  function pickV(v){
+    V=v; vb.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v===v);});
+    [].forEach.call(document.querySelectorAll('.vp'),function(p){ p.hidden=p.dataset.v!==v;
+      if(!p.hidden&&bar){ bar.querySelector('small').textContent=p.dataset.bl; bar.querySelector('b').textContent=p.dataset.bu; bar.querySelector('a').href=p.dataset.bh; } });
+    apply();
+  }
+  vb.forEach(function(b){ b.addEventListener('click',function(){ pickV(b.dataset.v);
+    try{ localStorage.setItem('tanka_v_manga-monster',b.dataset.v); }catch(e){}
+    if(window.gtag) gtag('event','pick_variant',{item_label:b.dataset.v||'全部'}); }); });
   if(bar&&top1&&'IntersectionObserver' in window) new IntersectionObserver(function(es){bar.hidden=es[es.length-1].isIntersecting;}).observe(top1);
   [].forEach.call(document.querySelectorAll('.ctl button'),function(b){
     b.addEventListener('click',function(){ key=b.dataset.s; [].forEach.call(document.querySelectorAll('.ctl button'),function(x){x.setAttribute('aria-pressed',x===b)}); apply(); });
@@ -203,6 +211,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   }
   var saved=0; try{saved=+localStorage.getItem('tanka_spu')||0}catch(e){}
   if(saved){sel.value=saved; spu(saved,true);} else apply();
+  try{ var pv=localStorage.getItem('tanka_v_manga-monster'); if(pv&&vb.some(function(x){return x.dataset.v===pv;})) pickV(pv); }catch(e){}
   sel.addEventListener('change',function(){var v=+sel.value; try{localStorage.setItem('tanka_spu',v)}catch(e){} spu(v,false);
     if(window.gtag) gtag('event','set_spu',{value:v});});
 })();
